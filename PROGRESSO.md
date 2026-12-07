@@ -5,8 +5,8 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Prompt 06 pronto: seção O que eu faço (`#servicos`, clara) com lista editorial numerada das 4 frentes; o header troca para o claro sobre ela.
-Próximo passo: **prompt 07 (Projetos da home, índice `ls -la`)**.
+Prompt 07 pronto: Projetos da home (`#projetos`) como índice `ls -la` dos 13 projetos, com filtro por tipo (Flip + `aria-live`), linha que acende com o nome embaralhando e prévia da capa seguindo o cursor.
+Próximo passo: **prompt 08 (Stack aplicada, `#stack`)**.
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -25,7 +25,7 @@ Próximo passo: **prompt 07 (Projetos da home, índice `ls -la`)**.
 |---|---|---|---|
 | 05 | Sobre / whoami | `#sobre` | ✅ |
 | 06 | O que eu faço | `#servicos` (claro) | ✅ |
-| 07 | Projetos (home) | `#projetos` índice `ls -la` | ⬜ |
+| 07 | Projetos (home) | `#projetos` índice `ls -la` | ✅ |
 | 08 | Stack aplicada | `#stack` | ⬜ |
 | 09 | Experiência | `#experiencia` (claro) | ⬜ |
 | 10 | CTA final + rodapé + DitherField | `#contato` | ⬜ |
@@ -160,13 +160,19 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **Contraste (AA):** `chumbo` sobre `gelo` 5,7:1 e sobre `branco` 6,4:1; número `azul` sobre `branco` 5,2:1 (texto grande). Tags em `preto` sobre `gelo`/`branco`.
 - As tags seguem o COPY §2.4 (incluem Laravel, OpenAI, Gemini, n8n, Framer), mesmo tendo saído do carrossel de logos do hero. **Conferir** se quer tirar algumas aqui também.
 
+### Prompt 07 (07/12)
+- **Colunas:** nº col 1 · nome col 2–5 · `Tipo · Categoria` col 6–8 · 3 primeiras tags da stack col 9–11 · seta col 12. Mobile: miniatura `roda-300` (56×74) à esquerda, nome e `nº · Tipo · Categoria` em 2 linhas, seta à direita.
+- **Prévia:** capa dos sites (`capa.webp`); os 2 apps não têm capa e usam o card da roda (celular sobre preto, `object-contain`). Mouse: segue com `quickTo` 0.4s. Foco por Tab ou movimento reduzido: fica parada à direita da linha focada. Só desktop (≥ 1024px com ponteiro fino).
+- **Filtro:** chips com contagem calculada; Flip reorganiza (0.45s) e quem entra/sai faz fade de 0.2s; `aria-live` anuncia "8 projetos". O grupo de chips tem `aria-label="Filtrar projetos"` (texto meu, não está no COPY: **conferir**).
+- Plugin **Flip** do GSAP registrado em `lib/gsap.ts`.
+
 ## Plano da seção atual
-**Prompt 06 · O que eu faço (claro)**
-1. Referência: Services do 3D Jack (seção clara com topo arredondado subindo sobre a escura, lista numerada com números gigantes e divisórias finas).
-2. Composição: lista editorial em 4 linhas na grade de 12 colunas: número `numero` col 1–2, título `h3` col 3–6, descrição col 7–10, tags empilhadas col 11–12. Mobile: número + título na mesma linha, descrição e tags embaixo.
-3. Memorável: as divisórias se desenham da esquerda ao entrar e os números contam de `00`; no hover a linha vira um "registro selecionado" (fundo branco, número azul, `→` entra no fim).
-4. O header troca sozinho para o claro ao passar sobre a seção (já lê o `data-theme`).
-5. Não vai ter: cards com ícone + título + texto, colunas iguais centralizadas, ilustrações.
+**Prompt 07 · Projetos da home (`ls -la`)**
+1. Referência: listagem de terminal (`ls -la`) + o índice com prévia que segue o cursor dos portfólios de estúdio (DESIGN §6.6.1).
+2. Composição: escura, sobe 48px sobre a clara; PROJETOS em `display-xl`, intro, comando mono e chips de filtro; lista com colunas na grade: nº col 1 · nome col 2–5 · tipo·categoria col 6–8 · 3 tags col 9–11 · seta col 12.
+3. Memorável: a linha "acende" como seleção de terminal (fundo grafite, nº azul-claro, nome embaralha) e a capa do site flutua junto do cursor em `Bracketed`, trocando por crossfade.
+4. Filtro com Flip (as linhas se reorganizam) e `aria-live` anunciando a contagem; teclado: Tab percorre as linhas e a prévia acompanha o foco.
+5. Não vai ter: carrossel, pin, cards em grade, ordenação por importância.
 
 ## Ajustes pendentes
 (o Mario escreve aqui o que quer mudar)

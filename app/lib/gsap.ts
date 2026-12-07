@@ -1,13 +1,14 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
+import { Flip } from 'gsap/Flip'
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
 import Lenis from 'lenis'
 
 // Plugins gratuitos desde a 3.13 (DESIGN.md §7). Copiado do Amparo + ScrambleText.
-gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, ScrambleTextPlugin, useGSAP)
+gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, ScrambleTextPlugin, Flip, useGSAP)
 if (typeof window !== 'undefined') ScrollTrigger.config({ ignoreMobileResize: true })
 
 /** Consultas usadas em todos os `gsap.matchMedia()`. */
@@ -70,4 +71,4 @@ export function scrollToHash(hash: string) {
   return true
 }
 
-export { gsap, ScrambleTextPlugin, ScrollTrigger, SplitText, useGSAP }
+export { Flip, gsap, ScrambleTextPlugin, ScrollTrigger, SplitText, useGSAP }
