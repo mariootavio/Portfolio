@@ -15,7 +15,8 @@
     "images": "node scripts/process-images.mjs",
     "slices": "node scripts/slice-captures.mjs",
     "check:grid": "node scripts/check-grid.mjs",
-    "icons": "node scripts/build-icons.mjs"
+    "icons": "node scripts/build-icons.mjs",
+    "campo": "node scripts/build-campo.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

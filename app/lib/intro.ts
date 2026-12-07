@@ -14,6 +14,13 @@ export function startIntro() {
 
 export const introStarted = () => started
 
+/** O boot rodou neste carregamento (o hero faz a entrada completa por baixo dele). */
+let bootRodou = false
+export const marcarBootRodou = () => {
+  bootRodou = true
+}
+export const bootRodouNesteCarregamento = () => bootRodou
+
 export const BOOT_KEY = 'mo:boot'
 
 /** Preloader só na primeira visita da sessão e nunca com movimento reduzido. */

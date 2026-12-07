@@ -3,7 +3,7 @@ import { GridLines } from '~/components/ui/GridLines'
 import { preloader } from '~/content/copy'
 import { projetos } from '~/content/projetos'
 import { getLenis, gsap, SCRAMBLE, useGSAP } from '~/lib/gsap'
-import { BOOT_ATTR, markPreloaderSeen, startIntro } from '~/lib/intro'
+import { BOOT_ATTR, marcarBootRodou, markPreloaderSeen, startIntro } from '~/lib/intro'
 
 /** `> carregando interface ......` → prefixo e pontos de preenchimento. */
 function separar(texto: string) {
@@ -36,6 +36,7 @@ export function Preloader() {
         return
       }
       html.setAttribute(BOOT_ATTR, 'run') // assume o controle (o script do head não remove mais)
+      marcarBootRodou()
 
       const q = gsap.utils.selector(raiz)
       const n = { v: 0 }
@@ -165,7 +166,12 @@ export function Preloader() {
               )
             })}
           </ul>
-          <p className="mt-6 display-xl [font-size:min(clamp(3.5rem,11vw,12rem),calc((100vw-2*var(--gutter))/5.4))] whitespace-nowrap">
+          <p
+            className="mt-6 display-xl whitespace-nowrap"
+            style={{
+              fontSize: 'min(clamp(3.5rem, 11vw, 12rem), calc((100vw - 2 * var(--gutter)) / 5.4))',
+            }}
+          >
             <span data-nome />
             <span data-cursor-boot className="cursor-pisca text-azul">
               _

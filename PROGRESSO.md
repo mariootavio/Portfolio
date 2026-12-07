@@ -5,8 +5,8 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Prompt 03 pronto: boot de ~1,5s na primeira visita da sessão à home (log com pontos e `ok`, contador 000→100, MARIO OTAVIO por ScrambleText, saída por `clip-path` chamando `startIntro()`). `?intro` força. Shell do prompt 02 no ar.
-Próximo passo: **prompt 04 (hero com a roda)**: o hero tem que esperar `introStart` para começar a entrada.
+**Fase 1 concluída.** Prompt 04 pronto: hero `#inicio` (variação G) com nome rolante 3D, papéis, roda contínua dos 13 projetos com as capturas reais, faixa do destaque com pausar/continuar e DitherField em three.js. Boot (03) e shell (02) emendam no hero.
+Próximo passo: **revisão do Mario no navegador** (`npm run dev`, abrir `/?intro`). Depois, fase 2 a partir do prompt 05 (Sobre).
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -17,7 +17,7 @@ Próximo passo: **prompt 04 (hero com a roda)**: o hero tem que esperar `introSt
 | 01 | Assets do Figma | capturas exportadas, fatiadas e otimizadas (`capa` + `roda`) | ✅ |
 | 02 | Shell | Header, CommandPalette, Cursor, PageTransition, Grain, GridLines | ✅ |
 | 03 | Preloader boot | abertura | ✅ |
-| 04 | **Hero com a roda** | `#inicio` (variação G) | ⬜ |
+| 04 | **Hero com a roda** | `#inicio` (variação G) | 👀 |
 
 **Fase 2, o resto do site:**
 
@@ -117,13 +117,26 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - O nome no boot usa `display-xl` limitado pela largura do container (em 320px o `clamp` mínimo de 3.5rem estourava).
 - Movimento reduzido: o script nem marca o boot (não deu para emular no navegador de testes; conferido pelo código).
 
+### Prompt 04 (07/12)
+- **Nome em duas camadas:** o H1 tem o nome **plano** (texto corrido, `font-kerning: none` para bater com as letras soltas) e, por cima, as letras 3D escondidas. A troca acontece quando as letras começam a rolar. Motivo: com uma letra por `inline-block`, cada letra virava um candidato a LCP pequeno e o LCP passava a ser a imagem de um card. Com a camada plana, o LCP é o H1 em 320, 1280, 1440, 1500 e 1920.
+- **LCP em 390:** ali o card do topo da roda (≈156×208) tem mais área que o nome (≈348×53) e vira o LCP (72 ms no build local). Não dá para o H1 ganhar sem diminuir a roda; deixei assim. **Conferir** no Lighthouse do prompt 14.
+- **Tamanho do nome:** `min(container, 100vw − 2·gutter) / 5.36` (largura medida do nome em cilindros, com o espaço de 0.22em). O ajuste por JS depois das fontes só age se passar de 1%: não gera CLS.
+- **CLS ≈ 0** (≤ 0,0004 em todas as larguras): a geometria da roda tem os mesmos valores no CSS antes do JS e o eixo desce por `transform`, não por `top`.
+- **Campo de pontos:** PNG gerado por `npm run campo` (`scripts/build-campo.mjs`, mesmo ruído do shader) desenhado num `<canvas>` em padrão repetido (imagem de fundo também concorria a LCP). O three.js (`DitherField`, ~244 KB gzip, lazy) entra depois do `introStart` e o PNG some quando o WebGL fica pronto. Sem three.js em movimento reduzido nem no mobile com ≤ 4 núcleos.
+- **Roda:** raio `max(2.7·cw, (altura − ch/2 − 22)/0.75)`: em telas altas (1920×1080) o raio cresce para a metade de baixo do círculo nunca aparecer. `overflow: clip` (com `hidden`, o foco por Tab rolava a roda por dentro). Arrasto só depois de 6px; o clique que encerra o arrasto não navega (o `PageTransition` ignora `[data-arrastando]`). Ao soltar, uma região `aria-live` anuncia o projeto do topo; a faixa não é `aria-live`.
+- **Curva do nome rolante:** `power3.inOut` no lugar de `cubic-bezier(.7,0,.3,1)` (o CustomEase não está registrado; a diferença é pequena).
+- **Ponto verde do status:** `#3DDC84`, fora da paleta do DESIGN, mas está no mockup aprovado e o prompt pede "ponto verde".
+- **Entrada completa** (máscara do nome, itens subindo, roda e faixa entrando) só quando o boot rodou ou quando se chega à home por navegação interna. Num F5 sem boot, o hero aparece já no lugar (sem piscar o HTML pré-renderizado) e só os loops começam.
+- **Velocidade da dica** (`rotação 9.0°/s`) mostra o valor real, como no mockup.
+- Movimento reduzido: roda parada no 1º projeto (arrastável), nome plano, campo em PNG (pelo código; o navegador de testes não emula).
+
 ## Plano da seção atual
-**Prompt 03 · preloader boot**
-1. Referência: tempo do preloader do Amparo (contador no canto inferior direito, saída que emenda no hero) comprimido para < 1,5s, com a linguagem de log de terminal do DESIGN §7.
-2. Composição: tela preta com a mesma `GridLines` das seções; log e nome encostados na coluna 1, no terço de baixo; contador `numero` alinhado à coluna 12 no pé.
-3. Memorável: os pontos de preenchimento "correm" até o `ok` como num boot real, e a última linha embaralha até virar `MARIO OTAVIO` com o cursor azul, antes do painel subir por `clip-path` revelando o hero por baixo.
-4. Quem decide se aparece é um script inline no `<head>` (antes da primeira pintura): sem flash do hero antes do boot, sem preloader sem JS e com uma trava de 4s se o JS não carregar.
-5. Não vai ter: logo animado, barra de progresso, porcentagem, fade/blur, nada que segure a página mais que 1,5s.
+**Prompt 04 · hero com a roda**
+1. Referência: `mockup/hero.html` (variação G aprovada), refeito em React + GSAP com as capturas reais (`roda.webp`) e os dados de `projetos.ts`.
+2. Composição: rótulo + terminal nas colunas 1–4 e status na 12; nome numa linha na largura do container; papéis nas colunas 1–8 e botões alinhados à 12; a roda ocupa o resto da altura até a faixa fixa no pé (`max(720px, 100svh)`).
+3. Memorável: o nome em cilindros 3D que viram contorno azul em onda, e a roda que gira sozinha mostrando só o arco de cima — o card que passa pelo topo acende em cor e reescreve a faixa `$ open projetos/<slug>`.
+4. Técnica: um `gsap.ticker` para a roda (sem re-render por frame; React só muda quando o destaque troca), DitherField em three.js lazy depois do `introStart`, PNG estático no reduzido/mobile fraco.
+5. Não vai ter: foto, bloco atrás do nome, disco/centro da roda, setas de navegação, "Baixar CV", `aria-live` na faixa.
 
 ## Ajustes pendentes
 (o Mario escreve aqui o que quer mudar)

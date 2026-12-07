@@ -18,6 +18,8 @@ function linkInterno(e: MouseEvent): HTMLAnchorElement | null {
   if (!(a instanceof HTMLAnchorElement)) return null
   if (a.target && a.target !== '_self') return null
   if (a.hasAttribute('download') || a.dataset.semCortina !== undefined) return null
+  // Clique que encerra um arrasto (roda do hero) não navega.
+  if (a.closest('[data-arrastando]')) return null
   const url = new URL(a.href)
   if (url.origin !== location.origin) return null
   // Arquivos estáticos (CV em PDF, imagens) seguem o navegador.
