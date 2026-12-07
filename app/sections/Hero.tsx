@@ -230,7 +230,7 @@ export function Hero() {
       id="inicio"
       data-theme="escuro"
       aria-labelledby="hero-nome"
-      className="relative isolate overflow-clip bg-fundo text-texto max-md:min-h-svh md:h-[max(720px,100svh)]"
+      className="relative isolate overflow-clip bg-fundo text-texto max-md:min-h-[max(760px,110svh)] md:h-[max(900px,112svh)]"
     >
       {/* Campo de pontos: PNG estático por baixo; o three.js cobre quando carrega. */}
       <div
@@ -264,7 +264,7 @@ export function Hero() {
           </p>
         </div>
 
-        <div className="relative container-site mt-1 md:-mt-1">
+        <div className="relative container-site mt-4 md:mt-6">
           {/* 5.36em = largura medida de MARIO OTAVIO em cilindros (com o espaço de 0.22em) / 0.995:
               o CSS já acerta e o ajuste por JS fica abaixo de 1% (sem CLS). */}
           <NomeRolante
@@ -276,7 +276,7 @@ export function Hero() {
             }}
           />
 
-          <div className="mt-7 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="mt-10 flex flex-col gap-8 md:mt-14 md:flex-row md:items-end md:justify-between">
             <Papeis />
             <div data-hero-item className="flex flex-wrap gap-2.5 max-md:[&>*]:flex-1">
               <Button href={wa(MSG.padrao)} external>

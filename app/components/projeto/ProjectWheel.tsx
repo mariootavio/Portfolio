@@ -48,8 +48,7 @@ export function ProjectWheel() {
     ativo: 0,
   })
 
-  // Geometria (DESIGN §6.6): card, raio e eixo; o raio cresce se a roda for alta, para nunca
-  // aparecer a metade de baixo do círculo.
+  // Geometria (DESIGN §6.6): card, raio e eixo.
   useEffect(() => {
     const el = roda.current
     if (!el) return
@@ -60,10 +59,13 @@ export function ProjectWheel() {
       const cw = Math.round(cel ? Math.min(160, w * 0.4) : Math.min(200, w * 0.14))
       const ch = (cw * 4) / 3
       const base = cw * (cel ? FATOR_R.mobile : FATOR_R.desktop)
-      const R = Math.round(Math.max(base, (h - ch / 2 - 22) / 0.75))
+      // O raio fica fixo (o espaço entre cards não muda); se a roda for alta, o eixo desce para
+      // nunca mostrar mais que 3/4 do raio (a metade de baixo do círculo não aparece).
+      const R = Math.round(base)
+      const eixo = Math.max(R + ch / 2 + 22, h + R * 0.25)
       el.style.setProperty('--cw', `${cw}px`)
       el.style.setProperty('--R', `${R}px`)
-      el.style.setProperty('--eixo', `${R + ch / 2 + 22}px`)
+      el.style.setProperty('--eixo', `${eixo}px`)
     }
     medir()
     const ro = new ResizeObserver(medir)
@@ -186,7 +188,7 @@ export function ProjectWheel() {
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) estado.current.foco = null
         }}
-        className="roda relative min-h-[300px] flex-1 cursor-grab touch-pan-y overflow-clip [mask-image:linear-gradient(180deg,#000_72%,transparent)] select-none data-arrastando:cursor-grabbing"
+        className="roda relative mt-8 min-h-[360px] flex-1 cursor-grab touch-pan-y overflow-clip [mask-image:linear-gradient(180deg,#000_72%,transparent)] select-none data-arrastando:cursor-grabbing md:mt-12"
       >
         {/* O eixo desce por transform (não por `top`): trocar a geometria não conta como CLS. */}
         <div
@@ -246,7 +248,7 @@ export function ProjectWheel() {
                         // Sem lazy: dentro da roda (girando e cortada) o lazy do navegador
                         // às vezes nunca dispara e o card ficava vazio.
                         fetchPriority="low"
-                        decoding="async"
+
                         className="size-full object-cover object-top"
                       />
                     </picture>

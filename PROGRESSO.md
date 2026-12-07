@@ -140,6 +140,8 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **Efeito do mouse no campo de pontos (corrigido 07/12):** o React Three Fiber copia o objeto `uniforms` ao criar o material, então a posição do mouse, o tempo e o tamanho da tela nunca chegavam ao shader (o brilho branco não aparecia). Agora os valores são escritos em `mat.current.uniforms` a cada quadro.
 - **Roda mais junta (07/12):** as 8 landing pages se repetem até 16 cards (só a 1ª volta é focável e lida pelo leitor de tela) e o raio sai de uma corda de 1.1·cw entre cards (0.95·cw no mobile), como no mockup.
 - **Nome mais alto (07/12):** o status fica logo abaixo do header e o nome sobe ~40px.
+- **Hero mais alto e mais espaçado (07/12, pedido do Mario):** altura `max(900px, 112svh)` no desktop e `max(760px, 110svh)` no mobile (antes 100svh); mais ar entre status e nome, nome e papéis (56px) e papéis e roda (48px). A roda mantém o raio (o espaço entre cards não muda) e, se ficar alta, o eixo desce em vez de o raio crescer. Com isso a faixa de logos fica um pouco abaixo da dobra em telas de até ~900px de altura.
+- **Cards pretos na roda:** além do lazy, o `decoding="async"` atrasava a pintura dos cards laterais (apareciam pretos por alguns segundos). Saiu; as imagens são pequenas.
 - No topo do hero ficou só o status `disponível para projetos` à direita (no mobile, só o ponto verde).
 
 ### Prompt 05 (07/12)
