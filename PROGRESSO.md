@@ -5,8 +5,8 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-**Fase 1 concluída.** Prompt 04 pronto: hero `#inicio` (variação G) com nome rolante 3D, papéis, roda contínua dos 13 projetos com as capturas reais, faixa do destaque com pausar/continuar e DitherField em three.js. Boot (03) e shell (02) emendam no hero.
-Próximo passo: **revisão do Mario no navegador** (`npm run dev`, abrir `/?intro`). Depois, fase 2 a partir do prompt 05 (Sobre).
+Prompt 05 pronto: seção Sobre (`#sobre`) com H2, bio revelada letra por letra no scroll, destaque do Embaixador Google, ficha `$ whoami` e os 4 números contando. Hero ajustado a pedido do Mario (roda só com landing pages, carrossel de logos coloridos no pé).
+Próximo passo: **prompt 06 (O que eu faço, `#servicos`, claro)**.
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -23,7 +23,7 @@ Próximo passo: **revisão do Mario no navegador** (`npm run dev`, abrir `/?intr
 
 | # | Prompt | Entrega | Status |
 |---|---|---|---|
-| 05 | Sobre / whoami | `#sobre` | ⬜ |
+| 05 | Sobre / whoami | `#sobre` | ✅ |
 | 06 | O que eu faço | `#servicos` (claro) | ⬜ |
 | 07 | Projetos (home) | `#projetos` índice `ls -la` | ⬜ |
 | 08 | Stack aplicada | `#stack` | ⬜ |
@@ -135,17 +135,25 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 ### Ajustes do hero (07/12)
 - **Imagens que não apareciam:** o `loading="lazy"` não disparava de forma confiável dentro da roda (cards girando num container cortado): a DIH Studio nunca carregou em 20s. Agora todas as capturas da roda carregam sem lazy, com `fetchpriority="low"`. São 8 imagens de ~10–30 KB.
 - **Raio da roda** calculado pelo espaçamento entre cards (corda de 1.29·cw no desktop, 1.05·cw no mobile), então continua certo com 8 projetos (ou se a lista mudar).
-- **Logos (revisado 07/12, pedido do Mario):** só as principais e **coloridas**: React, TypeScript, JavaScript, HTML, CSS, Tailwind CSS, GSAP, three.js, Vite, Node.js, NestJS, Python, WordPress, Figma, Framer, Claude, Gemini e n8n. Saíram jQuery, Laravel, PHP, FastAPI, os bancos (PostgreSQL, Supabase, MySQL), Netlify e scikit-learn. SVGs em `public/images/stack/`: versões "original" do Devicon (MIT); GSAP, Framer, Gemini, three.js e WordPress vêm do Simple Icons (CC0) na cor da marca (three.js e Framer em branco, porque o preto oficial some no fundo). Carrossel de 45s, linear, duas cópias; para fora da tela e com movimento reduzido.
+- **Logos (revisado 07/12, pedido do Mario):** só as principais e **coloridas**: React, TypeScript, JavaScript, HTML, CSS, Tailwind CSS, GSAP, three.js, Vite, Node.js, NestJS, Python, WordPress, Figma e Claude. Saíram jQuery, Laravel, PHP, FastAPI, os bancos (PostgreSQL, Supabase, MySQL), Netlify e scikit-learn; depois também Framer, Gemini e n8n. Ficaram 15. SVGs em `public/images/stack/`: versões "original" do Devicon (MIT); GSAP, three.js e WordPress vêm do Simple Icons (CC0) na cor da marca (three.js em branco, porque o preto oficial some no fundo). Carrossel de 45s, linear, duas cópias; para fora da tela e com movimento reduzido.
 - **Botão pausar/continuar** agora para **todo** o movimento automático do hero: roda, carrossel, nome rolante, sublinhado dos papéis e o tempo do campo de pontos (WCAG 2.2.2).
 - No topo do hero ficou só o status `disponível para projetos` à direita (no mobile, só o ponto verde).
 
+### Prompt 05 (07/12)
+- **Foto:** o slot está pronto (`Bracketed` com `FIG.01 — MARIO`, col 9–12 acima da ficha), atrás da constante `TEM_FOTO` em `app/sections/Sobre.tsx`. Quando a foto chegar: salvar em `public/images/eu/sobre.webp` e trocar para `true`.
+- **Bio letra por letra:** SplitText `words,chars` (não quebra palavra no meio), opacidade 0.15 → 1 com `scrub` de `top 75%` a `bottom 60%`. O HTML pré-renderizado traz a bio inteira e opaca; o estado inicial só existe com movimento.
+- **Contagem:** o ano (`2026`) conta a partir de 2000, não de 0 (de 0 a 2026 parecia um contador de outra coisa).
+- **Números** em células que começam nas linhas da grade (col 1, 4, 7, 10 no desktop; 2 por linha no mobile), com a divisória vertical da própria célula.
+- O `ThemeSection` passou a aceitar `ref` (React 19).
+- Servidor de desenvolvimento: o Claude desliga o servidor de testes ao fim de cada revisão; para usar o site, rode `npm run dev` (a aba "portfolio dev" do terminal deixa ele ligado).
+
 ## Plano da seção atual
-**Prompt 04 · hero com a roda**
-1. Referência: `mockup/hero.html` (variação G aprovada), refeito em React + GSAP com as capturas reais (`roda.webp`) e os dados de `projetos.ts`.
-2. Composição: rótulo + terminal nas colunas 1–4 e status na 12; nome numa linha na largura do container; papéis nas colunas 1–8 e botões alinhados à 12; a roda ocupa o resto da altura até a faixa fixa no pé (`max(720px, 100svh)`).
-3. Memorável: o nome em cilindros 3D que viram contorno azul em onda, e a roda que gira sozinha mostrando só o arco de cima — o card que passa pelo topo acende em cor e reescreve a faixa `$ open projetos/<slug>`.
-4. Técnica: um `gsap.ticker` para a roda (sem re-render por frame; React só muda quando o destaque troca), DitherField em three.js lazy depois do `introStart`, PNG estático no reduzido/mobile fraco.
-5. Não vai ter: foto, bloco atrás do nome, disco/centro da roda, setas de navegação, "Baixar CV", `aria-live` na faixa.
+**Prompt 05 · Sobre / whoami**
+1. Referência: About do 3D Jack (bio revelada no scroll, letra por letra) + a ficha técnica do Nasck (bloco de terminal com `chave: valor`).
+2. Composição: rótulo e H2 (col 1–9) em cima; bio grande nas col 1–7 e a ficha em bloco `grafite` nas col 9–12 (a foto entra acima dela quando existir); faixa de 4 números com cada célula começando numa linha da grade (col 1, 4, 7, 10).
+3. Memorável: a bio "acende" letra a letra com o scroll, como texto sendo digitado no terminal, e a ficha responde ao `$ whoami` ao lado.
+4. Números contam ao entrar (`tabular-nums`, sem pular de largura); o 13 vem de `projetos.length`.
+5. Não vai ter: foto placeholder, ícones, cards de "skills" com barras de porcentagem, timeline (fica na Experiência).
 
 ## Ajustes pendentes
 (o Mario escreve aqui o que quer mudar)

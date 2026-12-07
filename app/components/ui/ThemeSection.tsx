@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import type { ComponentPropsWithoutRef, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { GridLines } from './GridLines'
 
 export type Tema = 'escuro' | 'claro'
@@ -14,7 +14,7 @@ type Props = {
   /** Classe do container interno (`container-site`). */
   containerClassName?: string
   className?: string
-} & Omit<ComponentPropsWithoutRef<'section'>, 'children' | 'className'>
+} & Omit<ComponentPropsWithRef<'section'>, 'children' | 'className'>
 
 /**
  * Shell de seção (DESIGN §3.2 e §5): aplica `data-theme`, fundo e texto do tema, `container-site`

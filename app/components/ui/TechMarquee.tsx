@@ -5,8 +5,8 @@ import { gsap, prefersReducedMotion, ScrollTrigger } from '~/lib/gsap'
 
 /**
  * Logos coloridos das principais tecnologias (07/12, escolha do Mario), na ordem de `stack.ts`.
- * Arquivos em `public/images/stack/`: versões "original" do Devicon (MIT); GSAP, Framer, Gemini,
- * three.js e WordPress vêm do Simple Icons (CC0) na cor da marca, com three.js e Framer em branco
+ * Arquivos em `public/images/stack/`: versões "original" do Devicon (MIT); GSAP, three.js e
+ * WordPress vêm do Simple Icons (CC0) na cor da marca, com three.js em branco
  * (o preto oficial some no fundo escuro).
  */
 const LOGOS: Record<string, string> = {
@@ -24,10 +24,7 @@ const LOGOS: Record<string, string> = {
   Python: 'python',
   WordPress: 'wordpress',
   Figma: 'figma',
-  Framer: 'framer',
   Claude: 'claude',
-  Gemini: 'gemini',
-  n8n: 'n8n',
 }
 
 const ITENS = tecnologias
