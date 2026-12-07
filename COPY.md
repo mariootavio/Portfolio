@@ -77,7 +77,7 @@ Contador: `000` → `100`. `aria-hidden`; para leitor de tela, `aria-live`: "Car
   - `aria-label` do bloco: `Desenvolvedor Full-stack e UX/UI Designer`
 - Botões: `Chamar no WhatsApp` (MSG.padrao) · `Ver projetos` (#projetos)
 - Roda (só as landing pages, pedido do Mario em 07/12): `aria-label` `Projetos`; card `03 de 8: Vision2B, Landing page`
-- Faixa do pé (07/12): carrossel com os logos e nomes das tecnologias de `stack.ts` (`aria-label` `Tecnologias`) + botão `pausar` / `continuar` (`aria-pressed`), que para todo movimento automático do hero. A faixa do destaque (`$ open projetos/<slug>`, `02 / 13 · …`) e a dica de rotação saíram.
+- Faixa do pé (07/12): carrossel com os logos e nomes das tecnologias de `stack.ts` (`aria-label` `Tecnologias`) passando sem parar (o botão `pausar` / `continuar` saiu a pedido do Mario em 07/12). A faixa do destaque (`$ open projetos/<slug>`, `02 / 13 · …`) e a dica de rotação saíram.
 - A frase `Do layout no Figma ao deploy: interface, API e banco.` saiu do hero; use na meta description e no Sobre se fizer falta.
 
 ### 2.3 Sobre `#sobre`

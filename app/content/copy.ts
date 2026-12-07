@@ -78,7 +78,6 @@ export const hero = {
     card: (n: number, total: number, nome: string, tipo: string) =>
       `${String(n).padStart(2, '0')} de ${total}: ${nome}, ${tipo}`,
   },
-  pausa: { pausar: 'pausar', continuar: 'continuar' },
 } as const
 
 /** Frase que saiu do hero; usada na meta description e no Sobre se fizer falta. */

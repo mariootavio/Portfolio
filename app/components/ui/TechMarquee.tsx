@@ -58,25 +58,23 @@ function Faixa({ copia }: { copia?: boolean }) {
 
 /**
  * Carrossel infinito com os logos das tecnologias (pé do hero). Duas cópias, `xPercent 0 → -50`,
- * linear; para fora da tela, com o botão de pausa do hero e com movimento reduzido.
+ * linear, sem parar; só fica parado fora da tela e com movimento reduzido.
  */
-export function TechMarquee({ pausado }: { pausado: boolean }) {
+export function TechMarquee() {
   const trilho = useRef<HTMLDivElement>(null)
   const tween = useRef<gsap.core.Tween | null>(null)
-  const pausa = useRef(pausado)
 
   useEffect(() => {
     const el = trilho.current
     if (!el || prefersReducedMotion()) return
     const t = gsap.to(el, { xPercent: -50, duration: 45, ease: 'none', repeat: -1 })
     tween.current = t
-    if (pausa.current) t.pause()
     const st = ScrollTrigger.create({
       trigger: el,
       start: 'top bottom',
       end: 'bottom top',
       onToggle: (self) => {
-        if (self.isActive && !pausa.current) t.play()
+        if (self.isActive) t.play()
         else t.pause()
       },
     })
@@ -86,12 +84,6 @@ export function TechMarquee({ pausado }: { pausado: boolean }) {
       tween.current = null
     }
   }, [])
-
-  useEffect(() => {
-    pausa.current = pausado
-    if (pausado) tween.current?.pause()
-    else tween.current?.play()
-  }, [pausado])
 
   return (
     <div className="min-w-0 flex-1 overflow-clip [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">

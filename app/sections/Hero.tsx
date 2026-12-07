@@ -77,15 +77,6 @@ function podeTer3D() {
 export function Hero() {
   const raiz = useRef<HTMLElement>(null)
   const campo = useRef<HTMLDivElement>(null)
-  // Botão "pausar" da faixa: para a roda, o carrossel, o nome rolante, o sublinhado e o campo.
-  const [pausado, setPausado] = useState(false)
-  const pausadoRef = useRef(false)
-  const sincronizarRolar = useRef<() => void>(() => {})
-  useEffect(() => {
-    pausadoRef.current = pausado
-    sincronizarRolar.current()
-    raiz.current?.toggleAttribute('data-parado', pausado)
-  }, [pausado])
   const [tres, setTres] = useState(false)
   // O padrão estático do campo também espera a abertura (fora do caminho crítico).
   const [png, setPng] = useState(false)
@@ -163,12 +154,11 @@ export function Hero() {
 
         let ativo = true
         let comecou = false
-        // Gira só se já começou, está na tela e o botão não pausou.
+        // Gira só depois de começar e enquanto está na tela.
         const sincronizar = () => {
-          if (comecou && ativo && !pausadoRef.current) rolar.play()
+          if (comecou && ativo) rolar.play()
           else rolar.pause()
         }
-        sincronizarRolar.current = sincronizar
         const st = ScrollTrigger.create({
           trigger: sec,
           start: 'top bottom',
@@ -221,7 +211,6 @@ export function Hero() {
 
         return () => {
           vivo = false
-          sincronizarRolar.current = () => {}
           tl.kill()
           rolar.kill()
           st.kill()
@@ -254,7 +243,6 @@ export function Hero() {
           <Suspense fallback={null}>
             <DitherField
               alvo={raiz}
-              parado={pausado}
               interativo={window.matchMedia('(pointer: fine)').matches}
               aoCriar={() => setTresPronto(true)}
             />
@@ -264,7 +252,7 @@ export function Hero() {
       <GridLines className="-z-10" />
 
       <div className="relative flex min-h-[inherit] flex-col md:h-full">
-        <div className="container-site flex items-start justify-end gap-4 pt-24 md:pt-28">
+        <div className="container-site flex items-start justify-end gap-4 pt-[88px] md:pt-[92px]">
           <p className="flex items-center gap-2 font-mono text-xs font-medium text-texto-2">
             <span
               aria-hidden
@@ -276,7 +264,7 @@ export function Hero() {
           </p>
         </div>
 
-        <div className="relative container-site mt-[clamp(16px,3vh,40px)]">
+        <div className="relative container-site mt-1 md:-mt-1">
           {/* 5.36em = largura medida de MARIO OTAVIO em cilindros (com o espaço de 0.22em) / 0.995:
               o CSS já acerta e o ajuste por JS fica abaixo de 1% (sem CLS). */}
           <NomeRolante
@@ -301,23 +289,15 @@ export function Hero() {
           </div>
         </div>
 
-        <ProjectWheel pausado={pausado} />
+        <ProjectWheel />
 
-        {/* Faixa do pé: logos da stack em carrossel + pausa de todo movimento automático (WCAG 2.2.2). */}
+        {/* Faixa do pé: logos da stack passando sem parar (sem botão de pausa: pedido do Mario, 07/12). */}
         <div
           data-hero-faixa
-          className="absolute inset-x-0 bottom-0 z-[6] border-t border-linha bg-preto/92 py-3 backdrop-blur-[8px]"
+          className="absolute inset-x-0 bottom-0 z-[6] border-t border-linha bg-preto/92 py-4 backdrop-blur-[8px]"
         >
-          <div className="container-site flex items-center gap-4 md:gap-6">
-            <TechMarquee pausado={pausado} />
-            <button
-              type="button"
-              aria-pressed={pausado}
-              onClick={() => setPausado((v) => !v)}
-              className="inline-flex h-11 shrink-0 items-center rounded-lg border border-linha px-3 font-mono text-xs text-texto-2 transition-colors hover:border-destaque hover:text-texto"
-            >
-              {pausado ? hero.pausa.continuar : hero.pausa.pausar}
-            </button>
+          <div className="container-site">
+            <TechMarquee />
           </div>
         </div>
       </div>

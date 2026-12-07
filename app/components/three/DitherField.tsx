@@ -99,10 +99,8 @@ function Campo({ alvo, interativo, parado }: Omit<Props, 'aoCriar'>) {
   )
 
   useEffect(() => {
-    uniforms.uRes.value = [size.width * viewport.dpr, size.height * viewport.dpr]
-    uniforms.uDpr.value = viewport.dpr
     invalidate()
-  }, [size, viewport.dpr, uniforms, invalidate])
+  }, [size, viewport.dpr, invalidate])
 
   // Ticker do GSAP → invalidate, só enquanto o alvo está na tela.
   useEffect(() => {
@@ -139,7 +137,11 @@ function Campo({ alvo, interativo, parado }: Omit<Props, 'aoCriar'>) {
     }
   }, [alvo, interativo, invalidate])
 
-  useFrame((_, dt) => {
+  // O R3F copia o objeto `uniforms` ao criar o material: os valores são escritos no material
+  // (`mat.current.uniforms`), não no objeto passado como prop.
+  useFrame((state, dt) => {
+    const u = mat.current?.uniforms
+    if (!u) return
     const m = mouse.current
     if (m.tx < -900) {
       m.x = m.y = -999
@@ -151,8 +153,11 @@ function Campo({ alvo, interativo, parado }: Omit<Props, 'aoCriar'>) {
       m.x += (m.tx - m.x) * 0.12
       m.y += (m.ty - m.y) * 0.12
     }
-    if (!paradoRef.current) uniforms.uTime.value += Math.min(dt, 0.05)
-    uniforms.uMouse.value = [m.x, m.y]
+    const dpr = state.viewport.dpr
+    u.uRes.value = [state.size.width * dpr, state.size.height * dpr]
+    u.uDpr.value = dpr
+    if (!paradoRef.current) u.uTime.value += Math.min(dt, 0.05)
+    u.uMouse.value = [m.x, m.y]
   })
 
   return (

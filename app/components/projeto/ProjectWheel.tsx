@@ -9,16 +9,20 @@ import { introStart } from '~/lib/intro'
 /** Só as landing pages giram no hero (pedido do Mario em 07/12: sem os apps de celular). */
 const LISTA = projetos.filter((p) => p.tipo === 'Landing page')
 const TOTAL = LISTA.length
-const PASSO = 360 / TOTAL
-/** Raio pelo espaço entre cards: corda = 1.29·cw no desktop e 1.05·cw no mobile (o mesmo
- *  espaçamento do mockup com 13 cards), qualquer que seja o número de projetos. */
+/** Com poucos projetos a roda ficava vazia: a lista se repete até ter pelo menos 14 lugares
+ *  (8 landing pages → 16 cards). Só a 1ª volta é focável e lida pelo leitor de tela. */
+const SLOTS = Array.from({ length: Math.ceil(14 / TOTAL) }, () => LISTA).flat()
+const N = SLOTS.length
+const PASSO = 360 / N
+/** Raio pelo espaço entre cards: corda de 1.1·cw no desktop e 0.95·cw no mobile (cards
+ *  próximos, com uma fresta entre eles, como no mockup aprovado). */
 const FATOR_R = {
-  desktop: 1.29 / (2 * Math.sin((PASSO * Math.PI) / 360)),
-  mobile: 1.05 / (2 * Math.sin((PASSO * Math.PI) / 360)),
+  desktop: 1.1 / (2 * Math.sin((PASSO * Math.PI) / 360)),
+  mobile: 0.95 / (2 * Math.sin((PASSO * Math.PI) / 360)),
 }
 const VEL = 9 // °/s (DESIGN §7 Roda contínua)
 const LIMITE_ARRASTO = 6 // px antes de virar arrasto (o clique no card continua valendo)
-const indiceNoTopo = (rot: number) => ((Math.round(-rot / PASSO) % TOTAL) + TOTAL) % TOTAL
+const indiceNoTopo = (rot: number) => ((Math.round(-rot / PASSO) % N) + N) % N
 /** Rotação equivalente a `alvo` (mod 360) mais perto de `atual`. */
 const maisPerto = (atual: number, alvo: number) => alvo + Math.round((atual - alvo) / 360) * 360
 
@@ -27,9 +31,8 @@ const maisPerto = (atual: number, alvo: number) => alvo + Math.round((atual - al
  * visível; só o arco de cima aparece. Gira sozinha num `gsap.ticker` (9°/s), desacelera no hover,
  * arrasta com mouse/toque, pausa pelo botão (WCAG 2.2.2) e gira até o card que recebe foco.
  * O React só re-renderiza quando o destaque troca; o giro é escrito direto no DOM.
- * O botão de pausa fica na faixa do Hero (`pausado`).
  */
-export function ProjectWheel({ pausado }: { pausado: boolean }) {
+export function ProjectWheel() {
   const roda = useRef<HTMLElement>(null)
   const eixo = useRef<HTMLDivElement>(null)
   const [ativo, setAtivo] = useState(0)
@@ -38,7 +41,6 @@ export function ProjectWheel({ pausado }: { pausado: boolean }) {
     rot: 0,
     v: 0,
     rodando: false,
-    pausado: false,
     hover: false,
     visivel: true,
     foco: null as number | null,
@@ -84,7 +86,7 @@ export function ProjectWheel({ pausado }: { pausado: boolean }) {
         s.rot += (alvo - s.rot) * Math.min(1, dt * 6)
         s.v = 0
       } else if (!s.arrasto) {
-        const alvo = reduz || s.pausado || !s.rodando ? 0 : s.hover ? VEL * 0.15 : VEL
+        const alvo = reduz || !s.rodando ? 0 : s.hover ? VEL * 0.15 : VEL
         s.v += (alvo - s.v) * Math.min(1, dt * (alvo ? 3 : 7))
         if (!alvo && Math.abs(s.v) < 0.05) s.v = 0
         s.rot -= s.v * dt
@@ -116,11 +118,6 @@ export function ProjectWheel({ pausado }: { pausado: boolean }) {
     }
   }, [])
 
-  // Pausa pelo botão da faixa (WCAG 2.2.2).
-  useEffect(() => {
-    estado.current.pausado = pausado
-  }, [pausado])
-
   const onPointerDown = (e: React.PointerEvent) => {
     const s = estado.current
     if (e.button !== 0) return
@@ -149,8 +146,8 @@ export function ProjectWheel({ pausado }: { pausado: boolean }) {
     // O clique que vem logo depois do arrasto é ignorado (o PageTransition também respeita).
     setTimeout(() => roda.current?.removeAttribute('data-arrastando'), 0)
     const i = indiceNoTopo(s.rot)
-    const q = LISTA[i]
-    setAnuncio(hero.roda.card(i + 1, TOTAL, q.nome, q.tipo))
+    const q = SLOTS[i]
+    setAnuncio(hero.roda.card((i % TOTAL) + 1, TOTAL, q.nome, q.tipo))
   }
 
   return (
@@ -197,11 +194,14 @@ export function ProjectWheel({ pausado }: { pausado: boolean }) {
           style={{ transform: 'translateY(var(--eixo))' }}
         >
           <div ref={eixo} className="absolute top-0 left-0 h-0 w-0">
-            {LISTA.map((q, i) => {
+            {SLOTS.map((q, i) => {
+              const copia = i >= TOTAL
               const on = i === ativo
               return (
                 <Link
-                  key={q.slug}
+                  key={`${q.slug}-${i}`}
+                  tabIndex={copia ? -1 : undefined}
+                  aria-hidden={copia || undefined}
                   to={`/projetos/${q.slug}`}
                   data-indice={i}
                   data-cursor="ver projeto"
