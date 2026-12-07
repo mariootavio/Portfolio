@@ -152,7 +152,7 @@ export function Papeis() {
                   <span
                     aria-hidden
                     data-insert
-                    className="ml-[0.06em] hidden h-[0.95em] w-[3px] cursor-pisca bg-azul data-ativo:inline-block"
+                    className="ml-[0.08em] hidden h-[0.8em] w-[0.36em] cursor-pisca bg-azul data-ativo:inline-block"
                   />
                 </span>
               </span>
