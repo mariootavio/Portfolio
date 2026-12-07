@@ -4,8 +4,8 @@ import { Button } from '~/components/ui/Button'
 import { GridLines } from '~/components/ui/GridLines'
 import { NomeRolante } from '~/components/ui/NomeRolante'
 import { Papeis } from '~/components/ui/Papeis'
+import { TechMarquee } from '~/components/ui/TechMarquee'
 import { hero } from '~/content/copy'
-import { projetos } from '~/content/projetos'
 import { MSG, wa } from '~/lib/config'
 import { gsap, MQ, SCRAMBLE, ScrollTrigger, useGSAP } from '~/lib/gsap'
 import { bootRodouNesteCarregamento, introStart } from '~/lib/intro'
@@ -70,10 +70,6 @@ function podeTer3D() {
   }
 }
 
-/** `~/mario-otavio $ ls projetos/ → 13 itens` em três partes (o fim some no mobile). */
-const [terminalCaminho, terminalResto] = hero.terminal(projetos.length).split(' $ ')
-const [terminalComando, terminalItens] = terminalResto.split(' → ')
-
 /**
  * Hero `#inicio` (variação G, `mockup/hero.html`; DESIGN §6.6, §6.14, §6.16, §7; COPY §2.1).
  * Tudo começa em `introStart` (fim do boot, ou na hora sem boot).
@@ -81,6 +77,15 @@ const [terminalComando, terminalItens] = terminalResto.split(' → ')
 export function Hero() {
   const raiz = useRef<HTMLElement>(null)
   const campo = useRef<HTMLDivElement>(null)
+  // Botão "pausar" da faixa: para a roda, o carrossel, o nome rolante, o sublinhado e o campo.
+  const [pausado, setPausado] = useState(false)
+  const pausadoRef = useRef(false)
+  const sincronizarRolar = useRef<() => void>(() => {})
+  useEffect(() => {
+    pausadoRef.current = pausado
+    sincronizarRolar.current()
+    raiz.current?.toggleAttribute('data-parado', pausado)
+  }, [pausado])
   const [tres, setTres] = useState(false)
   // O padrão estático do campo também espera a abertura (fora do caminho crítico).
   const [png, setPng] = useState(false)
@@ -158,6 +163,12 @@ export function Hero() {
 
         let ativo = true
         let comecou = false
+        // Gira só se já começou, está na tela e o botão não pausou.
+        const sincronizar = () => {
+          if (comecou && ativo && !pausadoRef.current) rolar.play()
+          else rolar.pause()
+        }
+        sincronizarRolar.current = sincronizar
         const st = ScrollTrigger.create({
           trigger: sec,
           start: 'top bottom',
@@ -165,9 +176,7 @@ export function Hero() {
           onToggle: (self) => {
             ativo = self.isActive
             sec.toggleAttribute('data-pausado', !ativo)
-            if (!comecou) return
-            if (ativo) rolar.play()
-            else rolar.pause()
+            sincronizar()
           },
         })
 
@@ -206,12 +215,13 @@ export function Hero() {
             comecou = true
             // Troca o nome plano (LCP) pelas letras 3D só agora, depois da primeira pintura.
             sec.querySelector('h1')?.setAttribute('data-rolando', '')
-            if (ativo) rolar.play()
+            sincronizar()
           })
         })
 
         return () => {
           vivo = false
+          sincronizarRolar.current = () => {}
           tl.kill()
           rolar.kill()
           st.kill()
@@ -244,6 +254,7 @@ export function Hero() {
           <Suspense fallback={null}>
             <DitherField
               alvo={raiz}
+              parado={pausado}
               interativo={window.matchMedia('(pointer: fine)').matches}
               aoCriar={() => setTresPronto(true)}
             />
@@ -253,16 +264,7 @@ export function Hero() {
       <GridLines className="-z-10" />
 
       <div className="relative flex min-h-[inherit] flex-col md:h-full">
-        <div className="container-site flex items-start justify-between gap-4 pt-24 md:pt-28">
-          <div className="font-mono text-xs leading-normal font-medium">
-            <p className="label text-rotulo" data-scramble>
-              {hero.rotulo}
-            </p>
-            <p className="text-texto-2">
-              <span className="text-azul-claro">{terminalCaminho}</span> $ {terminalComando}
-              <span className="max-md:hidden"> → {terminalItens}</span>
-            </p>
-          </div>
+        <div className="container-site flex items-start justify-end gap-4 pt-24 md:pt-28">
           <p className="flex items-center gap-2 font-mono text-xs font-medium text-texto-2">
             <span
               aria-hidden
@@ -299,7 +301,25 @@ export function Hero() {
           </div>
         </div>
 
-        <ProjectWheel />
+        <ProjectWheel pausado={pausado} />
+
+        {/* Faixa do pé: logos da stack em carrossel + pausa de todo movimento automático (WCAG 2.2.2). */}
+        <div
+          data-hero-faixa
+          className="absolute inset-x-0 bottom-0 z-[6] border-t border-linha bg-preto/92 py-3 backdrop-blur-[8px]"
+        >
+          <div className="container-site flex items-center gap-4 md:gap-6">
+            <TechMarquee pausado={pausado} />
+            <button
+              type="button"
+              aria-pressed={pausado}
+              onClick={() => setPausado((v) => !v)}
+              className="inline-flex h-11 shrink-0 items-center rounded-lg border border-linha px-3 font-mono text-xs text-texto-2 transition-colors hover:border-destaque hover:text-texto"
+            >
+              {pausado ? hero.pausa.continuar : hero.pausa.pausar}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   )

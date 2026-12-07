@@ -370,7 +370,9 @@ html[data-boot='1'] [data-preloader] :is([data-linha], [data-ok], [data-cursor-b
   animation: sublinha 6s cubic-bezier(0.7, 0, 0.3, 1) infinite both;
 }
 [data-pausado] .papel-sublinha,
-[data-pausado] .cursor-pisca {
+[data-pausado] .cursor-pisca,
+[data-parado] .papel-sublinha,
+[data-parado] .cursor-pisca {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -407,12 +409,12 @@ html[data-boot='1'] [data-preloader] :is([data-linha], [data-ok], [data-cursor-b
 /* Geometria da roda antes do JS (mesmas fórmulas do ProjectWheel, sem o ajuste pela altura). */
 .roda {
   --cw: min(160px, 40vw);
-  --R: calc(var(--cw) * 2.2);
+  --R: calc(var(--cw) * var(--fr-m, 2.2));
   --eixo: calc(var(--R) + var(--cw) * 2 / 3 + 22px);
 }
 @media (min-width: 768px) {
   .roda {
     --cw: min(200px, 14vw);
-    --R: calc(var(--cw) * 2.7);
+    --R: calc(var(--cw) * var(--fr-d, 2.7));
   }
 }

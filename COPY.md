@@ -68,8 +68,7 @@ MARIO OTAVIO
 Contador: `000` → `100`. `aria-hidden`; para leitor de tela, `aria-live`: "Carregando".
 
 ### 2.1 Hero `#inicio` (aprovado em 07/12, `mockup/hero.html`)
-- Rótulo: `[00] INÍCIO`
-- Linha de terminal: `~/mario-otavio $ ls projetos/ → 13 itens` (o número vem de `projetos.length`)
+- Rótulo `[00] INÍCIO` e linha de terminal **saíram do hero** (pedido do Mario em 07/12). O rótulo continua como nome da seção na palette.
 - Status (direita): `disponível para projetos` (ponto verde)
 - H1: `MARIO OTAVIO`
 - Papéis (destaque):
@@ -77,10 +76,8 @@ Contador: `000` → `100`. `aria-hidden`; para leitor de tela, `aria-live`: "Car
   - legenda `// interface · Figma` → `UX/UI Designer` (ícone `◇`)
   - `aria-label` do bloco: `Desenvolvedor Full-stack e UX/UI Designer`
 - Botões: `Chamar no WhatsApp` (MSG.padrao) · `Ver projetos` (#projetos)
-- Roda: `aria-label` `Projetos`; card `03 de 13: Vision2B, Landing page`
-- Faixa do destaque: `$ open projetos/<slug>` · `02 / 13 · <Tipo> · <Categoria>` · `<Nome>`
-- Dica (desktop): `rotação 9.0°/s · mouse desacelera · arraste gira`
-- Botão: `pausar` / `continuar` (`aria-pressed`)
+- Roda (só as landing pages, pedido do Mario em 07/12): `aria-label` `Projetos`; card `03 de 8: Vision2B, Landing page`
+- Faixa do pé (07/12): carrossel com os logos e nomes das tecnologias de `stack.ts` (`aria-label` `Tecnologias`) + botão `pausar` / `continuar` (`aria-pressed`), que para todo movimento automático do hero. A faixa do destaque (`$ open projetos/<slug>`, `02 / 13 · …`) e a dica de rotação saíram.
 - A frase `Do layout no Figma ao deploy: interface, API e banco.` saiu do hero; use na meta description e no Sobre se fizer falta.
 
 ### 2.3 Sobre `#sobre`

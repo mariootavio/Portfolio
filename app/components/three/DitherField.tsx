@@ -70,14 +70,20 @@ type Props = {
   alvo: React.RefObject<HTMLElement | null>
   /** Mouse acende os pontos (só desktop com ponteiro fino). */
   interativo?: boolean
+  /** Para o tempo do campo (botão de pausa do hero); o mouse continua acendendo. */
+  parado?: boolean
   /** Chamado quando o WebGL está pronto (o PNG de fallback some). */
   aoCriar?: () => void
 }
 
-function Campo({ alvo, interativo }: Omit<Props, 'aoCriar'>) {
+function Campo({ alvo, interativo, parado }: Omit<Props, 'aoCriar'>) {
   const mat = useRef<ShaderMaterial>(null)
   const { size, viewport, invalidate } = useThree()
   const mouse = useRef({ x: -999, y: -999, tx: -999, ty: -999 })
+  const paradoRef = useRef(parado)
+  useEffect(() => {
+    paradoRef.current = parado
+  }, [parado])
 
   const uniforms = useMemo(
     () => ({
@@ -145,7 +151,7 @@ function Campo({ alvo, interativo }: Omit<Props, 'aoCriar'>) {
       m.x += (m.tx - m.x) * 0.12
       m.y += (m.ty - m.y) * 0.12
     }
-    uniforms.uTime.value += Math.min(dt, 0.05)
+    if (!paradoRef.current) uniforms.uTime.value += Math.min(dt, 0.05)
     uniforms.uMouse.value = [m.x, m.y]
   })
 

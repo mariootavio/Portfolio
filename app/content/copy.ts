@@ -78,12 +78,6 @@ export const hero = {
     card: (n: number, total: number, nome: string, tipo: string) =>
       `${String(n).padStart(2, '0')} de ${total}: ${nome}, ${tipo}`,
   },
-  faixa: {
-    comando: (slug: string) => `$ open projetos/${slug}`,
-    meta: (n: number, total: number, tipo: string, categoria: string) =>
-      `${String(n).padStart(2, '0')} / ${total} · ${tipo} · ${categoria}`,
-  },
-  dica: 'rotação 9.0°/s · mouse desacelera · arraste gira',
   pausa: { pausar: 'pausar', continuar: 'continuar' },
 } as const
 

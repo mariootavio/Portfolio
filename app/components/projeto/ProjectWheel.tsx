@@ -3,36 +3,36 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { hero } from '~/content/copy'
 import { projetos } from '~/content/projetos'
-import { gsap, prefersReducedMotion, SCRAMBLE, ScrollTrigger } from '~/lib/gsap'
+import { gsap, prefersReducedMotion, ScrollTrigger } from '~/lib/gsap'
 import { introStart } from '~/lib/intro'
 
-const TOTAL = projetos.length
+/** Só as landing pages giram no hero (pedido do Mario em 07/12: sem os apps de celular). */
+const LISTA = projetos.filter((p) => p.tipo === 'Landing page')
+const TOTAL = LISTA.length
 const PASSO = 360 / TOTAL
+/** Raio pelo espaço entre cards: corda = 1.29·cw no desktop e 1.05·cw no mobile (o mesmo
+ *  espaçamento do mockup com 13 cards), qualquer que seja o número de projetos. */
+const FATOR_R = {
+  desktop: 1.29 / (2 * Math.sin((PASSO * Math.PI) / 360)),
+  mobile: 1.05 / (2 * Math.sin((PASSO * Math.PI) / 360)),
+}
 const VEL = 9 // °/s (DESIGN §7 Roda contínua)
 const LIMITE_ARRASTO = 6 // px antes de virar arrasto (o clique no card continua valendo)
 const indiceNoTopo = (rot: number) => ((Math.round(-rot / PASSO) % TOTAL) + TOTAL) % TOTAL
 /** Rotação equivalente a `alvo` (mod 360) mais perto de `atual`. */
 const maisPerto = (atual: number, alvo: number) => alvo + Math.round((atual - alvo) / 360) * 360
 
-/** Índices que carregam a imagem logo (topo + 2 vizinhos); o resto é lazy. */
-const ANTES = new Set([0, 1, TOTAL - 1])
-
-const [dicaAntes, dicaDepois] = hero.dica.split('9.0')
-
 /**
  * Roda do hero (DESIGN §6.6 e §7): os 13 projetos num círculo cujo centro fica abaixo da área
  * visível; só o arco de cima aparece. Gira sozinha num `gsap.ticker` (9°/s), desacelera no hover,
  * arrasta com mouse/toque, pausa pelo botão (WCAG 2.2.2) e gira até o card que recebe foco.
  * O React só re-renderiza quando o destaque troca; o giro é escrito direto no DOM.
- * Renderiza a roda e a faixa do destaque (a faixa é posicionada pelo palco do Hero).
+ * O botão de pausa fica na faixa do Hero (`pausado`).
  */
-export function ProjectWheel() {
+export function ProjectWheel({ pausado }: { pausado: boolean }) {
   const roda = useRef<HTMLElement>(null)
   const eixo = useRef<HTMLDivElement>(null)
-  const velo = useRef<HTMLSpanElement>(null)
-  const nome = useRef<HTMLParagraphElement>(null)
   const [ativo, setAtivo] = useState(0)
-  const [pausado, setPausado] = useState(false)
   const [anuncio, setAnuncio] = useState('')
   const estado = useRef({
     rot: 0,
@@ -57,7 +57,7 @@ export function ProjectWheel() {
       const cel = window.innerWidth < 768
       const cw = Math.round(cel ? Math.min(160, w * 0.4) : Math.min(200, w * 0.14))
       const ch = (cw * 4) / 3
-      const base = cw * (cel ? 2.2 : 2.7)
+      const base = cw * (cel ? FATOR_R.mobile : FATOR_R.desktop)
       const R = Math.round(Math.max(base, (h - ch / 2 - 22) / 0.75))
       el.style.setProperty('--cw', `${cw}px`)
       el.style.setProperty('--R', `${R}px`)
@@ -75,7 +75,6 @@ export function ProjectWheel() {
     const el = roda.current
     if (!el) return
     const reduz = prefersReducedMotion()
-    let vistoVel = ''
 
     const tick = (_t: number, dtMs: number) => {
       if (!s.visivel) return
@@ -91,8 +90,6 @@ export function ProjectWheel() {
         s.rot -= s.v * dt
       }
       if (eixo.current) eixo.current.style.transform = `rotate(${s.rot}deg)`
-      const txt = Math.abs(s.v).toFixed(1)
-      if (velo.current && txt !== vistoVel) velo.current.textContent = vistoVel = txt
       const a = indiceNoTopo(s.rot)
       if (a !== s.ativo) {
         s.ativo = a
@@ -119,23 +116,10 @@ export function ProjectWheel() {
     }
   }, [])
 
-  // O nome do destaque embaralha quando troca (não na primeira pintura).
-  const primeiro = useRef(true)
+  // Pausa pelo botão da faixa (WCAG 2.2.2).
   useEffect(() => {
-    if (primeiro.current) {
-      primeiro.current = false
-      return
-    }
-    if (!nome.current || prefersReducedMotion()) return
-    gsap.to(nome.current, {
-      duration: 0.5,
-      overwrite: true,
-      scrambleText: { text: projetos[ativo].nome, chars: SCRAMBLE.botao, revealDelay: 0.1 },
-    })
-  }, [ativo])
-
-  const p = projetos[ativo]
-  const meta = hero.faixa.meta(ativo + 1, TOTAL, p.tipo, p.categoria)
+    estado.current.pausado = pausado
+  }, [pausado])
 
   const onPointerDown = (e: React.PointerEvent) => {
     const s = estado.current
@@ -165,14 +149,8 @@ export function ProjectWheel() {
     // O clique que vem logo depois do arrasto é ignorado (o PageTransition também respeita).
     setTimeout(() => roda.current?.removeAttribute('data-arrastando'), 0)
     const i = indiceNoTopo(s.rot)
-    const q = projetos[i]
-    setAnuncio(`${hero.faixa.meta(i + 1, TOTAL, q.tipo, q.categoria)}: ${q.nome}`)
-  }
-
-  const alternarPausa = () => {
-    const s = estado.current
-    s.pausado = !s.pausado
-    setPausado(s.pausado)
+    const q = LISTA[i]
+    setAnuncio(hero.roda.card(i + 1, TOTAL, q.nome, q.tipo))
   }
 
   return (
@@ -184,6 +162,12 @@ export function ProjectWheel() {
         aria-roledescription="carrossel"
         aria-label={hero.roda.ariaLabel}
         data-hero-roda
+        style={
+          {
+            '--fr-d': FATOR_R.desktop,
+            '--fr-m': FATOR_R.mobile,
+          } as React.CSSProperties
+        }
         onPointerEnter={(e) => {
           if (e.pointerType === 'mouse') estado.current.hover = true
         }}
@@ -213,7 +197,7 @@ export function ProjectWheel() {
           style={{ transform: 'translateY(var(--eixo))' }}
         >
           <div ref={eixo} className="absolute top-0 left-0 h-0 w-0">
-            {projetos.map((q, i) => {
+            {LISTA.map((q, i) => {
               const on = i === ativo
               return (
                 <Link
@@ -259,7 +243,8 @@ export function ProjectWheel() {
                         height={800}
                         alt=""
                         draggable={false}
-                        loading={ANTES.has(i) ? 'eager' : 'lazy'}
+                        // Sem lazy: dentro da roda (girando e cortada) o lazy do navegador
+                        // às vezes nunca dispara e o card ficava vazio.
                         fetchPriority="low"
                         decoding="async"
                         className="size-full object-cover object-top"
@@ -275,47 +260,6 @@ export function ProjectWheel() {
           {anuncio}
         </p>
       </section>
-
-      <div
-        data-hero-faixa
-        className="absolute inset-x-0 bottom-0 z-[6] border-t border-linha bg-preto/92 pt-3.5 pb-[18px] backdrop-blur-[8px]"
-      >
-        <div className="container-site flex items-end justify-between gap-4">
-          <div className="min-w-0">
-            <p className="mb-1.5 truncate code text-[13px] text-texto-2">
-              <span className="text-azul-claro">$</span>
-              {hero.faixa.comando(p.slug).slice(1)}
-            </p>
-            <p className="truncate label text-texto-2">
-              <span className="text-azul-claro">{meta.split(' · ')[0]}</span>
-              {meta.slice(meta.indexOf(' · '))}
-            </p>
-            <p
-              ref={nome}
-              className="mt-1 truncate text-[clamp(18px,1.6vw,22px)] leading-tight font-semibold"
-            >
-              {p.nome}
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <span aria-hidden className="hidden font-mono text-xs text-texto-2 lg:inline">
-              {dicaAntes}
-              <span ref={velo} className="text-branco">
-                9.0
-              </span>
-              {dicaDepois}
-            </span>
-            <button
-              type="button"
-              aria-pressed={pausado}
-              onClick={alternarPausa}
-              className="inline-flex h-11 items-center rounded-lg border border-linha px-3 font-mono text-xs text-texto-2 transition-colors hover:border-destaque hover:text-texto"
-            >
-              {pausado ? hero.pausa.continuar : hero.pausa.pausar}
-            </button>
-          </div>
-        </div>
-      </div>
     </>
   )
 }

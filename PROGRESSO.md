@@ -59,6 +59,8 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - Todos os CTAs vão para o WhatsApp. Único link externo de projeto: landing do Amparo.
 - Projetos sem ano e sem hierarquia de importância.
 
+- **Ajustes do hero (07/12, pedido do Mario):** a roda mostra **só as landing pages** (8; saíram os 2 apps e os 3 institucionais); saíram o rótulo `[00] INÍCIO` e a linha `~/mario-otavio $ ls projetos/`; a faixa do destaque (`02 / 13 · …`) virou um **carrossel com os logos das tecnologias** + o botão pausar/continuar.
+
 ## Decisões do Claude (revisar)
 - Seção `#projetos` da home virou um **índice `ls -la`** com prévia no hover (prompt 07), para não repetir a roda do hero com outro carrossel.
 - Botão de **pausar** a roda no hero (exigência de acessibilidade para movimento automático > 5s); não estava no primeiro mockup da G.
@@ -129,6 +131,13 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **Entrada completa** (máscara do nome, itens subindo, roda e faixa entrando) só quando o boot rodou ou quando se chega à home por navegação interna. Num F5 sem boot, o hero aparece já no lugar (sem piscar o HTML pré-renderizado) e só os loops começam.
 - **Velocidade da dica** (`rotação 9.0°/s`) mostra o valor real, como no mockup.
 - Movimento reduzido: roda parada no 1º projeto (arrastável), nome plano, campo em PNG (pelo código; o navegador de testes não emula).
+
+### Ajustes do hero (07/12)
+- **Imagens que não apareciam:** o `loading="lazy"` não disparava de forma confiável dentro da roda (cards girando num container cortado): a DIH Studio nunca carregou em 20s. Agora todas as capturas da roda carregam sem lazy, com `fetchpriority="low"`. São 8 imagens de ~10–30 KB.
+- **Raio da roda** calculado pelo espaçamento entre cards (corda de 1.29·cw no desktop, 1.05·cw no mobile), então continua certo com 8 projetos (ou se a lista mudar).
+- **Logos:** pacote `simple-icons` (CC0), monocromáticos (logo branco, nome em mono `nevoa`), tirados de `stack.ts`. Ficaram de fora: OpenAI (o logo saiu do pacote), React Native (repetiria o React), "Design system" e "DNS/SSL" (sem logo). Carrossel de 45s, linear, duas cópias; para fora da tela e com movimento reduzido.
+- **Botão pausar/continuar** agora para **todo** o movimento automático do hero: roda, carrossel, nome rolante, sublinhado dos papéis e o tempo do campo de pontos (WCAG 2.2.2).
+- No topo do hero ficou só o status `disponível para projetos` à direita (no mobile, só o ponto verde).
 
 ## Plano da seção atual
 **Prompt 04 · hero com a roda**
