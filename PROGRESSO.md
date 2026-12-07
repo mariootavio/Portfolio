@@ -2,11 +2,10 @@
 
 > Leia este arquivo antes de qualquer coisa. Atualize ao fim de **cada** prompt: status, decisões e próximo passo.
 
-Última atualização: 07/12/2026 · Repositório: `mariootavio/portfolio` (conta pessoal: github.com/mariootavio) (branch `main`; criar no prompt 00) · Deploy: [PREENCHER] `*.netlify.app`
+Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
 Prompt 00 pronto: projeto React Router 8 com todas as rotas pré-renderizadas, tokens, fontes, libs, conteúdo tipado, componentes base e `/kit`. Build, typecheck e lint sem erro; grade conferida em 1920/1500/1440/1280.
-**Falta só o push:** o repositório `mariootavio/portfolio` ainda não existe no GitHub (o commit está feito localmente e o remote já aponta para ele). Depois de criado: `git push -u origin main`.
 Próximo passo: **prompt 01 (assets do Figma)**.
 
 ## Mapa
@@ -14,7 +13,7 @@ Próximo passo: **prompt 01 (assets do Figma)**.
 
 | # | Prompt | Entrega | Status |
 |---|---|---|---|
-| 00 | Setup e fundações | projeto, rotas, tokens, fontes, libs do Amparo, `/kit` | ✅ (push pendente) |
+| 00 | Setup e fundações | projeto, rotas, tokens, fontes, libs do Amparo, `/kit` | ✅ |
 | 01 | Assets do Figma | capturas exportadas, fatiadas e otimizadas (`capa` + `roda`) | ⬜ |
 | 02 | Shell | Header, CommandPalette, Cursor, PageTransition, Grain, GridLines | ⬜ |
 | 03 | Preloader boot | abertura | ⬜ |
@@ -38,7 +37,6 @@ Próximo passo: **prompt 01 (assets do Figma)**.
 Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardando revisão do Mario
 
 ## Pendências do Mario
-- [ ] **Criar o repositório vazio `mariootavio/portfolio` no GitHub** (sem README, sem .gitignore) e avisar; o push é só `git push -u origin main`
 - [ ] Revisar as tecnologias por área em `app/content/stack.ts`
 - [ ] Conferir as cores de marca extraídas no prompt 01
 - [ ] Foto para o Sobre (depois)
