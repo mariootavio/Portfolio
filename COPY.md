@@ -75,6 +75,7 @@ Contador: `000` → `100`. `aria-hidden`; para leitor de tela, `aria-live`: "Car
   - legenda `// código · front + back` → `Desenvolvedor Full-stack` (ícone `</>`)
   - legenda `// interface · Figma` → `UX/UI Designer` (ícone `◇`)
   - `aria-label` do bloco: `Desenvolvedor Full-stack e UX/UI Designer`
+  - Os dois em branco, digitados um de cada vez com o cursor de inserção (07/12)
 - Botões: `Chamar no WhatsApp` (MSG.padrao) · `Ver projetos` (#projetos)
 - Roda (só as landing pages, pedido do Mario em 07/12): `aria-label` `Projetos`; card `03 de 8: Vision2B, Landing page`
 - Faixa do pé (07/12): carrossel com os logos e nomes das tecnologias de `stack.ts` (`aria-label` `Tecnologias`) passando sem parar (o botão `pausar` / `continuar` saiu a pedido do Mario em 07/12). A faixa do destaque (`$ open projetos/<slug>`, `02 / 13 · …`) e a dica de rotação saíram.

@@ -345,41 +345,9 @@ html[data-boot='1'] [data-preloader] :is([data-linha], [data-ok], [data-cursor-b
   -webkit-text-stroke: clamp(1px, 0.2vw, 2.5px) var(--color-azul-claro);
 }
 
-/* Sublinhado dos papéis (DESIGN §6.16): desenha da esquerda, some pela direita, 6s. */
-@keyframes sublinha {
-  0% {
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-  15%,
-  45% {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-  46% {
-    transform: scaleX(1);
-    transform-origin: right;
-  }
-  60%,
-  100% {
-    transform: scaleX(0);
-    transform-origin: right;
-  }
-}
-.papel-sublinha {
-  animation: sublinha 6s cubic-bezier(0.7, 0, 0.3, 1) infinite both;
-}
-[data-pausado] .papel-sublinha,
-[data-pausado] .cursor-pisca,
-[data-parado] .papel-sublinha,
-[data-parado] .cursor-pisca {
+/* Loops do hero parados quando ele sai da tela. */
+[data-pausado] .cursor-pisca {
   animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  .papel-sublinha {
-    animation: none;
-    transform: scaleX(1);
-  }
 }
 
 /* Colchetes de mira nos cards da roda (DESIGN §6.6): dois cantos opostos, 12px, azul-claro. */
