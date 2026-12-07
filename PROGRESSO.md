@@ -5,8 +5,8 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Prompt 07 pronto: Projetos da home (`#projetos`) como índice `ls -la` dos 13 projetos, com filtro por tipo (Flip + `aria-live`), linha que acende com o nome embaralhando e prévia da capa seguindo o cursor.
-Próximo passo: **prompt 08 (Stack aplicada, `#stack`)**.
+Prompt 08 pronto: Stack aplicada (`#stack`) com abas por área, chips com contagem calculada e o painel "Aplicada em" (projetos com miniatura + experiências). `npm run check:stack` confere as 31 contagens.
+Próximo passo: **prompt 09 (Experiência, `#experiencia`, clara)**.
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -26,7 +26,7 @@ Próximo passo: **prompt 08 (Stack aplicada, `#stack`)**.
 | 05 | Sobre / whoami | `#sobre` | ✅ |
 | 06 | O que eu faço | `#servicos` (claro) | ✅ |
 | 07 | Projetos (home) | `#projetos` índice `ls -la` | ✅ |
-| 08 | Stack aplicada | `#stack` | ⬜ |
+| 08 | Stack aplicada | `#stack` | ✅ |
 | 09 | Experiência | `#experiencia` (claro) | ⬜ |
 | 10 | CTA final + rodapé + DitherField | `#contato` | ⬜ |
 | 11 | Página /projetos | lista + filtros | ⬜ |
@@ -166,13 +166,20 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **Filtro:** chips com contagem calculada; Flip reorganiza (0.45s) e quem entra/sai faz fade de 0.2s; `aria-live` anuncia "8 projetos". O grupo de chips tem `aria-label="Filtrar projetos"` (texto meu, não está no COPY: **conferir**).
 - Plugin **Flip** do GSAP registrado em `lib/gsap.ts`.
 
+### Prompt 08 (07/12)
+- **Abas:** padrão WAI-ARIA (`tablist`/`tab`/`tabpanel`, foco só na aba ativa, setas ←→, Home/End); indicador azul de 2px desliza para a aba ativa. No mobile as abas rolam na horizontal.
+- **Troca de área:** a tecnologia escolhida só muda se não for da nova área (aí vai para a 1ª da área). Começa em React.
+- **Painel:** projetos que usam a tecnologia (miniatura `roda-300` 64px, nome, tipo, link para o case) e, embaixo, as experiências do `stack.ts` (Prime2B, MW Online). Sem projeto: o texto do COPY ("Usada em estudos e no trabalho. Ainda sem case publicado aqui."). Ao trocar, o nome embaralha (0.4s) e a lista entra em sequência.
+- **Conferência:** `npm run check:stack` (`scripts/check-stack.mjs`) carrega `stack.ts`/`projetos.ts` pelo Vite, recalcula cada contagem e compara com `projetosQueUsam`. As 31 bateram.
+- **Tecnologias com 0 projeto** (Laravel, PHP, MySQL, DNS/SSL, Design system, Framer, OpenAI, Claude, Gemini, n8n) aparecem com `0` e o texto "sem case". **Conferir** o `[CONFIRMAR por tecnologia]` do COPY §2.6.
+
 ## Plano da seção atual
-**Prompt 07 · Projetos da home (`ls -la`)**
-1. Referência: listagem de terminal (`ls -la`) + o índice com prévia que segue o cursor dos portfólios de estúdio (DESIGN §6.6.1).
-2. Composição: escura, sobe 48px sobre a clara; PROJETOS em `display-xl`, intro, comando mono e chips de filtro; lista com colunas na grade: nº col 1 · nome col 2–5 · tipo·categoria col 6–8 · 3 tags col 9–11 · seta col 12.
-3. Memorável: a linha "acende" como seleção de terminal (fundo grafite, nº azul-claro, nome embaralha) e a capa do site flutua junto do cursor em `Bracketed`, trocando por crossfade.
-4. Filtro com Flip (as linhas se reorganizam) e `aria-live` anunciando a contagem; teclado: Tab percorre as linhas e a prévia acompanha o foco.
-5. Não vai ter: carrossel, pin, cards em grade, ordenação por importância.
+**Prompt 08 · Stack aplicada**
+1. Referência: "Habilidades" do Nasck (chips por área e o painel "Aplicada em" mostrando onde cada ferramenta entrou).
+2. Composição: escura; abas das 5 áreas em linha (mono, indicador azul embaixo); chips com contagem nas col 1–7; painel `grafite` nas col 8–12 (no mobile, abaixo) com o nome da tecnologia, os projetos com miniatura e as experiências.
+3. Memorável: o painel funciona como um `grep` no portfólio: o nome da tecnologia embaralha ao trocar e os projetos entram em sequência, cada um com a miniatura real.
+4. Contagens calculadas por `projetosQueUsam` (a mesma da palette) e conferidas por `npm run check:stack`.
+5. Não vai ter: barras de porcentagem, nível "avançado/intermediário", nuvem de logos.
 
 ## Ajustes pendentes
 (o Mario escreve aqui o que quer mudar)

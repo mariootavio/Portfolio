@@ -4,11 +4,12 @@ import { Hero } from '~/sections/Hero'
 import { Preloader } from '~/sections/Preloader'
 import { Projetos } from '~/sections/Projetos'
 import { Servicos } from '~/sections/Servicos'
+import { Stack } from '~/sections/Stack'
 import { Sobre } from '~/sections/Sobre'
 
 export const meta = () => seo({ ...seoTextos.home, path: '/' })
 
-/** Home: boot, hero, sobre, serviços e projetos (prompts 03 a 07). As outras entram nos prompts 08 a 10. */
+/** Home: boot, hero, sobre, serviços, projetos e stack (prompts 03 a 08). As outras entram nos prompts 09 e 10. */
 export default function Home() {
   return (
     <>
@@ -18,6 +19,7 @@ export default function Home() {
         <Sobre />
         <Servicos />
         <Projetos />
+        <Stack />
       </main>
     </>
   )
