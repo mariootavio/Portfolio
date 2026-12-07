@@ -1,76 +1,38 @@
-import {
-  siClaude,
-  siCss,
-  siFastapi,
-  siFigma,
-  siFramer,
-  siGooglegemini,
-  siGreensock,
-  siHtml5,
-  siJavascript,
-  siJquery,
-  siLaravel,
-  siMysql,
-  siN8n,
-  siNestjs,
-  siNetlify,
-  siNodedotjs,
-  siPhp,
-  siPostgresql,
-  siPython,
-  siReact,
-  siScikitlearn,
-  siSupabase,
-  siTailwindcss,
-  siThreedotjs,
-  siTypescript,
-  siVite,
-  siWordpress,
-  type SimpleIcon,
-} from 'simple-icons'
 import { useEffect, useRef } from 'react'
 import { palette } from '~/content/copy'
 import { tecnologias } from '~/content/stack'
 import { gsap, prefersReducedMotion, ScrollTrigger } from '~/lib/gsap'
 
 /**
- * Logos da stack (Simple Icons, CC0), pelo nome usado em `stack.ts`. Tecnologias sem logo
- * (OpenAI saiu do pacote; "Design system", "DNS/SSL") e as que repetiriam o logo (React Native =
- * React) ficam de fora da faixa.
+ * Logos coloridos das principais tecnologias (07/12, escolha do Mario), na ordem de `stack.ts`.
+ * Arquivos em `public/images/stack/`: versões "original" do Devicon (MIT); GSAP, Framer, Gemini,
+ * three.js e WordPress vêm do Simple Icons (CC0) na cor da marca, com three.js e Framer em branco
+ * (o preto oficial some no fundo escuro).
  */
-const LOGOS: Record<string, SimpleIcon> = {
-  React: siReact,
-  TypeScript: siTypescript,
-  JavaScript: siJavascript,
-  HTML: siHtml5,
-  CSS: siCss,
-  'Tailwind CSS': siTailwindcss,
-  GSAP: siGreensock,
-  'three.js': siThreedotjs,
-  Vite: siVite,
-  jQuery: siJquery,
-  'Node.js': siNodedotjs,
-  NestJS: siNestjs,
-  Laravel: siLaravel,
-  PHP: siPhp,
-  Python: siPython,
-  FastAPI: siFastapi,
-  PostgreSQL: siPostgresql,
-  Supabase: siSupabase,
-  MySQL: siMysql,
-  WordPress: siWordpress,
-  Netlify: siNetlify,
-  Figma: siFigma,
-  Framer: siFramer,
-  Claude: siClaude,
-  Gemini: siGooglegemini,
-  n8n: siN8n,
-  'scikit-learn': siScikitlearn,
+const LOGOS: Record<string, string> = {
+  React: 'react',
+  TypeScript: 'typescript',
+  JavaScript: 'javascript',
+  HTML: 'html',
+  CSS: 'css',
+  'Tailwind CSS': 'tailwind-css',
+  GSAP: 'gsap',
+  'three.js': 'threejs',
+  Vite: 'vite',
+  'Node.js': 'nodejs',
+  NestJS: 'nestjs',
+  Python: 'python',
+  WordPress: 'wordpress',
+  Figma: 'figma',
+  Framer: 'framer',
+  Claude: 'claude',
+  Gemini: 'gemini',
+  n8n: 'n8n',
 }
 
 const ITENS = tecnologias
   .filter((t) => LOGOS[t.nome])
-  .map((t) => ({ nome: t.nome, icone: LOGOS[t.nome] }))
+  .map((t) => ({ nome: t.nome, arquivo: `/images/stack/${LOGOS[t.nome]}.svg` }))
 
 function Faixa({ copia }: { copia?: boolean }) {
   return (
@@ -79,11 +41,17 @@ function Faixa({ copia }: { copia?: boolean }) {
       aria-label={copia ? undefined : palette.grupos.tecnologias}
       className="flex shrink-0 items-center gap-10 pr-10 md:gap-14 md:pr-14"
     >
-      {ITENS.map(({ nome, icone }) => (
+      {ITENS.map(({ nome, arquivo }) => (
         <li key={nome} className="flex shrink-0 items-center gap-2.5 text-texto-2">
-          <svg viewBox="0 0 24 24" aria-hidden className="size-5 fill-current text-texto">
-            <path d={icone.path} />
-          </svg>
+          <img
+            src={arquivo}
+            alt=""
+            width={22}
+            height={22}
+
+            decoding="async"
+            className="size-[22px]"
+          />
           <span className="font-mono text-xs whitespace-nowrap">{nome}</span>
         </li>
       ))}
