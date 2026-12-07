@@ -5,8 +5,8 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Prompt 02 pronto: shell com Header (topo → pílula, tema da seção embaixo), CommandPalette, Cursor, cortina de rota, SkipLink, Toast, rodapé provisório e o easter egg do console. Testado em 1920/1440/1280/390/320, com teclado (palette, menu mobile, Esc, Tab preso) e troca de cor sobre a seção clara do `/kit`.
-Próximo passo: **prompt 03 (preloader boot)**.
+Prompt 03 pronto: boot de ~1,5s na primeira visita da sessão à home (log com pontos e `ok`, contador 000→100, MARIO OTAVIO por ScrambleText, saída por `clip-path` chamando `startIntro()`). `?intro` força. Shell do prompt 02 no ar.
+Próximo passo: **prompt 04 (hero com a roda)**: o hero tem que esperar `introStart` para começar a entrada.
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -16,7 +16,7 @@ Próximo passo: **prompt 03 (preloader boot)**.
 | 00 | Setup e fundações | projeto, rotas, tokens, fontes, libs do Amparo, `/kit` | ✅ |
 | 01 | Assets do Figma | capturas exportadas, fatiadas e otimizadas (`capa` + `roda`) | ✅ |
 | 02 | Shell | Header, CommandPalette, Cursor, PageTransition, Grain, GridLines | ✅ |
-| 03 | Preloader boot | abertura | ⬜ |
+| 03 | Preloader boot | abertura | ✅ |
 | 04 | **Hero com a roda** | `#inicio` (variação G) | ⬜ |
 
 **Fase 2, o resto do site:**
@@ -109,13 +109,21 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **Movimento reduzido:** sem Lenis, sem cursor, cortina vira troca seca, palette abre sem animação (pelo código; não deu para emular no navegador de testes).
 - `gh` deste PC estava ativo na conta `ccriascco` (sem push no repositório): trocado para `mariootavio` em 07/12.
 
+### Prompt 03 (07/12)
+- **Decisão no `<head>`:** um script inline (`bootScript` em `lib/intro.ts`) aplica a regra do `shouldShowPreloader` antes da primeira pintura e marca `<html data-boot="1">`. O painel está no HTML pré-renderizado com `display: none` e só aparece com a marca: não há flash do hero antes do boot e, sem JS, não há boot. Se o JS não assumir em 4s, o script desiste e libera a página; o próprio timeline tem trava de 3s.
+- **Só na home** (`/`): quem chega direto num case ou em `/projetos` não vê o boot. O DESIGN diz "início, 1ª visita da sessão".
+- **Tempo medido:** linhas em 0 / 0.18 / 0.36 / 0.54s, pontos em 0.12s cada, contador em 0.95s, nome embaralha de 0.6 a 1.05s, saída de 0.95 a 1.55s (`startIntro()` em 0.95s). ≈ 1,5s até o painel sumir, mais o tempo de hidratação (~0,1s no dev).
+- **Scroll:** `html[data-boot] { overflow: clip }` + o Lenis nasce parado se a marca existir; o Preloader libera no fim.
+- O nome no boot usa `display-xl` limitado pela largura do container (em 320px o `clamp` mínimo de 3.5rem estourava).
+- Movimento reduzido: o script nem marca o boot (não deu para emular no navegador de testes; conferido pelo código).
+
 ## Plano da seção atual
-**Prompt 02 · shell**
-1. Referência: header do Amparo (pílula a partir de 80px, folha mobile) + palette do nasck (busca única que mistura projetos, tecnologias, seções e ações, rodapé de atalhos em mono).
-2. Composição: header na largura do `container-site` (MO_ col 1–2, links mono no centro, `Ctrl K` + WhatsApp alinhados à col 12); na pílula encolhe para 920px. Palette em 640px a 15vh do topo, uma coluna, grupos com rótulo mono e contagem à direita.
-3. Memorável: o header assume o `data-theme` da seção embaixo dele (as cores semânticas trocam sozinhas, 0.3s) e a palette funciona como um terminal: `>` azul piscando, escolher uma tecnologia vira o termo de busca e lista só os projetos que a usam.
-4. Cortina de rota com o caminho em mono (`/projetos/amparo-landing`), interceptando qualquer link interno, para o efeito valer no site inteiro sem cada componente saber dela.
-5. Não vai ter: menu hambúrguer no desktop, ícones decorativos, mega menu, sombra/vidro fora do header e da palette, cursor que esconde o do sistema.
+**Prompt 03 · preloader boot**
+1. Referência: tempo do preloader do Amparo (contador no canto inferior direito, saída que emenda no hero) comprimido para < 1,5s, com a linguagem de log de terminal do DESIGN §7.
+2. Composição: tela preta com a mesma `GridLines` das seções; log e nome encostados na coluna 1, no terço de baixo; contador `numero` alinhado à coluna 12 no pé.
+3. Memorável: os pontos de preenchimento "correm" até o `ok` como num boot real, e a última linha embaralha até virar `MARIO OTAVIO` com o cursor azul, antes do painel subir por `clip-path` revelando o hero por baixo.
+4. Quem decide se aparece é um script inline no `<head>` (antes da primeira pintura): sem flash do hero antes do boot, sem preloader sem JS e com uma trava de 4s se o JS não carregar.
+5. Não vai ter: logo animado, barra de progresso, porcentagem, fade/blur, nada que segure a página mais que 1,5s.
 
 ## Ajustes pendentes
 (o Mario escreve aqui o que quer mudar)

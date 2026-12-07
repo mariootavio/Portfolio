@@ -10,6 +10,7 @@ import type { Route } from './+types/root'
 import { Grain } from './components/shell/Grain'
 import { NaoEncontrada } from './components/shell/NaoEncontrada'
 import { Shell } from './components/shell/Shell'
+import { bootScript } from './lib/intro'
 
 export const links: Route.LinksFunction = () => [
   { rel: 'preload', href: archivoLatin, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
@@ -20,11 +21,13 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" data-theme="escuro">
+    <html lang="pt-BR" data-theme="escuro" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#0a0b0d" />
+        {/* Decide o boot antes da primeira pintura (prompt 03). */}
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <Meta />
         <Links />
       </head>

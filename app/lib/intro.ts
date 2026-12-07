@@ -35,3 +35,21 @@ export function markPreloaderSeen() {
     // sem storage (aba privada): o preloader pode aparecer de novo, sem problema
   }
 }
+
+/** Atributo no `<html>`: `1` = o boot vai aparecer; `run` = o Preloader assumiu. */
+export const BOOT_ATTR = 'data-boot'
+
+/**
+ * Script inline do `<head>` (roda antes da primeira pintura): decide se o boot aparece, com a mesma
+ * regra de `shouldShowPreloader`, só na home. Se o JS do site não assumir em 4s, desiste e libera a
+ * página (o boot nunca prende ninguém).
+ */
+export const bootScript = `(function(){try{
+var d=document.documentElement,f=new URLSearchParams(location.search).has('intro');
+if(location.pathname!=='/')return;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var v=null;try{v=sessionStorage.getItem('${BOOT_KEY}')}catch(e){}
+if(v&&!f)return;
+d.setAttribute('${BOOT_ATTR}','1');
+setTimeout(function(){if(d.getAttribute('${BOOT_ATTR}')==='1')d.removeAttribute('${BOOT_ATTR}')},4000);
+}catch(e){}})()`

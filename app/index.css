@@ -279,3 +279,15 @@
 [tabindex='-1']:focus {
   outline: none;
 }
+
+/* Boot (prompt 03): o painel só existe quando o script do head marcou <html data-boot>. */
+html[data-boot] {
+  overflow: clip;
+}
+html[data-boot] [data-preloader] {
+  display: block;
+}
+/* Antes do Preloader assumir (hidratação), só o fundo e o contador: as linhas entram pelo GSAP. */
+html[data-boot='1'] [data-preloader] :is([data-linha], [data-ok], [data-cursor-boot]) {
+  visibility: hidden;
+}

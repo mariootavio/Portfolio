@@ -41,6 +41,8 @@ export function startSmoothScroll(): () => void {
   if (prefersReducedMotion()) return () => {}
   lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true })
   lenis.on('scroll', ScrollTrigger.update)
+  // Boot na tela (prompt 03): parado até o Preloader liberar.
+  if (document.documentElement.hasAttribute('data-boot')) lenis.stop()
   // Só em desenvolvimento: scripts de checagem rolam pelo Lenis.
   if (import.meta.env.DEV) (window as unknown as { __lenis: Lenis }).__lenis = lenis
   const tick = (t: number) => lenis?.raf(t * 1000)
