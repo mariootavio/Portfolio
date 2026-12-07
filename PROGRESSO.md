@@ -5,8 +5,8 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Prompt 05 pronto: seção Sobre (`#sobre`) com H2, bio revelada letra por letra no scroll, destaque do Embaixador Google, ficha `$ whoami` e os 4 números contando. Hero ajustado a pedido do Mario (roda só com landing pages, carrossel de logos coloridos no pé).
-Próximo passo: **prompt 06 (O que eu faço, `#servicos`, claro)**.
+Prompt 06 pronto: seção O que eu faço (`#servicos`, clara) com lista editorial numerada das 4 frentes; o header troca para o claro sobre ela.
+Próximo passo: **prompt 07 (Projetos da home, índice `ls -la`)**.
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -24,7 +24,7 @@ Próximo passo: **prompt 06 (O que eu faço, `#servicos`, claro)**.
 | # | Prompt | Entrega | Status |
 |---|---|---|---|
 | 05 | Sobre / whoami | `#sobre` | ✅ |
-| 06 | O que eu faço | `#servicos` (claro) | ⬜ |
+| 06 | O que eu faço | `#servicos` (claro) | ✅ |
 | 07 | Projetos (home) | `#projetos` índice `ls -la` | ⬜ |
 | 08 | Stack aplicada | `#stack` | ⬜ |
 | 09 | Experiência | `#experiencia` (claro) | ⬜ |
@@ -153,13 +153,20 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - O `ThemeSection` passou a aceitar `ref` (React 19).
 - Servidor de desenvolvimento: o Claude desliga o servidor de testes ao fim de cada revisão; para usar o site, rode `npm run dev` (a aba "portfolio dev" do terminal deixa ele ligado).
 
+### Prompt 06 (07/12)
+- **Lista editorial, não cards:** `<ol>` com 4 linhas na grade (número col 1–2, título col 3–6, descrição col 7–10, tags col 11–12 empilhadas). Entre 768 e 1023px as tags vão para baixo da descrição (col 7–12), em linha.
+- **Hover (desktop ≥ 1024px):** fundo `branco` na linha (sai 16px do container para o texto não encostar na borda), número `azul` e a seta `→` entra logo depois do título (no fim da linha ela batia nas tags empilhadas).
+- **Entrada:** divisória de cima desenha da esquerda, número conta de `00`, título/descrição/tags sobem em sequência. Os números são `aria-hidden` (o `<ol>` já numera para o leitor de tela).
+- **Contraste (AA):** `chumbo` sobre `gelo` 5,7:1 e sobre `branco` 6,4:1; número `azul` sobre `branco` 5,2:1 (texto grande). Tags em `preto` sobre `gelo`/`branco`.
+- As tags seguem o COPY §2.4 (incluem Laravel, OpenAI, Gemini, n8n, Framer), mesmo tendo saído do carrossel de logos do hero. **Conferir** se quer tirar algumas aqui também.
+
 ## Plano da seção atual
-**Prompt 05 · Sobre / whoami**
-1. Referência: About do 3D Jack (bio revelada no scroll, letra por letra) + a ficha técnica do Nasck (bloco de terminal com `chave: valor`).
-2. Composição: rótulo e H2 (col 1–9) em cima; bio grande nas col 1–7 e a ficha em bloco `grafite` nas col 9–12 (a foto entra acima dela quando existir); faixa de 4 números com cada célula começando numa linha da grade (col 1, 4, 7, 10).
-3. Memorável: a bio "acende" letra a letra com o scroll, como texto sendo digitado no terminal, e a ficha responde ao `$ whoami` ao lado.
-4. Números contam ao entrar (`tabular-nums`, sem pular de largura); o 13 vem de `projetos.length`.
-5. Não vai ter: foto placeholder, ícones, cards de "skills" com barras de porcentagem, timeline (fica na Experiência).
+**Prompt 06 · O que eu faço (claro)**
+1. Referência: Services do 3D Jack (seção clara com topo arredondado subindo sobre a escura, lista numerada com números gigantes e divisórias finas).
+2. Composição: lista editorial em 4 linhas na grade de 12 colunas: número `numero` col 1–2, título `h3` col 3–6, descrição col 7–10, tags empilhadas col 11–12. Mobile: número + título na mesma linha, descrição e tags embaixo.
+3. Memorável: as divisórias se desenham da esquerda ao entrar e os números contam de `00`; no hover a linha vira um "registro selecionado" (fundo branco, número azul, `→` entra no fim).
+4. O header troca sozinho para o claro ao passar sobre a seção (já lê o `data-theme`).
+5. Não vai ter: cards com ícone + título + texto, colunas iguais centralizadas, ilustrações.
 
 ## Ajustes pendentes
 (o Mario escreve aqui o que quer mudar)
