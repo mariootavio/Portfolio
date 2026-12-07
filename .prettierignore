@@ -1,0 +1,8 @@
+node_modules
+build
+.react-router
+.agents
+.claude
+assets
+mockup
+*.md

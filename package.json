@@ -1,0 +1,51 @@
+{
+  "name": "portfolio-mario-otavio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "react-router dev",
+    "build": "react-router typegen && tsc && react-router build && node scripts/postbuild.mjs",
+    "preview": "vite preview --outDir build/client",
+    "typecheck": "react-router typegen && tsc",
+    "lint": "oxlint",
+    "format": "prettier --write .",
+    "images": "node scripts/process-images.mjs",
+    "check:grid": "node scripts/check-grid.mjs",
+    "icons": "node scripts/build-icons.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@gsap/react": "^2.1.2",
+    "@react-router/node": "^8.5.3",
+    "@react-three/fiber": "^9.8.2",
+    "clsx": "^2.1.1",
+    "gsap": "^3.15.1",
+    "isbot": "^5.2.5",
+    "lenis": "^1.3.30",
+    "lucide-react": "^1.88.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.3",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@react-router/dev": "^8.5.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "oxlint": "^1.97.0",
+    "playwright-core": "^1.65.2",
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.1"
+  }
+}

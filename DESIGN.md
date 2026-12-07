@@ -1,0 +1,279 @@
+# DESIGN.md: portfólio Mario Otavio
+
+> Fonte da verdade visual. Cores e fontes **só** daqui. Se uma referência ou skill sugerir outra coisa, vale este arquivo (ou uma decisão registrada no `PROGRESSO.md`, que vale sobre ele).
+
+## 1. Conceito: "terminal editorial"
+Base preta, títulos enormes em grotesca condensada, e uma camada fina de interface técnica: grade visível, rótulos em mono com índice, colchetes de mira, cursor azul. O site é de um **dev full-stack que também desenha**, então a interface tem que parecer construída, não decorada.
+
+Três princípios:
+1. **Escala antes de efeito.** O impacto vem do contraste entre o título de 18vw e o rótulo mono de 12px.
+2. **Azul é sinal.** Só aparece onde há ação, foco, progresso ou cursor. Nunca como fundo grande.
+3. **Prova em vez de adjetivo.** Capturas reais, stack real, números reais. O próprio site é a demonstração técnica.
+
+## 2. Referências e o que tirar de cada uma
+Abra no navegador (Claude in Chrome, se o Pinterest bloquear) e observe **estrutura e movimento**. Não copie código, texto, imagem, cor ou fonte.
+
+| Referência | O que pegar |
+|---|---|
+| nasck.vercel.app (favorita) | command palette, "aplicada em" na stack, abas de âncora + progresso no case, card "Próximo projeto", títulos gigantes condensados |
+| `mockup/hero.html` (aprovado 07/12) | **o hero**: composição, nome rolante, papéis, roda contínua e faixa. Vale sobre as referências |
+| Pin do Pinterest "My Portfolio · Motion Graphics" (vídeo do Mario) | origem da roda de cards e das letras que rolam em 3D. Já adaptado no mockup: não volte ao visual claro/vermelho dele |
+| 3D Jack (motionsites.ai) | nome gigante, bio letra por letra, seção clara com topo arredondado |
+| gabrielportugalcastilho.com.br | card com tipo, título, descrição, stack e captura com legenda |
+| thaynarossoni.com | metadados no topo do case, telas de app em sequência de fluxo |
+| digitaldynamus.com.br | breadcrumb, seções numeradas, screenshot longo rolando no hover |
+| mourabuild.dev | "Tipo · Categoria", seções 01–04 do case, "Próximo projeto" |
+| vsmacedodev.com | filtro por categoria com contagem |
+| moura-portfolio (vercel) | visualização full width do projeto |
+| gabrielportugalcastilho.com.br · pins do Pinterest · Framer | acabamento geral (prints em `assets/referencias/`) |
+| gaianutri, gardance, eduzz, nextpay, yurifitpay | **só ritmo de animação** (tempo, curva, stagger) |
+
+## 3. Tokens
+
+### 3.1 Cores
+| Token | Hex | Uso |
+|---|---|---|
+| `preto` | `#0A0B0D` | fundo escuro |
+| `grafite` | `#121419` | cards e superfícies no escuro |
+| `linha-escura` | `#1F232B` | grade, bordas, divisórias no escuro |
+| `branco` | `#FFFFFF` | texto no escuro, cards no claro |
+| `gelo` | `#F4F5F7` | fundo claro |
+| `linha-clara` | `#E2E5EA` | grade, bordas no claro |
+| `nevoa` | `#8A909A` | texto secundário no escuro (6,1:1) |
+| `chumbo` | `#5B616B` | texto secundário no claro (5,7:1) |
+| `azul` | `#2B59FF` | ação, foco, cursor, progresso, seleção |
+| `azul-claro` | `#8FB0FF` | rótulos mono e realces de texto no escuro (9,2:1) |
+| `azul-profundo` | `#0B1B4D` | brilho radial atrás do hero e do CTA |
+
+Regras:
+- `azul` sobre `preto` = 3,7:1: só texto ≥ 24px, ícones, bordas e botões preenchidos. Texto corrido azul no escuro usa `azul-claro`.
+- Brilhos: `radial-gradient` de `azul-profundo` (ou `azul` a no máximo 18%) para transparente. **Nunca** azul→roxo, nunca multicolor.
+- **Cor do projeto** (`projeto.cor` em `projetos.ts`): a cor principal da marca do cliente, usada só no fundo do card, no hero do case e no card "Próximo projeto". Texto sobre ela: branco ou preto, o que passar 4,5:1 (calcular no build, função `textoSobre(cor)`).
+- Selo `EM DESENVOLVIMENTO`: mono 11px, `nevoa`, borda 1px `linha-escura`, raio 6px. Sem cor.
+
+### 3.2 Tema por seção
+Cada seção declara `data-theme="escuro" | "claro"`. O header lê o tema da seção embaixo dele para trocar as cores.
+
+| Tema | Fundo | Texto | Texto 2 | Linha | Rótulo mono | Foco |
+|---|---|---|---|---|---|---|
+| escuro | `preto` | `branco` | `nevoa` | `linha-escura` | `azul-claro` | anel 2px `azul-claro` |
+| claro | `gelo` | `preto` | `chumbo` | `linha-clara` | `azul` | anel 2px `azul` |
+
+### 3.3 Raios
+`--radius-sm` 12px (chips, inputs, botões) · `--radius-card` 16px · `--radius-media` 20px (imagens grandes, cards de projeto) · `--radius-section` 48px (só topo das seções claras e da seção de projetos, sobrepondo a anterior em 48px). Nada de pílula em card grande. O header em pílula é a única forma totalmente arredondada.
+
+### 3.4 Espaçamento
+Base 4px. Seções: `py-28` no desktop, `py-20` no mobile (112/80px). Entre título e conteúdo: 48–64px. Entre itens de lista: 24–32px.
+
+### 3.5 Sombras
+Quase nenhuma: o escuro não precisa. No claro, cards usam `0 1px 0 var(--color-linha-clara)` + borda. Só o header compacto e a command palette têm sombra: `0 24px 48px -24px rgb(0 0 0 / .6)`.
+
+### 3.6 Bloco `@theme` (colar em `src/index.css`)
+```css
+@import 'tailwindcss';
+
+@custom-variant xl15 (@media (min-width: 1500px));
+
+@theme {
+  --font-display: 'Archivo Variable', 'Arial Narrow', sans-serif;
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --color-preto: #0a0b0d;
+  --color-grafite: #121419;
+  --color-linha-escura: #1f232b;
+  --color-branco: #ffffff;
+  --color-gelo: #f4f5f7;
+  --color-linha-clara: #e2e5ea;
+  --color-nevoa: #8a909a;
+  --color-chumbo: #5b616b;
+  --color-azul: #2b59ff;
+  --color-azul-claro: #8fb0ff;
+  --color-azul-profundo: #0b1b4d;
+
+  --radius-sm: 0.75rem;
+  --radius-card: 1rem;
+  --radius-media: 1.25rem;
+  --radius-section: 3rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --breakpoint-xl15: 1500px;
+}
+
+:root {
+  --container: 1280px;
+  --gutter: 20px;
+}
+@media (min-width: 768px) { :root { --gutter: 32px; } }
+@media (min-width: 1500px) { :root { --container: 1440px; } }
+
+@utility container-site {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+```
+
+## 4. Tipografia
+Pacotes: `@fontsource-variable/archivo` (importar `wdth.css`, que traz os eixos `wght` 100–900 e `wdth` 62–125) e `@fontsource/ibm-plex-mono` (400 e 500). Preload do woff2 latin da Archivo no `<head>`. Nenhuma outra fonte.
+
+| Utilitário | Fonte | Tamanho | Linha | Peso / largura | Tracking | Uso |
+|---|---|---|---|---|---|---|
+| `display-hero` | display | `clamp(4.5rem, 17.5vw, 20rem)` | 0.82 | 800 / `font-stretch: 62%` | -0.01em | MARIO OTAVIO (sempre uma linha; o tamanho é ajustado pela largura do container) |
+| `display-xl` | display | `clamp(3.5rem, 11vw, 12rem)` | 0.85 | 800 / 62% | -0.005em | PROJETOS, nome do case, VAMOS CONSTRUIR ALGO? |
+| `display-l` | display | `clamp(2.5rem, 5.5vw, 5.5rem)` | 0.9 | 750 / 70% | 0 | H2 das seções |
+| `numero` | display | `clamp(4rem, 9vw, 9rem)` | 0.8 | 800 / 62%, `tabular-nums` | 0 | 01–04, números da ficha |
+| `h3` | sans | `clamp(1.375rem, 1.8vw, 1.75rem)` | 1.15 | 600 / 100% | -0.01em | títulos de card e de item |
+| `lead` | sans | 1.125rem → 1.375rem (≥768) | 1.5 | 400 | 0 | subtítulo, máx. 52ch |
+| `body` | sans | 1.0625rem | 1.6 | 400 | 0 | texto corrido, máx. 64ch |
+| `small` | sans | 0.9375rem | 1.5 | 400 | 0 | descrições de card |
+| `label` | mono | 0.75rem | 1.3 | 500, caixa alta | 0.06em | rótulos de seção, metadados |
+| `tag` | mono | 0.8125rem | 1.2 | 400 | 0 | chips de stack |
+| `code` | mono | 0.875rem | 1.6 | 400 | 0 | preloader, palette, 404, ficha técnica |
+
+Regras: títulos display **sempre em caixa alta** e sem palavra destacada em outra cor, exceto **uma** palavra por página que pode receber o cursor azul `_` no fim. `text-wrap: balance` nos H2, `pretty` nos parágrafos. Nada de itálico.
+
+## 5. Grid e layout
+- Container: **1440px** em viewport ≥ 1500px; **1280px** abaixo disso (padding 32px); **mobile** fluido com 20px. Token `container-site` em **todas** as seções, sem exceção. `scripts/check-grid.mjs` adaptado confere (larguras 1920, 1500, 1440, 1280).
+- 12 colunas, gap 24px (16px no mobile). Composição padrão: texto nas colunas 1–5, mídia 7–12. Evitar tudo centralizado.
+- **Grade visível**: componente `GridLines` absoluto em cada seção, 12 linhas verticais de 1px na cor da linha do tema, alinhadas às colunas do container. Opacidade 1 no escuro, 0.7 no claro. `aria-hidden`.
+- **Rótulo de seção** (`SectionLabel`): no topo de cada seção, à esquerda, `[03] PROJETOS`, e à direita, alinhado à coluna 12, um índice técnico (`0x03 · 13 itens`). Mono `label`.
+- Seções claras e a de projetos sobem 48px sobre a anterior (`-mt-12 rounded-t-section relative z-10`). Shells com `overflow: clip`, nunca `hidden` (senão o sticky quebra).
+- Textura: `Grain` (SVG `feTurbulence` em data URI, 3% no escuro, 4% no claro, `mix-blend-mode: overlay`, fixo no body). Sem animação no grão.
+
+## 6. Componentes
+
+### 6.1 `Monogram`
+SVG de `src/assets/brand/mo-monograma-*.svg` inline (para trocar a cor por tema com `currentColor` no M e no O; o cursor fica sempre `azul`). Prop `blink`: o cursor pisca (`steps(1)`, 1.1s), parado com movimento reduzido. Altura 24px no header, 20px compacto. Link para `/` com `aria-label="Mario Otavio, início"`.
+
+### 6.2 `Header`
+- Topo: largura do container, transparente, `MO_` à esquerda; links Sobre · Serviços · Projetos · Contato no centro (mono 12px caixa alta); à direita, botão `Ctrl K` (chip mono com borda, mostra `⌘ K` no Mac) e botão primário "WhatsApp".
+- Após 80px de scroll: vira pílula centralizada de ~920px, fundo `grafite` a 80% com `backdrop-filter: blur(16px)` (único vidro do site junto com a palette), borda 1px `linha-escura`, sombra. Transição 0.5s `ease-out-expo`. Sobre seção clara: fundo `branco` a 85%, borda `linha-clara`, texto preto.
+- Mobile: `MO_` + botão `Ctrl K` vira ícone de busca + botão menu; o menu abre folha cheia escura com links grandes em display-l e o WhatsApp. Trava scroll, Esc fecha, foco preso.
+- Barra de progresso de leitura de 2px `azul` na base do header nas páginas de case.
+
+### 6.3 `Button`
+- `primary`: fundo `azul`, texto branco, 48px de altura, raio 12, padding 20px, ícone `ArrowUpRight` 16px à direita. Hover: o fundo fica 8% mais claro e a seta sobe 2px na diagonal. Ativo: `scale(0.98)`.
+- `secondary`: borda 1px na cor da linha do tema, texto do tema. Hover: borda `azul-claro` (escuro) / `azul` (claro).
+- `ghost-mono`: só texto mono `label` com `>` antes (`> ver_todos`). Hover: sublinhado desenhando da esquerda.
+- Rótulo do botão embaralha no hover (ScrambleText, 0.4s, caracteres `01_/<>`), só desktop sem movimento reduzido.
+- Links externos: `target="_blank" rel="noopener"` + seta ↗ + texto acessível "(abre em nova aba)".
+
+### 6.4 `Chip` / `Tag`
+Mono 13px, altura 32px, borda 1px linha, raio 8, padding 10px. Variante `count` mostra o número à direita em `nevoa` (`React 6`). Estado selecionado: borda e texto `azul-claro` (escuro) / `azul` (claro), `aria-pressed`.
+
+### 6.5 `Bracketed` (mídia com colchetes)
+Wrapper de imagem com 4 cantos `⌜⌝⌞⌟` desenhados por pseudo-elementos (14px, 1px, `azul-claro` no escuro, `azul` no claro), afastados 8px da imagem. Legenda opcional abaixo em mono `label`: `FIG.03 — CARDIO DHERMA / HOME`. No hover os cantos se aproximam 4px (0.4s).
+
+### 6.6 `ProjectWheel` (roda do hero)
+Os 13 projetos em cards retrato girando num círculo cujo centro fica abaixo da área visível: só o **arco de cima** aparece, cortado no meio, sem disco e sem centro (decisão de 07/12). Referência: `mockup/hero.html`.
+- **Geometria:** largura do card `cw = min(200px, 14% da largura)` no desktop e `min(160px, 40%)` no mobile; altura `cw × 4/3`; raio `R = 2.7 × cw` (2.2 no mobile); passo `360° / 13`. Cada card: `rotate(i × passo) translateY(-R)` a partir de um eixo colocado a `R + altura/2 + 22px` do topo da roda. A roda tem `overflow: hidden` e máscara que some nos últimos ~28% de baixo; a faixa do projeto em destaque cobre o pé.
+- **Card:** raio 18, fundo `projeto.cor`, `roda.webp` dentro de um chrome mínimo (3 pontos + `projeto/<slug>` em mono), colchetes de mira nos cantos, sombra `0 24px 50px rgb(0 0 0 / .28)`. Fora do topo: `grayscale(1) brightness(.55)`. No topo (destaque): cor normal, `translateY(-10px) scale(1.04)`, contorno 1px `azul-claro` e brilho azul embaixo.
+- **Faixa do destaque:** ver prompt 04. Nome do projeto embaralha (ScrambleText 0.5s) quando o destaque troca.
+- **Interação:** gira sozinha (§7 Roda contínua); hover desacelera para 15%; arrastar (mouse e toque, `touch-action: pan-y`) gira na mão; botão pausar/continuar; foco por Tab gira até o card focado. Card é link para o case, `data-cursor="ver projeto"`.
+- **A11y:** ver prompt 04 (pausa obrigatória, faixa sem `aria-live`, `aria-label` por card).
+
+### 6.6.1 `ProjectIndex` (lista `#projetos` da home)
+Os mesmos 13 parados, como `ls -la`: uma linha por projeto (número, nome, Tipo · Categoria, até 3 tags, seta), divisórias 1px, linha inteira clicável. Desktop: prévia `capa.webp` em `Bracketed` segue o cursor; mobile: miniatura `roda.webp` à esquerda. Detalhes no prompt 07.
+
+### 6.7 `ProjectTile` (página `/projetos`)
+Capa 3:2 em `Bracketed`, embaixo: `03 /` + "Tipo · Categoria" (mono), título (h3), descrição 1 linha, tags, selo `EM DESENVOLVIMENTO` se for o caso. Card inteiro clicável (um `<a>` com o título; resto via `::after`). Hover: imagem `scale(1.03)` e cursor customizado "ver projeto".
+
+### 6.8 `CommandPalette`
+- Abre com `Ctrl K`, `⌘ K` ou `/` (fora de inputs), e pelo botão do header. `<dialog>` modal, 640px, fundo `grafite` a 92% + blur 16px, borda `linha-escura`, raio 16.
+- Campo com `>` azul piscando antes do texto. Grupos: **Projetos** (os 13), **Tecnologias** (filtra projetos que usam), **Seções**, **Ações** (Chamar no WhatsApp, Baixar CV, Copiar e-mail, GitHub, LinkedIn).
+- Teclado: ↑↓ navega, Enter executa, Esc fecha, Tab fica preso. `role="combobox"` + `listbox`, `aria-activedescendant`. Busca sem acento e sem caixa (`normalize('NFD')`).
+- Rodapé da palette em mono: `↑↓ navegar · ↵ abrir · esc fechar`.
+
+### 6.9 `Cursor`
+Só desktop com ponteiro fino e sem movimento reduzido (`(pointer: fine) and (prefers-reduced-motion: no-preference)`). Ponto de 8px `branco` com `mix-blend-mode: difference`, segue o mouse com `gsap.quickTo` (0.35s). Sobre `[data-cursor="ver projeto"]` vira etiqueta mono 12px "ver projeto ↗" com fundo `azul`, 0.3s. Sobre links e botões cresce para 32px vazado. O cursor do sistema continua visível em campos de texto.
+
+### 6.10 `Marquee`
+Só no rodapé: duas cópias da faixa, `xPercent` 0 → -50. Ver §7.
+
+### 6.11 `SiteViewer` (visualização full width do case)
+- Barra superior mono: abas por página (Home, Sobre…; só aparece se houver mais de uma), toggle Desktop/Mobile (só se houver capturas mobile), botão "Tela cheia".
+- Desktop: a página exportada em fatias de ~2000px (WebP, `srcset` 1x/2x, `width`/`height`, lazy a partir da 2ª fatia) empilhadas sem espaço, na largura do container, dentro de um "chrome" de navegador mínimo (barra 36px `grafite`, 3 pontos `linha-escura`, URL falsa em mono **sem domínio real do cliente**: `projeto/cardio-dherma`).
+- Mobile: frame 390px centralizado com moldura de 12px `grafite`, raio 40.
+- Barra de progresso de leitura própria. Esc/voltar sai da tela cheia.
+
+### 6.12 `PhoneJourney` (case de app)
+Celular sticky no centro (moldura própria em CSS, sem mockup de marca), à esquerda o texto curto de cada etapa, à direita a barra de progresso vertical com os passos em mono (`01 abrir`, `02 cadastro`…). As telas trocam por crossfade + y 24px quando a etapa cruza o meio da tela. Mobile: celular no topo, texto embaixo, sem pin (lista em sequência).
+
+### 6.13 `FlowGallery` + `Lightbox`
+Telas agrupadas por fluxo (título mono do fluxo + grade de celulares de 4 colunas, 2 no mobile). Clique abre `Lightbox` (`<dialog>`, setas, Esc, contador `03/12`, foco preso, swipe no mobile).
+
+### 6.14 `DitherField` (three.js)
+O único 3D do site. Plano em tela cheia com shader que desenha uma grade de pontos (dithering ordenado Bayer 4×4) a partir de um ruído simplex 2D lento; pontos `azul` e `azul-claro` sobre transparente; o mouse "acende" um raio de 180px (pontos crescem e ficam `branco`). Usado **no fundo do hero inteiro** (opacidade 0.55, sumindo para baixo, atrás do nome e da roda) e atrás do CTA final. Uma instância por vez fica ativa (a outra pausa fora da tela).
+- `React.lazy` + `Suspense` com fallback estático (PNG do mesmo padrão).
+- `dpr={[1, 1.5]}`, `frameloop="demand"` quando parado, `invalidate()` no ticker só enquanto visível (ScrollTrigger `onToggle`).
+- Desligado em movimento reduzido (mostra o PNG) e no mobile com `hardwareConcurrency <= 4`.
+
+### 6.15 Outros
+`SectionLabel`, `GridLines`, `Grain`, `Breadcrumb` (mono, `Início / Projetos / Cardio Dherma`), `AnchorTabs` (abas sticky do case com indicador azul deslizando), `NextProject` (card grande na cor do próximo projeto, nome em `display-xl`, hover: imagem sobe e o nome embaralha), `StatusBadge`, `Timeline`, `ThemeSection`.
+
+### 6.16 `NomeRolante` e `Papeis` (hero)
+- **NomeRolante:** cada letra do H1 é um cilindro com duas faces: a da frente cheia (`branco`) e a de trás em contorno (`-webkit-text-stroke` ~0.2vw, `azul-claro`, texto transparente). As faces ficam a ±0.36em do eixo, `backface-visibility: hidden`, `perspective: 5em` por letra. Ver §7. Espaço entre palavras = 0.22em.
+- **Papeis:** dois blocos lado a lado com `+` em mono entre eles (no mobile empilhados, sem o `+`). Cada bloco: legenda mono 11px `nevoa` em cima (`// código · front + back` e `// interface · Figma`), embaixo o título em Archivo 700, `clamp(22px, 2.5vw, 38px)`, largura 100% (não condensada), com ícone em caixa mono à esquerda (`</>` e `◇`, borda 1px `azul`, raio 6, texto `azul-claro`). `Desenvolvedor Full-stack` em `branco`; `UX/UI Designer` em `azul-claro` com o cursor azul piscando no fim. Sublinhado de 2px (gradiente `azul` → `azul-claro`) que se desenha da esquerda e some pela direita, um bloco de cada vez (6s, o segundo com 3s de atraso).
+
+## 7. Movimento
+Stack: GSAP 3.15 + `@gsap/react`, plugins **ScrollTrigger, SplitText, ScrambleTextPlugin, DrawSVGPlugin** (todos gratuitos). Lenis 1.3 no ticker do GSAP (copiar `src/lib/gsap.ts` do Amparo e somar o ScrambleText). `useGSAP({ scope })` em toda seção. `gsap.matchMedia()` com o `MQ` do Amparo: desktop, mobile e reduce (reduce = tudo visível e parado, sem Lenis).
+
+Curvas: entradas `expo.out`; scrub `none`; transições de estado `power3.inOut`. Durações: 0.6–1.1s em entradas, nunca mais que 1.4s.
+
+| Padrão | Onde | Parâmetros |
+|---|---|---|
+| **Boot** (preloader) | início, 1ª visita da sessão | fundo preto; 4 linhas de log em mono aparecem a cada 0.18s com `ok` em `azul-claro`; contador `000→100` no canto inferior direito; última linha vira `MARIO OTAVIO` por ScrambleText (0.5s, chars `01ABCDEFGHIJKLMNOPQRSTUVWXYZ_`); saída: o painel sobe com `clip-path` (0.6s `power3.inOut`). **Total < 1,5s.** `sessionStorage` `mo:boot`. |
+| **Máscara de linha** | H1 e display-xl | SplitText `lines` com `mask: 'lines'`, `yPercent 110 → 0`, 1s `expo.out`, stagger 0.08 |
+| **Scramble de rótulo** | `SectionLabel` ao entrar, botões no hover | ScrambleText 0.6s, revela da esquerda, chars `01_/<>[]` |
+| **Appear** | parágrafos, cards, chips | `y 24`, `opacity 0` → final, 0.8s `expo.out`, stagger 0.06. **Sem blur** (o blur do Amparo fica para trás; aqui é corte seco, mais técnico) |
+| **Nome rolante** | hero | cada letra gira `rotateX` 0 → -180° → -360° num ciclo de 7s (parada 30%, gira 16%, parada 26%, gira 16%), curva `cubic-bezier(.7,0,.3,1)`, atraso de 60ms por letra (onda da esquerda para a direita), começando 1.2s depois da entrada. O `DitherField` acende em volta do mouse. Em GSAP: timeline com `repeat: -1` e `stagger: 0.06` |
+| **Roda contínua** | hero | rotação constante de **9°/s** (um projeto a cada ~3s) num `gsap.ticker`; hover leva a velocidade a 15% com suavização (`v += (alvo - v) × dt × 3`); pausar leva a 0; arrastar soma `dx × 0.12°`. O destaque é o card mais perto do topo (`round(-rot / passo) mod 13`). Pausa fora da tela. Movimento reduzido: parada |
+| **Letra por letra** | bio do Sobre | SplitText `chars`, opacidade `0.15 → 1`, `scrub: true`, de `top 75%` a `bottom 60%` |
+| **Prévia que segue** | lista `#projetos` | prévia da capa segue o cursor com `quickTo` (0.4s), crossfade 0.25s ao trocar de linha, nome embaralha 0.4s |
+| **Linha desenhando** | timeline | DrawSVG `0% → 100%` com scrub; o ponto de cada item acende (`azul`) quando a linha passa |
+| **Contagem** | números da ficha e dos chips | `0 → n` em 1s `power2.out`, ao entrar, `tabular-nums` |
+| **Marquee infinito** | rodapé | duas cópias, `xPercent -50`, 30s linear, pausa fora da tela (`onToggle`) |
+| **Header pílula** | global | ver §6.2 |
+| **Troca de página** | rotas | cortina `preto` sobe (0.4s) com o nome da rota em mono no centro (`/projetos`), desce revelando; com movimento reduzido, troca seca. Rolar ao topo e focar o `h1` |
+
+Regras técnicas:
+- Animar só `transform`, `opacity`, `clip-path` e `strokeDashoffset`. `will-change` só durante a animação.
+- Loops (roda, nome rolante, marquee do rodapé, DitherField, cursor piscando) só rodam visíveis.
+- `ScrollTrigger.refresh()` depois de `document.fonts.ready` e do load das imagens da seção.
+- O texto nunca começa invisível sem JS: estados iniciais aplicados pelo GSAP (`gsap.set` dentro do matchMedia), não por CSS.
+
+## 8. Imagens e assets
+```
+src/assets/brand/      mo-monograma-branco.svg, mo-monograma-preto.svg, favicon.svg
+public/images/eu/      sobre.webp (a única foto do site, na seção Sobre; entra depois)
+public/images/projetos/<slug>/
+   capa.webp (1800×1200), roda.webp (600×800 e 300×400, retrato 3:4)
+   desktop/<pagina>-01.webp… (fatias de 1440×~2000, 2x = 2880 de largura)
+   mobile/<pagina>-01.webp… (390, 2x)
+   telas/<fluxo>-01.webp… (apps)
+public/og/             og-home.png, og-<slug>.png (1200×630)
+public/cv/             mario-otavio-cv.pdf
+```
+- `npm run images` (o `process-images.mjs` do Amparo adaptado) gera WebP/AVIF e os tamanhos; `npm run slices` (novo) corta as capturas longas em fatias de 2000px.
+- Foto com cor natural, sem filtro. **Só existe uma foto do Mario, na seção Sobre**, e ela entra depois: até lá, o layout do Sobre funciona sem ela.
+- `alt`: capturas → "Página inicial do site da Cardio Dherma, clínica médica"; fatias seguintes → `alt=""` (decorativas, a primeira descreve).
+
+## 9. Acessibilidade e qualidade
+- Um `h1` por página. Headings em ordem. `lang="pt-BR"`.
+- Foco visível em tudo (anel do tema, §3.2). Skip link "Pular para o conteúdo".
+- Áreas de toque de 44px, 8px entre alvos. Nada estoura em 320px.
+- `prefers-reduced-motion`: sem Lenis, sem preloader, sem cursor, sem scrub, sem 3D; tudo visível e estático.
+- Lighthouse ≥ 90 nas 4 categorias, CLS < 0.05, LCP < 2,5s em 4G.
+
+## 10. O que não fazer
+- Gradiente azul→roxo, neon, glow em texto, glassmorphism além do header e da palette.
+- Ícones de brilho/sparkles, emoji como ícone, ilustração 3D genérica, mockups de marca (iPhone com logo da Apple).
+- Bento de features, três cards iguais com ícone + título + texto, tudo centralizado.
+- Verde "terminal" (`#00FF00`) ou Matrix. O hacker aqui é tipografia e grade, não chuva de código.
+- Inter, Geist, Space Grotesk, Poppins ou qualquer fonte fora do §4.
+- Depoimento, logo de cliente em faixa de "confiam em mim", métrica inventada, selo "no ar".
+- Raio de pílula em card grande; sombra pesada no escuro.

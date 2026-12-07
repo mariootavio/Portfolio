@@ -1,0 +1,71 @@
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
+import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { SplitText } from 'gsap/SplitText'
+import Lenis from 'lenis'
+
+// Plugins gratuitos desde a 3.13 (DESIGN.md §7). Copiado do Amparo + ScrambleText.
+gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, ScrambleTextPlugin, useGSAP)
+if (typeof window !== 'undefined') ScrollTrigger.config({ ignoreMobileResize: true })
+
+/** Consultas usadas em todos os `gsap.matchMedia()`. */
+export const MQ = {
+  desktop: '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+  mobile: '(max-width: 1023.98px) and (prefers-reduced-motion: no-preference)',
+  reduce: '(prefers-reduced-motion: reduce)',
+}
+
+/** Caracteres do ScrambleText (DESIGN §7). */
+export const SCRAMBLE = {
+  rotulo: '01_/<>[]',
+  botao: '01_/<>',
+  nome: '01ABCDEFGHIJKLMNOPQRSTUVWXYZ_',
+}
+
+/** Offset do header fixo ao rolar até uma âncora. */
+export const HEADER_OFFSET = 96
+
+export const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia(MQ.reduce).matches
+
+let lenis: Lenis | null = null
+export const getLenis = () => lenis
+
+/**
+ * Scroll suave com Lenis no ticker do GSAP. Não é instanciado com movimento reduzido.
+ * Retorna a função de limpeza.
+ */
+export function startSmoothScroll(): () => void {
+  if (prefersReducedMotion()) return () => {}
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true })
+  lenis.on('scroll', ScrollTrigger.update)
+  // Só em desenvolvimento: scripts de checagem rolam pelo Lenis.
+  if (import.meta.env.DEV) (window as unknown as { __lenis: Lenis }).__lenis = lenis
+  const tick = (t: number) => lenis?.raf(t * 1000)
+  gsap.ticker.add(tick)
+  gsap.ticker.lagSmoothing(0)
+  return () => {
+    gsap.ticker.remove(tick)
+    lenis?.destroy()
+    lenis = null
+  }
+}
+
+/** Rola até uma âncora (`#secao`) com offset do header e move o foco para ela. */
+export function scrollToHash(hash: string) {
+  const el = document.querySelector<HTMLElement>(hash)
+  if (!el) return false
+  if (lenis) lenis.scrollTo(el, { offset: -HEADER_OFFSET, duration: 1.4, force: true })
+  else {
+    const y = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET
+    window.scrollTo({ top: y, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  }
+  // Foco para quem navega por teclado/leitor de tela, sem pular a página.
+  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
+  el.focus({ preventScroll: true })
+  return true
+}
+
+export { gsap, ScrambleTextPlugin, ScrollTrigger, SplitText, useGSAP }

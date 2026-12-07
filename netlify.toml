@@ -1,0 +1,31 @@
+[build]
+  command = "npm run build"
+  # Pasta do client do React Router (ssr: false + prerender)
+  publish = "build/client"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# 404: a Netlify serve build/client/404.html (gerado no build) com status 404
+# para qualquer caminho sem arquivo. Nenhum redirect de SPA: rota inexistente é 404 de verdade.
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/kit"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

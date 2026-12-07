@@ -1,0 +1,27 @@
+# Dependências e build
+node_modules/
+build/
+.react-router/
+*.local
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / SO
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+
+# Skills instaladas localmente (reprodutíveis via skills-lock.json)
+.agents/
+.claude/skills/
+.claude/settings.local.json
+
+# Análise do kit (não vai para o repositório, ver LEIA-ME)
+00-ANALISE.md

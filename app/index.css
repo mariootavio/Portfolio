@@ -1,0 +1,267 @@
+/* ── DESIGN.md §3.6 (bloco colado como está) ─────────────────────────────── */
+@import 'tailwindcss';
+
+@custom-variant xl15 (@media (min-width: 1500px));
+
+@theme {
+  --font-display: 'Archivo Variable', 'Arial Narrow', sans-serif;
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --color-preto: #0a0b0d;
+  --color-grafite: #121419;
+  --color-linha-escura: #1f232b;
+  --color-branco: #ffffff;
+  --color-gelo: #f4f5f7;
+  --color-linha-clara: #e2e5ea;
+  --color-nevoa: #8a909a;
+  --color-chumbo: #5b616b;
+  --color-azul: #2b59ff;
+  --color-azul-claro: #8fb0ff;
+  --color-azul-profundo: #0b1b4d;
+
+  --radius-sm: 0.75rem;
+  --radius-card: 1rem;
+  --radius-media: 1.25rem;
+  --radius-section: 3rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --breakpoint-xl15: 1500px;
+}
+
+:root {
+  --container: 1280px;
+  --gutter: 20px;
+}
+@media (min-width: 768px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+@media (min-width: 1500px) {
+  :root {
+    --container: 1440px;
+  }
+}
+
+@utility container-site {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ── Tema por seção (DESIGN §3.2) ──────────────────────────────────────────
+   Cada seção declara data-theme. As cores semânticas (`bg-fundo`, `text-texto`, `text-texto-2`,
+   `border-linha`, `text-rotulo`, `text-destaque`) leem as variáveis do tema mais próximo. */
+@theme inline {
+  --color-fundo: var(--t-fundo);
+  --color-texto: var(--t-texto);
+  --color-texto-2: var(--t-texto-2);
+  --color-linha: var(--t-linha);
+  --color-rotulo: var(--t-rotulo);
+  --color-destaque: var(--t-destaque);
+  --color-superficie: var(--t-superficie);
+}
+
+:root,
+[data-theme='escuro'] {
+  --t-fundo: var(--color-preto);
+  --t-texto: var(--color-branco);
+  --t-texto-2: var(--color-nevoa);
+  --t-linha: var(--color-linha-escura);
+  --t-rotulo: var(--color-azul-claro);
+  --t-destaque: var(--color-azul-claro);
+  --t-superficie: var(--color-grafite);
+  --t-foco: var(--color-azul-claro);
+  --t-grade-opacidade: 1;
+  --t-grao-opacidade: 0.03;
+  color-scheme: dark;
+}
+
+[data-theme='claro'] {
+  --t-fundo: var(--color-gelo);
+  --t-texto: var(--color-preto);
+  --t-texto-2: var(--color-chumbo);
+  --t-linha: var(--color-linha-clara);
+  --t-rotulo: var(--color-azul);
+  --t-destaque: var(--color-azul);
+  --t-superficie: var(--color-branco);
+  --t-foco: var(--color-azul);
+  --t-grade-opacidade: 0.7;
+  --t-grao-opacidade: 0.04;
+  color-scheme: light;
+}
+
+/* ── Tipografia (DESIGN §4) ──────────────────────────────────────────────── */
+@utility display-hero {
+  font-family: var(--font-display);
+  /* DESIGN: clamp(4.5rem, 17.5vw, 20rem), mas "sempre uma linha, ajustado pela largura do
+     container". MARIO OTAVIO mede ~5.09em em Archivo 800/62%: o tamanho sai da largura útil do
+     container (1440/1280/fluido), senão estoura em 1920 (17.5vw > container) e em 390 (piso 4.5rem). */
+  font-size: min(calc(min(100vw - var(--gutter) * 2, var(--container)) / 5.2), 20rem);
+  line-height: 0.82;
+  font-weight: 800;
+  font-stretch: 62%;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@utility display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 11vw, 12rem);
+  line-height: 0.85;
+  font-weight: 800;
+  font-stretch: 62%;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+}
+
+@utility display-l {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5.5vw, 5.5rem);
+  line-height: 0.9;
+  font-weight: 750;
+  font-stretch: 70%;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+@utility numero {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 9vw, 9rem);
+  line-height: 0.8;
+  font-weight: 800;
+  font-stretch: 62%;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility h3 {
+  font-family: var(--font-sans);
+  font-size: clamp(1.375rem, 1.8vw, 1.75rem);
+  line-height: 1.15;
+  font-weight: 600;
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+}
+
+@utility lead {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  font-weight: 400;
+  max-width: 52ch;
+  text-wrap: pretty;
+  @media (min-width: 768px) {
+    font-size: 1.375rem;
+  }
+}
+
+@utility body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-weight: 400;
+  max-width: 64ch;
+  text-wrap: pretty;
+}
+
+@utility small {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+@utility tag {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  font-weight: 400;
+}
+
+@utility code {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+/* ── Base ───────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    background: var(--color-preto);
+    color: var(--color-branco);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: rgb(43 89 255 / 0.35);
+    color: var(--color-branco);
+  }
+
+  /* Foco visível em tudo, anel de 2px na cor do tema (§3.2) */
+  :focus-visible {
+    outline: 2px solid var(--t-foco);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Lenis */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis:not(.lenis-autoToggle).lenis-stopped {
+    overflow: clip;
+  }
+  .lenis [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+}
+
+/* Cursor azul piscando `_` (DESIGN §4 e §6.1) */
+@keyframes piscar {
+  50% {
+    opacity: 0;
+  }
+}
+@utility cursor-pisca {
+  animation: piscar 1.1s steps(1) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
