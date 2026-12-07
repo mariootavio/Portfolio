@@ -13,6 +13,7 @@
     "lint": "oxlint",
     "format": "prettier --write .",
     "images": "node scripts/process-images.mjs",
+    "slices": "node scripts/slice-captures.mjs",
     "check:grid": "node scripts/check-grid.mjs",
     "icons": "node scripts/build-icons.mjs"
   },

@@ -1,0 +1,89 @@
+{
+  "slug": "amparo-landing",
+  "tipo": "site",
+  "formatos": [
+    "avif",
+    "webp"
+  ],
+  "largura": 1440,
+  "altura": 12643,
+  "larguras": [
+    1440,
+    1920
+  ],
+  "fatias": [
+    {
+      "arquivo": "desktop/home-01",
+      "largura": 1440,
+      "altura": 2000,
+      "variantes": [
+        "desktop/home-01-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/home-02",
+      "largura": 1440,
+      "altura": 2000,
+      "variantes": [
+        "desktop/home-02-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/home-03",
+      "largura": 1440,
+      "altura": 2000,
+      "variantes": [
+        "desktop/home-03-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/home-04",
+      "largura": 1440,
+      "altura": 2000,
+      "variantes": [
+        "desktop/home-04-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/home-05",
+      "largura": 1440,
+      "altura": 2000,
+      "variantes": [
+        "desktop/home-05-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/home-06",
+      "largura": 1440,
+      "altura": 2000,
+      "variantes": [
+        "desktop/home-06-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/home-07",
+      "largura": 1440,
+      "altura": 643,
+      "variantes": [
+        "desktop/home-07-1920"
+      ]
+    }
+  ],
+  "capa": {
+    "arquivo": "capa",
+    "largura": 1800,
+    "altura": 1200
+  },
+  "roda": [
+    {
+      "arquivo": "roda",
+      "largura": 600,
+      "altura": 800
+    },
+    {
+      "arquivo": "roda-300",
+      "largura": 300,
+      "altura": 400
+    }
+  ]
+}

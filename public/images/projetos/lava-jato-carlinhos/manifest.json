@@ -1,0 +1,156 @@
+{
+  "slug": "lava-jato-carlinhos",
+  "tipo": "app",
+  "formatos": [
+    "avif",
+    "webp"
+  ],
+  "larguraTela": 390,
+  "densidade": 2,
+  "fluxos": [
+    {
+      "id": "acesso",
+      "nome": "Acesso",
+      "telas": [
+        {
+          "arquivo": "telas/acesso-01",
+          "largura": 780,
+          "altura": 1560,
+          "legenda": "Tela inicial"
+        },
+        {
+          "arquivo": "telas/acesso-02",
+          "largura": 780,
+          "altura": 1688,
+          "legenda": "Login · versão clara"
+        },
+        {
+          "arquivo": "telas/acesso-03",
+          "largura": 780,
+          "altura": 1688,
+          "legenda": "Cadastro · versão clara"
+        },
+        {
+          "arquivo": "telas/acesso-04",
+          "largura": 780,
+          "altura": 1688,
+          "legenda": "Cadastro concluído · versão clara"
+        },
+        {
+          "arquivo": "telas/acesso-05",
+          "largura": 780,
+          "altura": 1688,
+          "legenda": "Login · versão escura"
+        },
+        {
+          "arquivo": "telas/acesso-06",
+          "largura": 780,
+          "altura": 1688,
+          "legenda": "Cadastro · versão escura"
+        },
+        {
+          "arquivo": "telas/acesso-07",
+          "largura": 780,
+          "altura": 1688,
+          "legenda": "Cadastro concluído · versão escura"
+        },
+        {
+          "arquivo": "telas/acesso-08",
+          "largura": 780,
+          "altura": 1688,
+          "legenda": "Login · versão amarela"
+        },
+        {
+          "arquivo": "telas/acesso-09",
+          "largura": 780,
+          "altura": 1688,
+          "legenda": "Cadastro · versão amarela"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "nome": "Home",
+      "telas": [
+        {
+          "arquivo": "telas/home-01",
+          "largura": 780,
+          "altura": 1864,
+          "legenda": "Home · sem agendamento"
+        },
+        {
+          "arquivo": "telas/home-02",
+          "largura": 780,
+          "altura": 1864,
+          "legenda": "Home · com agendamento"
+        }
+      ]
+    },
+    {
+      "id": "agendamento",
+      "nome": "Agendamento",
+      "telas": [
+        {
+          "arquivo": "telas/agendamento-01",
+          "largura": 780,
+          "altura": 1864,
+          "legenda": "Passo 1 · Escolha do serviço"
+        },
+        {
+          "arquivo": "telas/agendamento-02",
+          "largura": 780,
+          "altura": 1864,
+          "legenda": "Passo 2 · Data e horário"
+        },
+        {
+          "arquivo": "telas/agendamento-03",
+          "largura": 780,
+          "altura": 1864,
+          "legenda": "Passo 3 · Resumo do agendamento"
+        }
+      ]
+    },
+    {
+      "id": "historico",
+      "nome": "Histórico",
+      "telas": [
+        {
+          "arquivo": "telas/historico-01",
+          "largura": 780,
+          "altura": 1864,
+          "legenda": "Histórico · nenhum agendamento"
+        },
+        {
+          "arquivo": "telas/historico-02",
+          "largura": 780,
+          "altura": 1864,
+          "legenda": "Histórico · agendamento concluído"
+        },
+        {
+          "arquivo": "telas/historico-03",
+          "largura": 780,
+          "altura": 1864,
+          "legenda": "Histórico · agendamento ativo e concluído"
+        },
+        {
+          "arquivo": "telas/historico-04",
+          "largura": 780,
+          "altura": 1864,
+          "legenda": "Histórico · agendamento ativo"
+        }
+      ]
+    }
+  ],
+  "roda": [
+    {
+      "arquivo": "roda",
+      "largura": 600,
+      "altura": 800
+    },
+    {
+      "arquivo": "roda-300",
+      "largura": 300,
+      "altura": 400
+    }
+  ]
+}

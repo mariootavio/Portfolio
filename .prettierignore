@@ -6,3 +6,6 @@ build
 assets
 mockup
 *.md
+
+# Gerado por npm run slices / npm run images
+public/images

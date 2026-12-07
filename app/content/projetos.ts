@@ -100,7 +100,7 @@ export const projetos: Projeto[] = [
       'Netlify Functions',
       'Node.js',
     ],
-    cor: undefined,
+    cor: '#FF3300', // extraída do CTA no Figma, conferir
     resumo: 'LP de evento com modelo 3D sob demanda e formulário de lead em Netlify Function.',
     paginas: [],
   },
@@ -111,7 +111,7 @@ export const projetos: Projeto[] = [
     categoria: 'Franquia',
     papel: 'UX/UI + Front-end',
     stack: ['HTML', 'CSS', 'JavaScript', 'jQuery', 'GTM', 'JSON-LD'],
-    cor: undefined,
+    cor: '#FDD039', // extraída do CTA no Figma, conferir
     resumo:
       'LP de franquia com lead pelo WhatsApp, LGPD (Consent Mode v2) e SEO para buscadores de IA.',
     paginas: [],
@@ -123,7 +123,7 @@ export const projetos: Projeto[] = [
     categoria: 'Saúde · Clínica médica',
     papel: WP_PAPEL,
     stack: WP_STACK,
-    cor: undefined,
+    cor: '#DAA520', // extraída do CTA no Figma, conferir
     resumo: 'Site de uma clínica de família fundada por três irmãs médicas.',
     paginas: [],
   },
@@ -134,7 +134,7 @@ export const projetos: Projeto[] = [
     categoria: 'Móveis planejados',
     papel: WP_PAPEL,
     stack: WP_STACK,
-    cor: undefined,
+    cor: '#BE8159', // extraída do CTA no Figma, conferir
     resumo: 'Site de móveis planejados com portfólio de ambientes e processo em etapas.',
     paginas: [],
   },
@@ -145,7 +145,7 @@ export const projetos: Projeto[] = [
     categoria: 'Indústria',
     papel: WP_PAPEL,
     stack: WP_STACK,
-    cor: undefined,
+    cor: '#2DFD9F', // extraída do CTA no Figma, conferir
     resumo: 'Site institucional de uma empresa com 38 anos de projetos executados.',
     paginas: [],
   },
@@ -156,7 +156,7 @@ export const projetos: Projeto[] = [
     categoria: 'Design de interiores',
     papel: WP_PAPEL,
     stack: WP_STACK,
-    cor: undefined,
+    cor: '#928B67', // extraída do CTA no Figma, conferir
     resumo: 'Site de design autoral de interiores, com missão, valores e projetos.',
     paginas: [],
   },
@@ -167,7 +167,7 @@ export const projetos: Projeto[] = [
     categoria: 'Imobiliária',
     papel: WP_PAPEL,
     stack: WP_STACK,
-    cor: undefined,
+    cor: '#065C9F', // extraída do CTA no Figma, conferir
     resumo: 'LP de imobiliária com curadoria de imóveis em condomínios de Rio Preto.',
     paginas: [],
   },
@@ -178,7 +178,7 @@ export const projetos: Projeto[] = [
     categoria: 'Varejo · Colchões',
     papel: WP_PAPEL,
     stack: WP_STACK,
-    cor: undefined,
+    cor: '#89B146', // extraída do CTA no Figma, conferir
     resumo:
       'LP de colchões de marcas internacionais, com vitrine por modelo e contato com consultor.',
     paginas: [],
@@ -190,7 +190,7 @@ export const projetos: Projeto[] = [
     categoria: 'Produtora musical',
     papel: WP_PAPEL,
     stack: WP_STACK,
-    cor: undefined,
+    cor: '#F1210F', // extraída do CTA no Figma, conferir
     resumo: 'LP de produtora com dois caminhos: produção musical e aluguel de paredão.',
     paginas: [],
   },
@@ -201,7 +201,7 @@ export const projetos: Projeto[] = [
     categoria: 'Brindes personalizados',
     papel: WP_PAPEL,
     stack: WP_STACK,
-    cor: undefined,
+    cor: '#00AAE3', // extraída do CTA no Figma, conferir
     resumo: 'LP de brindes personalizados para empresas, com foco em orçamento.',
     paginas: [],
   },
@@ -212,7 +212,7 @@ export const projetos: Projeto[] = [
     categoria: 'Serviços automotivos',
     papel: 'UX/UI Design',
     stack: ['Figma'],
-    cor: undefined,
+    cor: '#EEB61B', // extraída do CTA no Figma, conferir
     resumo:
       'App de lava jato com agendamento em 3 passos, histórico de serviços e telas de acesso em três temas (claro, escuro e amarelo).',
     paginas: [],

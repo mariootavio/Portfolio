@@ -1,0 +1,150 @@
+{
+  "slug": "amparo-app",
+  "tipo": "app",
+  "formatos": [
+    "avif",
+    "webp"
+  ],
+  "larguraTela": 390,
+  "densidade": 2,
+  "fluxos": [
+    {
+      "id": "acesso",
+      "nome": "Acesso",
+      "telas": [
+        {
+          "arquivo": "telas/acesso-01",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Abertura · Você não está sozinha"
+        },
+        {
+          "arquivo": "telas/acesso-02",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Abertura · Guarde o que importa"
+        },
+        {
+          "arquivo": "telas/acesso-03",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Abertura · Uma rede com você"
+        },
+        {
+          "arquivo": "telas/acesso-04",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Abertura · Sua história, suas escolhas"
+        },
+        {
+          "arquivo": "telas/acesso-05",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Login"
+        },
+        {
+          "arquivo": "telas/acesso-06",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Login · erro de validação"
+        }
+      ]
+    },
+    {
+      "id": "cadastro",
+      "nome": "Cadastro",
+      "telas": [
+        {
+          "arquivo": "telas/cadastro-01",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Etapa 1 · Dados pessoais"
+        },
+        {
+          "arquivo": "telas/cadastro-02",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Etapa 2 · CPF"
+        },
+        {
+          "arquivo": "telas/cadastro-03",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Etapa 3 · E-mail"
+        },
+        {
+          "arquivo": "telas/cadastro-04",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Etapa 4 · Senha"
+        },
+        {
+          "arquivo": "telas/cadastro-05",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Etapa 4 · Senha fora dos requisitos"
+        },
+        {
+          "arquivo": "telas/cadastro-06",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Etapa 5 · Permissão de localização"
+        },
+        {
+          "arquivo": "telas/cadastro-07",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Etapa 6 · Notificações e câmera"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "nome": "Home",
+      "telas": [
+        {
+          "arquivo": "telas/home-01",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Home · botão SOS"
+        }
+      ]
+    },
+    {
+      "id": "rede-de-apoio",
+      "nome": "Rede de apoio",
+      "telas": [
+        {
+          "arquivo": "telas/rede-de-apoio-01",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Etapa 8 · Cadastro das guardiãs"
+        }
+      ]
+    },
+    {
+      "id": "modo-disfarce",
+      "nome": "Modo disfarce",
+      "telas": [
+        {
+          "arquivo": "telas/modo-disfarce-01",
+          "largura": 780,
+          "altura": 1696,
+          "legenda": "Etapa 7 · Ativar o modo disfarce"
+        }
+      ]
+    }
+  ],
+  "roda": [
+    {
+      "arquivo": "roda",
+      "largura": 600,
+      "altura": 800
+    },
+    {
+      "arquivo": "roda-300",
+      "largura": 300,
+      "altura": 400
+    }
+  ]
+}

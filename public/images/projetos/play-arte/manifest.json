@@ -1,0 +1,49 @@
+{
+  "slug": "play-arte",
+  "tipo": "site",
+  "formatos": [
+    "avif",
+    "webp"
+  ],
+  "largura": 1440,
+  "altura": 3480,
+  "larguras": [
+    1440,
+    1920
+  ],
+  "fatias": [
+    {
+      "arquivo": "desktop/home-01",
+      "largura": 1440,
+      "altura": 2000,
+      "variantes": [
+        "desktop/home-01-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/home-02",
+      "largura": 1440,
+      "altura": 1480,
+      "variantes": [
+        "desktop/home-02-1920"
+      ]
+    }
+  ],
+  "capa": {
+    "arquivo": "capa",
+    "largura": 1800,
+    "altura": 1200
+  },
+  "roda": [
+    {
+      "arquivo": "roda",
+      "largura": 600,
+      "altura": 800
+    },
+    {
+      "arquivo": "roda-300",
+      "largura": 300,
+      "altura": 400
+    }
+  ]
+}

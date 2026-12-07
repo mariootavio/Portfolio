@@ -5,8 +5,8 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Prompt 00 pronto: projeto React Router 8 com todas as rotas pré-renderizadas, tokens, fontes, libs, conteúdo tipado, componentes base e `/kit`. Build, typecheck e lint sem erro; grade conferida em 1920/1500/1440/1280.
-Próximo passo: **prompt 01 (assets do Figma)**.
+Prompt 01 pronto: capturas dos 11 sites exportadas do Figma, fatiadas (1440 + 1920, AVIF/WebP) com `capa` e `roda`; telas dos 2 apps por fluxo, com `roda` no celular; `manifest.json` por projeto conferido contra os arquivos; cores de marca em `projetos.ts` (**conferir**). `public/images` = **22,9 MB** (315 arquivos).
+Próximo passo: **prompt 02 (shell)**.
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -14,7 +14,7 @@ Próximo passo: **prompt 01 (assets do Figma)**.
 | # | Prompt | Entrega | Status |
 |---|---|---|---|
 | 00 | Setup e fundações | projeto, rotas, tokens, fontes, libs do Amparo, `/kit` | ✅ |
-| 01 | Assets do Figma | capturas exportadas, fatiadas e otimizadas (`capa` + `roda`) | ⬜ |
+| 01 | Assets do Figma | capturas exportadas, fatiadas e otimizadas (`capa` + `roda`) | ✅ |
 | 02 | Shell | Header, CommandPalette, Cursor, PageTransition, Grain, GridLines | ⬜ |
 | 03 | Preloader boot | abertura | ⬜ |
 | 04 | **Hero com a roda** | `#inicio` (variação G) | ⬜ |
@@ -38,7 +38,8 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 
 ## Pendências do Mario
 - [ ] Revisar as tecnologias por área em `app/content/stack.ts`
-- [ ] Conferir as cores de marca extraídas no prompt 01
+- [ ] Conferir as cores de marca extraídas no prompt 01 (cor extraída, conferir): Vision2B `#FF3300` · Boi Delivery `#FDD039` · Cardio Dherma `#DAA520` · Originare `#BE8159` · Polimetal `#2DFD9F` (CTA em degradê verde; o azul dos títulos seria a alternativa) · Maestralle `#928B67` · Mportes `#065C9F` · Allentare `#89B146` · DIH Studio `#F1210F` · Play Arte `#00AAE3` · Lava Jato `#EEB61B`. Amparo segue `#954B6E`.
+- [ ] Tela "Sobre Nós" do Lava Jato está **oculta** no Figma (frame `89:362`), por isso ficou de fora. Se estiver pronta, reexibir e me avisar.
 - [ ] Foto para o Sobre (depois)
 - [ ] Textos dos cases (COPY §4.3), um por vez
 - [ ] (Opcional) capturas mobile 390px e páginas internas dos institucionais
@@ -63,7 +64,7 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - Botão de **pausar** a roda no hero (exigência de acessibilidade para movimento automático > 5s); não estava no primeiro mockup da G.
 - "Baixar CV" saiu do hero (fica no header/palette e no Sobre).
 - React Router 8 (modo framework, `ssr: false` + `prerender`) no lugar do `vite-react-ssg`, que ainda depende do react-router-dom 6.
-- Capturas do Figma são de 1920px: exportar a 1440 de largura (2x = 2880).
+- Capturas do Figma são de 1920px: fatias em 1440 + 1920 (ver prompt 01; não há fonte para 2880).
 - Appear sem blur (corte seco), diferente do Amparo.
 
 ### Prompt 00 (07/12)
@@ -83,6 +84,18 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **`check-grid.mjs`** (`npm run check:grid -- <url>`): confere o `--container` (1440 a partir de 1500, 1280 abaixo) e o conteúdo fora dele em 1920/1500/1440/1280.
 - `00-ANALISE.md` fora do git (o LEIA-ME diz que não precisa ir para o repositório).
 - Lint: oxlint com o plugin `jsx-a11y` a mais que o Amparo.
+
+### Prompt 01 (07/12)
+- **Exportação:** `get_screenshot` do MCP do Figma com `maxDimension` grande (o `download_assets` limita o lado maior a 4096 e encolhia as páginas). Originais em `assets/projetos/<slug>/original/home.png` (1920 de largura), versionados no git (99 MB, maior arquivo 22 MB) para o `npm run slices` rodar no outro PC.
+- **Recorte:** Vision2B, DIH Studio e LP Amparo tinham elementos fora do frame (botão de WhatsApp, letreiro, iframe); os originais foram recortados no tamanho exato do frame `1920w light`.
+- **2880 → 1920:** o prompt pedia 2880 e 1440, mas o Figma não renderiza acima de 1x nessas alturas e aumentar a imagem só pesaria sem ganhar nitidez. Fatias em **1440** (`home-NN`) e **1920** (`home-NN-1920`), cortes a cada 2000px na largura 1440 (2667px na 1920), AVIF q50 + WebP q78.
+- **capa** 1800×1200 e **roda** 600×800 / `roda-300` 300×400, recorte do topo, também em AVIF + WebP.
+- **Apps:** telas exportadas a 2x pelo `download_assets` e salvas em 780px de largura (390 em 2x). Frames com várias telas lado a lado foram cortados um por tela (passo 434px). Ficaram de fora as variantes "Ativo" (só mostram o teclado). Roda = tela inicial (Amparo: Abertura 1; Lava Jato: Tela inicial) num celular simples sobre o preto `#0a0b0d`.
+- **Amparo app:** os frames "Cadastro Telefone" e "Cadastro Pessoais" estão com os nomes trocados no Figma; a ordem segue a etapa mostrada na tela (1/8 a 8/8). As 4 telas de Abertura entraram no fluxo Acesso, antes do Login. Fluxos na ordem do COPY: Acesso · Cadastro · Home · Rede de apoio · Modo disfarce.
+- **Legendas** das telas tiradas do título visível em cada tela (nada inventado). Configuração em `APPS` no `scripts/slice-captures.mjs`.
+- **Cores:** cor mais frequente dentro do botão principal de cada página (amostra longe do texto). Em botões com degradê (Vision2B, DIH, Originare, Maestralle, Polimetal) vale a ponta esquerda.
+- **manifest.json** por projeto em `public/images/projetos/<slug>/`; o script falha se faltar ou sobrar arquivo. `public/images` entrou no `.prettierignore` (gerado).
+- Mportes: o carrossel de fotos ao lado dos diferenciais está vazio no próprio frame do Figma (aparece na capa e na 1ª fatia).
 
 ## Plano da seção atual
 (o Claude Code escreve aqui no passo 1 da rotina)
