@@ -265,3 +265,17 @@
     animation: none;
   }
 }
+
+/* Toast (prompt 02) */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Alvos de foco programático (h1 da rota nova, seção de âncora, <main> do skip link): o foco é
+   para o leitor de tela, não precisa do anel. */
+[tabindex='-1']:focus {
+  outline: none;
+}

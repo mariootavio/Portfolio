@@ -9,6 +9,7 @@ import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration }
 import type { Route } from './+types/root'
 import { Grain } from './components/shell/Grain'
 import { NaoEncontrada } from './components/shell/NaoEncontrada'
+import { Shell } from './components/shell/Shell'
 
 export const links: Route.LinksFunction = () => [
   { rel: 'preload', href: archivoLatin, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
@@ -41,11 +42,20 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />
+  return (
+    <Shell>
+      <Outlet />
+    </Shell>
+  )
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  if (isRouteErrorResponse(error) && error.status === 404) return <NaoEncontrada />
+  if (isRouteErrorResponse(error) && error.status === 404)
+    return (
+      <Shell>
+        <NaoEncontrada />
+      </Shell>
+    )
 
   const detalhe = import.meta.env.DEV && error instanceof Error ? error.stack : undefined
   return (

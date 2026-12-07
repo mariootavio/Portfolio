@@ -5,8 +5,8 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Prompt 01 pronto: capturas dos 11 sites exportadas do Figma, fatiadas (1440 + 1920, AVIF/WebP) com `capa` e `roda`; telas dos 2 apps por fluxo, com `roda` no celular; `manifest.json` por projeto conferido contra os arquivos; cores de marca em `projetos.ts` (**conferir**). `public/images` = **22,9 MB** (315 arquivos).
-Próximo passo: **prompt 02 (shell)**.
+Prompt 02 pronto: shell com Header (topo → pílula, tema da seção embaixo), CommandPalette, Cursor, cortina de rota, SkipLink, Toast, rodapé provisório e o easter egg do console. Testado em 1920/1440/1280/390/320, com teclado (palette, menu mobile, Esc, Tab preso) e troca de cor sobre a seção clara do `/kit`.
+Próximo passo: **prompt 03 (preloader boot)**.
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -15,7 +15,7 @@ Próximo passo: **prompt 02 (shell)**.
 |---|---|---|---|
 | 00 | Setup e fundações | projeto, rotas, tokens, fontes, libs do Amparo, `/kit` | ✅ |
 | 01 | Assets do Figma | capturas exportadas, fatiadas e otimizadas (`capa` + `roda`) | ✅ |
-| 02 | Shell | Header, CommandPalette, Cursor, PageTransition, Grain, GridLines | ⬜ |
+| 02 | Shell | Header, CommandPalette, Cursor, PageTransition, Grain, GridLines | ✅ |
 | 03 | Preloader boot | abertura | ⬜ |
 | 04 | **Hero com a roda** | `#inicio` (variação G) | ⬜ |
 
@@ -97,8 +97,25 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **manifest.json** por projeto em `public/images/projetos/<slug>/`; o script falha se faltar ou sobrar arquivo. `public/images` entrou no `.prettierignore` (gerado).
 - Mportes: o carrossel de fotos ao lado dos diferenciais está vazio no próprio frame do Figma (aparece na capa e na 1ª fatia).
 
+### Prompt 02 (07/12)
+- **Cortina por interceptação:** o `PageTransition` escuta, na fase de captura, o clique em qualquer link interno (mesma origem, sem modificador, sem `target`, sem extensão de arquivo) e chama `irPara()` (`app/lib/navegacao.ts`). Assim os `<Link>` de qualquer seção já ganham a cortina sem saber dela. `data-sem-cortina` desliga num link. Voltar/avançar do navegador: a cortina cobre na hora e só faz a saída.
+- **Âncoras:** na mesma rota, `scrollToHash` (Lenis + foco na seção); em outra rota, navega para `/#ancora` e rola depois que a cortina sai. Sem âncora, foca o `h1` da página nova. Alvos de foco programático (`tabindex="-1"`) não mostram o anel.
+- **Tema do header:** `document.elementsFromPoint` na linha de 44px a cada frame de scroll; o header recebe o `data-theme` da seção embaixo, então as cores semânticas trocam sozinhas (0.3s). Ele também troca o `--grao-opacidade` (3% / 4%).
+- **Progresso de leitura** (DESIGN §6.2) já entra no header das páginas de case.
+- **Cursor:** o do sistema **continua visível**; o ponto acompanha (o DESIGN só diz que o do sistema fica em campos de texto: preferi não esconder em lugar nenhum). Em campos de texto o ponto some. Dois elementos fixos: o ponto em `difference` e a etiqueta azul sem mistura.
+- **Palette:** escolher uma tecnologia preenche a busca com o nome dela e a lista mostra os projetos que a usam (a busca também olha a stack de cada projeto). Tecnologias sem projeto ficam fora. Seções usam o nome do próprio rótulo (`[01] SOBRE` → `SOBRE`), mais `/projetos`. O `aria-label` do diálogo é "busca e atalhos" (do aria-label do botão).
+- **Menu mobile:** botão com o texto `Menu`/`Fechar` + ícone; links numerados `01–04` em `display-l`. Fecha sozinho ao trocar de rota ou ao passar de 1024px.
+- **Rodapé provisório** com a navegação, a linha de crédito e `aperte / para buscar` (COPY §2.9); o real é o prompt 10.
+- **Movimento reduzido:** sem Lenis, sem cursor, cortina vira troca seca, palette abre sem animação (pelo código; não deu para emular no navegador de testes).
+- `gh` deste PC estava ativo na conta `ccriascco` (sem push no repositório): trocado para `mariootavio` em 07/12.
+
 ## Plano da seção atual
-(o Claude Code escreve aqui no passo 1 da rotina)
+**Prompt 02 · shell**
+1. Referência: header do Amparo (pílula a partir de 80px, folha mobile) + palette do nasck (busca única que mistura projetos, tecnologias, seções e ações, rodapé de atalhos em mono).
+2. Composição: header na largura do `container-site` (MO_ col 1–2, links mono no centro, `Ctrl K` + WhatsApp alinhados à col 12); na pílula encolhe para 920px. Palette em 640px a 15vh do topo, uma coluna, grupos com rótulo mono e contagem à direita.
+3. Memorável: o header assume o `data-theme` da seção embaixo dele (as cores semânticas trocam sozinhas, 0.3s) e a palette funciona como um terminal: `>` azul piscando, escolher uma tecnologia vira o termo de busca e lista só os projetos que a usam.
+4. Cortina de rota com o caminho em mono (`/projetos/amparo-landing`), interceptando qualquer link interno, para o efeito valer no site inteiro sem cada componente saber dela.
+5. Não vai ter: menu hambúrguer no desktop, ícones decorativos, mega menu, sombra/vidro fora do header e da palette, cursor que esconde o do sistema.
 
 ## Ajustes pendentes
 (o Mario escreve aqui o que quer mudar)
