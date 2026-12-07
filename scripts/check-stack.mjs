@@ -23,10 +23,14 @@ try {
     const obtido = projetosQueUsam(t).length
     const ok = esperado === obtido
     if (!ok) erros++
-    linhas.push(`${ok ? 'ok ' : 'ERR'} ${t.area.padEnd(16)} ${t.nome.padEnd(14)} ${obtido}${ok ? '' : ` (esperado ${esperado})`}`)
+    linhas.push(
+      `${ok ? 'ok ' : 'ERR'} ${t.area.padEnd(16)} ${t.nome.padEnd(14)} ${obtido}${ok ? '' : ` (esperado ${esperado})`}`,
+    )
   }
   console.log(linhas.join('\n'))
-  console.log(erros ? `\n${erros} contagem(ns) erradas` : `\n${tecnologias.length} tecnologias conferidas`)
+  console.log(
+    erros ? `\n${erros} contagem(ns) erradas` : `\n${tecnologias.length} tecnologias conferidas`,
+  )
   process.exitCode = erros ? 1 : 0
 } finally {
   await server.close()
