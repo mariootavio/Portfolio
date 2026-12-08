@@ -122,7 +122,7 @@ export function CtaFinal() {
       <SectionLabel rotulo={contato.rotulo} />
 
       <div className="my-auto py-16">
-        <h2 id="contato-titulo" data-lines className="display-xl">
+        <h2 id="contato-titulo" data-lines className="h2-secao">
           {contato.h2}
         </h2>
         <p data-appear className="mt-8 lead text-texto-2">
@@ -135,7 +135,7 @@ export function CtaFinal() {
               {contato.botao}
             </Button>
           </div>
-          <ul data-appear-stagger className="flex flex-wrap items-center gap-x-6 gap-y-2 body">
+          <ul data-appear-stagger className="flex body flex-wrap items-center gap-x-6 gap-y-2">
             <li>
               <button
                 type="button"

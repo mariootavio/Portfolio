@@ -98,6 +98,11 @@ Conversa direta: https://wa.me/5517988160500
   - `13` projetos no portfólio (calculado de `projetos.ts`)
   - `2026` Embaixador Google
 
+### 2.3.1 Faixa cruzada (entre o Sobre e O que eu faço, 08/12)
+- Faixa A (azul): `Design e código na mesma mão`, repetida, separada por um ponto branco
+- Faixa B (preta): `UX/UI · Full-stack · Apps · Sistemas · Automação com IA`, repetida
+- Leitor de tela: só `Design e código na mesma mão`, uma vez
+
 ### 2.4 O que eu faço `#servicos` (claro)
 - Rótulo: `O que eu faço`
 - H2: `UM PROJETO INTEIRO, DO FIGMA AO SERVIDOR.`
@@ -111,19 +116,27 @@ Conversa direta: https://wa.me/5517988160500
   4. **SEO & Performance** — HTML semântico, dados estruturados, Core Web Vitals, DNS e SSL. Site rápido e que o buscador entende.
      tags: `SEO técnico` `JSON-LD` `Core Web Vitals` `DNS/SSL`
 
-- Remodelagem (08/12): H2 em 3 linhas `UM PROJETO INTEIRO, / DO FIGMA / AO SERVIDOR.`; subtítulo `Do layout no Figma ao deploy: interface, API e banco.` (a frase do §2.1; o mockup não estava no projeto). Os selos `</>` · `◇` · `○—○` · `◔` viraram `+` / `−` (08/12).
+- H2 em 2 linhas (08/12): `Um projeto inteiro, / do Figma ao servidor.` (caixa alta pelo estilo). CTA à direita: `Vamos conversar` (WhatsApp, MSG.padrao).
+- Remodelagem (08/12): subtítulo `Do layout no Figma ao deploy: interface, API e banco.` (a frase do §2.1; o mockup não estava no projeto). Os selos `</>` · `◇` · `○—○` · `◔` viraram `+` / `−` (08/12).
 
-### 2.5 Projetos `#projetos` (pilha de destaques, 08/12)
+### 2.5 Projetos `#projetos` (grade de destaques, 08/12)
 - Rótulo: `Projetos` · H2: `PROJETOS EM DESTAQUE`
-- Intro (à direita do título, 08/12): `Landing pages, sites institucionais e apps. Cada um com a captura completa, a stack e o que eu fiz.` (o texto do antigo índice, §2.5.1; nada novo)
-- Contador: `01 / 06` (total = destaques, calculado de `projetos.ts`)
-- Projeto atual: nome (h3), `Tipo · Categoria`, resumo (2 linhas), tags; app em andamento com `Em desenvolvimento`
-- Botões: `Ver projeto` · `Ver todos os projetos`; setas (aria-label): `Projeto anterior` · `Próximo projeto`
-- Card: nome + `Tipo · Categoria` no rodapé; cursor-bolha: `arraste` / `ver`
-- Barras (aria-label): `Ir para o projeto 2: Amparo`
-- Leitor de tela: `aria-roledescription` `carrossel`, `aria-label` `Projetos em destaque`; anúncio `Projeto 2 de 6: Amparo`
+- Intro: `Landing pages, sites institucionais e apps. Cada um com a captura completa, a stack e o que eu fiz.` (o texto do antigo índice, §2.5.1)
+- Card: nome + `Tipo · Categoria`; no hover/foco, pílula `Ver projeto ↗`
+- Fim: `Ver todos os projetos`
 - Destaques (campo `destaque` em `projetos.ts`, 1–6, sem repetir): 1 Amparo (app) · 2 Amparo (landing) · 3 Vision2B · 4 Boi Delivery · 5 Lava Jato Carlinhos · 6 Cardio Dherma
-- Saíram (08/12): filtros `todos`/`landing-pages`…, o comando `$ ls projetos/ → …`, `> ver_projeto`, a dica e a linha do rodapé.
+- Saíram (08/12): a pilha de cartas (contador, setas, barrinhas, cursor `arraste`/`ver`, anúncios).
+
+### 2.5.2 Como eu trabalho `#processo` (claro, 08/12)
+- Rótulo: `Como eu trabalho`
+- H2: `Do primeiro papo ao projeto no ar.`
+- Subtítulo: `Sites, apps, sistemas ou automações: quem desenha é quem programa, então nada se perde entre o design e o código.`
+- Etapas (rótulo da pílula: `Você recebe:`):
+  1. **Entender** — Antes de abrir o Figma, converso com você sobre o negócio, o público e o que o projeto precisa resolver. Olho concorrentes e referências e definimos juntos o que entra agora e o que fica para depois. · Você recebe: escopo, estrutura e prazo combinados.
+  2. **Desenhar** — Wireframe primeiro, para acertar o fluxo. Depois o visual no Figma, com protótipo navegável para você testar e comentar antes de qualquer linha de código. · Você recebe: telas aprovadas em desktop e celular.
+  3. **Desenvolver** — Transformo o design em código: landing page, site, app, sistema com API e banco de dados ou automação com IA, conforme o projeto pede. Você acompanha num link de teste desde o começo. · Você recebe: projeto funcionando, rápido e pronto para crescer.
+  4. **Lançar e acompanhar** — Coloco no ar, configuro domínio, SSL e integrações e confiro velocidade e SEO depois do lançamento. Se algo precisar de ajuste, eu continuo por perto. · Você recebe: projeto no ar e orientação para seguir sozinho.
+- Botão: `Vamos conversar` (WhatsApp, MSG.padrao)
 
 > A seção **Stack aplicada `#stack`** saiu da home em 08/12 (pedido do Mario). A lista de tecnologias de `stack.ts` continua na faixa de logos do hero.
 

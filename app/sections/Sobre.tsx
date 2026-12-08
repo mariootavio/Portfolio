@@ -31,7 +31,6 @@ export function Sobre() {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         initAppear(raiz.current!)
 
-
         // Bio letra por letra, presa ao scroll. Anima o alfa da cor (não `opacity`): o resultado é
         // o mesmo num texto de uma cor só, sem criar um nó de efeito por letra (com `opacity` cada
         // quadro da rolagem recompunha centenas de camadas de pintura).
@@ -82,7 +81,7 @@ export function Sobre() {
       <SectionLabel rotulo={sobre.rotulo} />
 
       <div className="mt-12 grid grid-cols-12 gap-4 md:mt-16 md:gap-6">
-        <h2 id="sobre-titulo" data-lines className="col-span-12 display-l md:col-span-9">
+        <h2 id="sobre-titulo" data-lines className="col-span-12 h2-secao md:col-span-9">
           {sobre.h2}
         </h2>
       </div>

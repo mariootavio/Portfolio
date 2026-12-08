@@ -5,7 +5,7 @@
 Última atualização: 08/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-08/12: visual hacker só nos fundos (rótulos, botões e textos padrão, sem IBM Plex Mono), #projetos virou uma pilha de 6 destaques e os apps usam a TelaExplodida no site todo. Seção Stack saiu da home. Deploy segue pendente (login da Netlify).
+08/12 (última rodada): pílula de rótulo e `h2-secao` no site todo, faixa cruzada, CTA em O que eu faço, Projetos em grade de capas e a seção nova Como eu trabalho. Antes, 08/12: visual hacker só nos fundos (rótulos, botões e textos padrão, sem IBM Plex Mono), #projetos virou uma pilha de 6 destaques e os apps usam a TelaExplodida no site todo. Seção Stack saiu da home. Deploy segue pendente (login da Netlify).
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -24,7 +24,9 @@
 |---|---|---|---|
 | 05 | Sobre / whoami | `#sobre` | ✅ |
 | 06 | O que eu faço | `#servicos` (claro), remodelado em 08/12 | ✅ |
-| 07 | Projetos (home) | `#projetos` pilha de destaques (08/12) | 👀 |
+| 07 | Projetos (home) | `#projetos` grade de 6 destaques (08/12) | 👀 |
+| 07b | Faixa cruzada | entre Sobre e O que eu faço (08/12) | 👀 |
+| 07c | Como eu trabalho | `#processo` (08/12) | 👀 |
 | 08 | Stack aplicada | `#stack`, **saiu da home em 08/12** | — |
 | 09 | Experiência | `#experiencia` (claro) | ✅ |
 | 10 | CTA final + rodapé + DitherField | `#contato` | ✅ |
@@ -71,7 +73,8 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **#servicos e #projetos remodelados (08/12, aprovado pelo Mario; substitui os prompts 06 e 07):** acordeão das 4 frentes com símbolo de pontos ao fundo e carrossel horizontal de projetos (preso no desktop, scroll nativo com snap no mobile).
 
 - **Visual hacker só nos fundos (08/12, pedido do Mario; vale sobre o DESIGN e os itens acima):** campo de pontos do hero, grade de pontos e símbolo de #servicos ficam; todo o resto é padrão. Rótulos `[0N] …` viraram eyebrow em Archivo 500 14px; contagens como `01 / 06`; saíram comandos falsos, prefixos/sufixos de código (`>`, `--`, `_`, cursor piscando, `//`, `projeto/<slug>`, snake_case), caixa alta mono e colchetes de mira. IBM Plex Mono só existia para isso: saiu (o `MO_` é SVG). O scramble dos rótulos também saiu. Na home, a grade de 12 linhas visíveis deu lugar à grade de pontos (`.fundo-pontos`, `#1b1f27` no escuro). A seção Stack saiu da home.
-- **#projetos = pilha de até 6 destaques (08/12, pedido do Mario):** substitui o carrossel preso. Ordem pelo campo `destaque` de `projetos.ts`.
+- **#projetos = grade de até 6 destaques (08/12, pedido do Mario):** a pilha de cartas saiu (escondia as capas). Ordem pelo campo `destaque` de `projetos.ts`.
+- **Rodada de 08/12 (pedido do Mario):** pílula de rótulo e `h2-secao` em todas as páginas; faixa cruzada "Design e código na mesma mão" entre Sobre e O que eu faço; O que eu faço com título em 2 linhas e CTA "Vamos conversar" (WhatsApp); seção nova **Como eu trabalho** depois de Projetos.
 - **TelaExplodida (08/12, pedido do Mario):** substitui o mockup de dois celulares no site todo.
 - **3 ajustes na home (08/12, pedido do Mario):** (1) o **Sobre** usa as 12 linhas verticais da grade como fundo (exceção à regra "só bolinhas na home"), em `#16191f`, descendo uma vez ao entrar; (2) tópicos de **O que eu faço** com azul nos elementos (selo do número, ícone +/−, painel, barra lateral e chips) e os tokens `azul-50/100/200/700`; (3) **Projetos em destaque** com o título em cima e a pilha centralizada embaixo, cards de trás em leque.
 
@@ -376,7 +379,25 @@ Netlify → **Domain management → Add a domain** → seguir o assistente: ou t
 - **Decisões minhas:** a intro do cabeçalho reusa o texto do antigo índice (COPY §2.5.1), já que o COPY não tinha outra; "Ver todos os projetos" como botão secundário; as tags e o selo "Em desenvolvimento" saíram da barra do projeto atual (o pedido lista só contador, nome, tipo e resumo); a seção ganhou `overflow-clip` (o leque passava 15px da tela em 390); o celular da TelaExplodida no card 16:10 ficou em 17% da largura.
 - **Revisão** (1920/1500/1440/1280/390 e 1440 com movimento reduzido): sem rolagem horizontal e sem erro de console; seta, ←/→, barrinha, arrasto longo e curto funcionam em todas. Rolagem com CPU 4x (1440×900): quadro médio 23–24 ms, **0–2 tarefas > 50 ms** (eram 5 na rodada anterior): sem tarefas longas novas.
 
+### Pílula, h2-secao, faixa, Projetos em grade e Como eu trabalho (08/12)
+- **Pílula (`SectionLabel`):** 32px, padding 0 14 0 10, raio 999, Archivo 500 14px, ponto azul de 8px com anel pulsando (CSS, 2.4s, só `transform`/`opacity`; some com movimento reduzido). Cores por tema em `--t-pilula-*`. Entra com fade + y 8px quando chega na tela (IntersectionObserver de uma vez + transição CSS). Usada na home, em `/projetos` e no hero dos cases (`01 / Tipo · Categoria` virou pílula).
+- **`h2-secao`:** Sobre, O que eu faço, Projetos, Como eu trabalho, Experiência, CTA final e as seções dos cases. `overflow-wrap: normal` (nenhuma palavra quebra); conferido em 1920/1500/1440/1280/390 que nenhum H2 estoura a largura.
+- **Faixa (`app/sections/Faixa.tsx`):** seção clara com bolinhas que sobe sobre o Sobre; área de 34vw (mín. 180px) no mobile e 20vw (mín. 260px) no desktop, mais o espaço que O que eu faço cobre ao subir (o pedido falava em ~32/18vw: aumentei para as faixas não sumirem atrás da borda arredondada). Um callback no `gsap.ticker` move as duas (`quickSetter` em `x`, volta ao chegar na metade medida no resize); velocidade = 60px/s + velocidade do Lenis suavizada; o sentido inverte ao rolar para cima. O callback só fica no ticker com a faixa na tela (IntersectionObserver); com a aba oculta o ticker dorme. Entrada: giro de 0° até −3°/+2.5° com scrub 0.6. Trilhos com `will-change: transform` (sem isso, o texto gigante era repintado a cada quadro). Movimento reduzido: paradas, já giradas.
+- **O que eu faço:** H2 `Um projeto inteiro, / do Figma ao servidor.`; à direita (col 9–12) o subtítulo e o botão azul "Vamos conversar" com o ícone do WhatsApp (`IconeWhatsApp`, desenhado aqui) e a seta. O `Button` ganhou `iconeInicio`. No mobile, botão em largura total. Os tópicos azuis são da rodada anterior.
+- **Projetos (`app/sections/Projetos.tsx`):** fundo liso preto + brilho azul 8% estático no topo (radial-gradient). Cabeçalho centralizado. Grade: 1–2 grandes (6 col, 16:10), 3–6 menores (3 col, 4:5); 768–1023px: 2 colunas, todas 16:10; < 768px: grandes em 1 coluna, menores em 2. Capa inteira (raio 20), apps com a TelaExplodida sobre a cor do app. Hover/foco: capa 1.04 (0.8s expo), pílula azul "Ver projeto ↗" no centro e os outros cards a 60% (`:has`). Entrada: clip-path de baixo para cima, 1s expo, 80ms entre eles. Tudo em CSS. Capas novas `capa-480`/`capa-960` (4:5) para os menores; os grandes usam `capa-640`/`capa-1280`. **Removidos:** a pilha, o cursor "arraste" e o Draggable (registro do plugin em `gsap.ts`).
+- **Como eu trabalho (`app/sections/Processo.tsx`):** claro com bolinhas. Linha de 2px `azul-100` + linha azul que enche com `scrub` (`scaleX` no desktop, `scaleY` à esquerda abaixo de 1024px). Limiares dos nós medidos na montagem e no refresh do ScrollTrigger; o `onUpdate` só troca `data-atingida` quando o índice muda. Nó de 16px (borda `azul-200` → azul cheio com anel), número em contorno `azul-200` que se preenche de azul, etapas não atingidas a 45%. Movimento reduzido: tudo aceso, linha cheia. Botão "Vamos conversar" no fim.
+- **Decisões minhas:** o "ponto preto solto acima do rótulo" não existe no markup dos rótulos; o único ponto que encontrei é o do cursor customizado (preto nas seções claras); se ainda aparecer, preciso de um print. O brilho azul do topo de Projetos entrou (a alternativa do pedido), porque o fundo liso ficava vazio entre o cabeçalho e as capas. O número de cada etapa também vai no h3 só para leitor de tela.
+- **Revisão** (1920/1500/1440/1280/390 e 1440 com movimento reduzido; home, `/projetos` e um case): sem rolagem horizontal, sem erro de console, nenhum H2 estourando, grade revelada, linha do tempo acendendo as 4 etapas.
+- **Rolagem com CPU 4x (1440×900, hero ao fim de Projetos):** a medição oscila muito; o commit anterior, medido de novo nas mesmas condições, deu **4–9** tarefas > 50ms (o "0–2" da rodada passada foi uma medição de sorte). Esta versão deu **3–12** (mediana ~7), quadro médio 23–26 ms. Sem a faixa o resultado fica na mesma faixa (5–7). Conclusão: sem tarefas longas novas atribuíveis a esta rodada, mas a meta "zero tarefas longas" segue não atingida (ticker do Lenis/ScrollTrigger + Paint/Layerize).
+
 ## Plano da seção atual
+**Pílula, h2-secao, faixa, Projetos em grade e Como eu trabalho (08/12)**
+1. Referência: o pedido de 08/12; valkeer.com só como ideia de movimento (faixas cruzadas, linha do tempo que enche), nada copiado.
+2. Composição: faixa em largura total (sangra); Projetos com cabeçalho centralizado e mosaico 6+6 / 3+3+3+3; Como eu trabalho com cabeçalho col 1–7 + subtítulo col 9–12 e 4 etapas em colunas iguais.
+3. Memorável: as duas faixas cruzadas reagindo ao scroll e a linha do processo acendendo cada etapa.
+4. Técnica: um callback no ticker para as faixas, CSS para revelar/hover da grade, ScrollTrigger com limiares medidos no refresh.
+5. Não vai ter: Framer Motion, pilha de cartas, cursor "arraste", texto inventado.
+
 **3 ajustes na home (08/12)**
 1. Referência: o pedido de 08/12; nenhuma referência externa.
 2. Composição: Sobre com as 12 linhas da grade; O que eu faço igual, com azul nos tópicos; Projetos com cabeçalho em largura total (col 1–8 + 9–12) e a pilha centralizada (col 3–10) com a barra do projeto atual embaixo.

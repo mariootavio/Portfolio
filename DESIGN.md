@@ -3,6 +3,8 @@
 > Fonte da verdade visual. Cores e fontes **só** daqui. Se uma referência ou skill sugerir outra coisa, vale este arquivo (ou uma decisão registrada no `PROGRESSO.md`, que vale sobre ele).
 
 > **Ajuste de 08/12 (pedido do Mario, vale sobre este arquivo):** o visual hacker fica **só nos fundos** (campo de pontos do hero, grade de pontos em CSS, símbolo de pontos de #servicos). Rótulos, botões, tags e textos são padrão: rótulo de seção em Archivo 500 14px sem colchetes nem índice, sem comandos falsos, sem prefixos/sufixos de código, sem cursor piscando, sem colchetes de mira. IBM Plex Mono saiu do site (o `MO_` é SVG). Na home, a grade de 12 linhas visíveis deu lugar à grade de pontos. A seção Stack saiu da home. Detalhes no `PROGRESSO.md`.
+>
+> **Rodada seguinte (08/12):** rótulo de seção = **pílula** de 32px (ponto azul pulsando; claro: `azul-50`/`azul-200`/`azul-700`; escuro: azul 14% / `#8fb0ff`), igual em todas as páginas. Todos os H2 de seção usam **`h2-secao`** (Archivo 800, wdth 62%, caixa alta, `clamp(2.75rem, 5.2vw, 5.75rem)`, linha 0.9); o H1 do hero fica de fora. O Sobre usa as 12 linhas como fundo (exceção à regra das bolinhas). Ordem da home: Hero → Sobre → Faixa → O que eu faço → Projetos → Como eu trabalho → Experiência → CTA.
 
 ## 1. Conceito: "terminal editorial"
 Base preta, títulos enormes em grotesca condensada, e uma camada fina de interface técnica: grade visível, rótulos em mono com índice, colchetes de mira, cursor azul. O site é de um **dev full-stack que também desenha**, então a interface tem que parecer construída, não decorada.

@@ -83,6 +83,9 @@
   --t-foco: var(--color-azul-claro);
   --t-grade-opacidade: 1;
   --t-grao-opacidade: 0.03;
+  --t-pilula-fundo: rgb(43 89 255 / 0.14);
+  --t-pilula-borda: rgb(143 176 255 / 0.28);
+  --t-pilula-texto: #8fb0ff;
   color-scheme: dark;
 }
 
@@ -97,6 +100,9 @@
   --t-foco: var(--color-azul);
   --t-grade-opacidade: 0.7;
   --t-grao-opacidade: 0.04;
+  --t-pilula-fundo: var(--color-azul-50);
+  --t-pilula-borda: var(--color-azul-200);
+  --t-pilula-texto: var(--color-azul-700);
   color-scheme: light;
 }
 
@@ -123,6 +129,19 @@
   font-stretch: 62%;
   letter-spacing: -0.005em;
   text-transform: uppercase;
+}
+
+/* Título de seção único do site (08/12): todos os H2 de seção (o H1 do hero fica de fora). */
+@utility h2-secao {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 5.2vw, 5.75rem);
+  line-height: 0.9;
+  font-weight: 800;
+  font-stretch: 62%;
+  text-transform: uppercase;
+  overflow-wrap: normal;
+  hyphens: manual;
+  text-wrap: balance;
 }
 
 @utility display-l {
@@ -521,4 +540,134 @@ html[data-boot='1'] [data-preloader] [data-nome] {
   .grade-desenha:not([data-visto]) span {
     transform: scaleY(0);
   }
+}
+
+/* Rótulo de seção em pílula (08/12): ponto azul com anel pulsando (2.4s, só CSS). Entra com fade
+   + y 8px quando chega na tela (`data-visto`, posto pelo SectionLabel). */
+.rotulo-pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--t-pilula-borda);
+  background: var(--t-pilula-fundo);
+  color: var(--t-pilula-texto);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.rotulo-ponto {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--color-azul);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rotulo-ponto::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-azul);
+    animation: rotulo-pulso 2.4s ease-out infinite;
+  }
+  .rotulo-pilula {
+    transition:
+      opacity 0.6s var(--ease-out-expo),
+      transform 0.6s var(--ease-out-expo);
+  }
+  .rotulo-pilula[data-entra]:not([data-visto]) {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes rotulo-pulso {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+/* Projetos em destaque (08/12): capa revela de baixo para cima, aproxima no hover; os outros
+   cards escurecem. Só CSS. */
+.card-projeto {
+  transition: opacity 0.4s ease;
+}
+.grade-projetos:has(.card-projeto:is(:hover, :focus-visible))
+  .card-projeto:not(:hover, :focus-visible) {
+  opacity: 0.6;
+}
+.card-projeto .capa-zoom {
+  transition: transform 0.8s var(--ease-out-expo);
+}
+.card-projeto .capa-pilula {
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s var(--ease-out-expo);
+}
+.card-projeto:is(:hover, :focus-visible) .capa-pilula {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card-projeto:is(:hover, :focus-visible) .capa-zoom {
+    transform: scale(1.04);
+  }
+  .card-projeto .capa-revela {
+    transition: clip-path 1s var(--ease-out-expo);
+    transition-delay: calc(var(--i) * 80ms);
+  }
+  .grade-projetos:not([data-visto]) .capa-revela {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-projeto .capa-pilula {
+    transition: none;
+  }
+}
+
+/* Como eu trabalho (08/12): número em contorno que se preenche quando a etapa é atingida. */
+.etapa-numero {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-azul-200);
+  transition:
+    color 0.5s ease,
+    -webkit-text-stroke-color 0.5s ease;
+}
+[data-atingida] .etapa-numero {
+  color: var(--color-azul);
+  -webkit-text-stroke-color: var(--color-azul);
+}
+
+/* Etapas de "Como eu trabalho": apagadas até a linha chegar (só com a linha ativa por JS). */
+[data-etapa] {
+  transition: opacity 0.5s ease;
+}
+[data-linha-tempo][data-ativa] [data-etapa]:not([data-atingida]) {
+  opacity: 0.45;
+}
+.etapa-no {
+  border: 2px solid var(--color-azul-200);
+  background: var(--color-gelo);
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease;
+}
+[data-atingida] .etapa-no {
+  border-color: var(--color-azul);
+  background: var(--color-azul);
+  box-shadow: 0 0 0 5px rgb(43 89 255 / 0.18);
 }

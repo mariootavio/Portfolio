@@ -8,6 +8,7 @@ import { NextProject } from '~/components/projeto/NextProject'
 import { SiteViewer } from '~/components/projeto/SiteViewer'
 import { TelaExplodida } from '~/components/projeto/TelaExplodida'
 import { Button } from '~/components/ui/Button'
+import { SectionLabel } from '~/components/ui/SectionLabel'
 import { ThemeSection } from '~/components/ui/ThemeSection'
 import { jornada, manifestApp, manifestSite } from '~/content/capturas'
 import { caseRotulos, seoTextos } from '~/content/copy'
@@ -203,10 +204,11 @@ export default function Projeto({ params }: Route.ComponentProps) {
           </ol>
         </nav>
 
-        <p className="mt-12 label text-texto-2">
-          {numeroProjeto(p.slug)} / {p.tipo} · {p.categoria}
-        </p>
-        <h1 className="mt-4 display-xl break-words">{p.nome}</h1>
+        <SectionLabel
+          className="mt-12"
+          rotulo={`${numeroProjeto(p.slug)} / ${p.tipo} · ${p.categoria}`}
+        />
+        <h1 className="mt-6 display-xl break-words">{p.nome}</h1>
         {p.status === 'em-desenvolvimento' && (
           <p className="mt-6 inline-flex rounded-md border border-linha px-2 py-1 tag text-nevoa">
             {r.selo}
@@ -290,7 +292,7 @@ function TituloSecao({ titulo }: { titulo: string }) {
   const [num, ...resto] = titulo.split(' ')
   return (
     <div className="grid grid-cols-12 items-end gap-x-4 md:gap-x-6">
-      <h2 className="col-span-9 display-l md:col-span-7">{resto.join(' ')}</h2>
+      <h2 className="col-span-9 h2-secao md:col-span-7">{resto.join(' ')}</h2>
       <span
         aria-hidden
         className="col-span-3 justify-self-end numero text-texto-2 md:col-span-3 md:col-start-10"

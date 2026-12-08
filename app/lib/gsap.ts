@@ -1,6 +1,5 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
-import { Draggable } from 'gsap/Draggable'
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
 import { Flip } from 'gsap/Flip'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -8,8 +7,8 @@ import { SplitText } from 'gsap/SplitText'
 import Lenis from 'lenis'
 
 // Plugins gratuitos desde a 3.13 (DESIGN.md §7). Só os usados: o ScrambleText saiu em 08/12
-// (embaralhar rótulos era estética de terminal); o Draggable entrou com a pilha de projetos.
-gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, Flip, Draggable, useGSAP)
+// (embaralhar rótulos era estética de terminal); o Draggable saiu com a pilha de projetos.
+gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, Flip, useGSAP)
 if (typeof window !== 'undefined') {
   ScrollTrigger.config({ ignoreMobileResize: true })
   // Aba oculta: o ticker (Lenis, roda, campo de pontos, símbolo) dorme até ela voltar.
@@ -74,4 +73,4 @@ export function scrollToHash(hash: string) {
   return true
 }
 
-export { Draggable, Flip, gsap, ScrollTrigger, SplitText, useGSAP }
+export { Flip, gsap, ScrollTrigger, SplitText, useGSAP }

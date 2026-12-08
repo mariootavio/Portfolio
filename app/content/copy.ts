@@ -102,11 +102,19 @@ export const sobre = {
   ],
 } as const
 
+/** Faixa cruzada entre o Sobre e O que eu faço (08/12; COPY §2.3.1). */
+export const faixa = {
+  frase: 'Design e código na mesma mão',
+  apoio: 'UX/UI · Full-stack · Apps · Sistemas · Automação com IA',
+} as const
+
 export const servicos = {
   rotulo: 'O que eu faço',
   h2: 'UM PROJETO INTEIRO, DO FIGMA AO SERVIDOR.',
   /** As 3 linhas do H2 (entram por máscara, uma a uma). */
-  h2Linhas: ['UM PROJETO INTEIRO,', 'DO FIGMA', 'AO SERVIDOR.'],
+  h2Linhas: ['UM PROJETO INTEIRO,', 'DO FIGMA AO SERVIDOR.'],
+  /** CTA ao lado do título (08/12): WhatsApp. */
+  cta: 'Vamos conversar',
   /** Subtítulo nas col 9–12 (texto do mockup/secoes.html, 08/12). */
   subtitulo: 'Quatro frentes que se encaixam no mesmo projeto. Passe o mouse ou toque em cada uma.',
   itens: [
@@ -137,24 +145,52 @@ export const servicos = {
   ],
 } as const
 
-/** Projetos em destaque (pilha de cartas, ajuste de 08/12; COPY §2.5). */
+/** Projetos em destaque (grade de capas, 08/12; COPY §2.5). */
 export const projetosHome = {
   rotulo: 'Projetos',
   h2: 'PROJETOS EM DESTAQUE',
   /** COPY §2.5 (texto do antigo índice, §2.5.1). */
   intro:
     'Landing pages, sites institucionais e apps. Cada um com a captura completa, a stack e o que eu fiz.',
-  contador: (n: number, total: number) =>
-    `${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`,
-  setas: { anterior: 'Projeto anterior', proximo: 'Próximo projeto' },
   verProjeto: 'Ver projeto',
   verTodos: 'Ver todos os projetos',
-  bolha: { arraste: 'arraste', ver: 'ver' },
-  ariaCarrossel: 'Projetos em destaque',
-  anuncio: (n: number, total: number, nome: string) => `Projeto ${n} de ${total}: ${nome}`,
-  irPara: (n: number, nome: string) => `Ir para o projeto ${n}: ${nome}`,
-  cursor: 'ver projeto ↗',
   selo: 'Em desenvolvimento',
+} as const
+
+/** Como eu trabalho (seção nova de 08/12; COPY §2.5.2). */
+export const processo = {
+  rotulo: 'Como eu trabalho',
+  h2: 'Do primeiro papo ao projeto no ar.',
+  subtitulo:
+    'Sites, apps, sistemas ou automações: quem desenha é quem programa, então nada se perde entre o design e o código.',
+  recebeRotulo: 'Você recebe:',
+  cta: 'Vamos conversar',
+  etapas: [
+    {
+      titulo: 'Entender',
+      texto:
+        'Antes de abrir o Figma, converso com você sobre o negócio, o público e o que o projeto precisa resolver. Olho concorrentes e referências e definimos juntos o que entra agora e o que fica para depois.',
+      recebe: 'escopo, estrutura e prazo combinados.',
+    },
+    {
+      titulo: 'Desenhar',
+      texto:
+        'Wireframe primeiro, para acertar o fluxo. Depois o visual no Figma, com protótipo navegável para você testar e comentar antes de qualquer linha de código.',
+      recebe: 'telas aprovadas em desktop e celular.',
+    },
+    {
+      titulo: 'Desenvolver',
+      texto:
+        'Transformo o design em código: landing page, site, app, sistema com API e banco de dados ou automação com IA, conforme o projeto pede. Você acompanha num link de teste desde o começo.',
+      recebe: 'projeto funcionando, rápido e pronto para crescer.',
+    },
+    {
+      titulo: 'Lançar e acompanhar',
+      texto:
+        'Coloco no ar, configuro domínio, SSL e integrações e confiro velocidade e SEO depois do lançamento. Se algo precisar de ajuste, eu continuo por perto.',
+      recebe: 'projeto no ar e orientação para seguir sozinho.',
+    },
+  ],
 } as const
 
 export const experiencia = {

@@ -3,8 +3,10 @@ import { GITHUB, LINKEDIN, SITE_URL } from '~/lib/config'
 import { seo } from '~/lib/seo'
 import { CtaFinal } from '~/sections/CtaFinal'
 import { Experiencia } from '~/sections/Experiencia'
+import { Faixa } from '~/sections/Faixa'
 import { Hero } from '~/sections/Hero'
 import { Preloader } from '~/sections/Preloader'
+import { Processo } from '~/sections/Processo'
 import { Projetos } from '~/sections/Projetos'
 import { Servicos } from '~/sections/Servicos'
 import { Sobre } from '~/sections/Sobre'
@@ -32,7 +34,7 @@ export const meta = () =>
     },
   })
 
-/** Home completa: boot, hero, sobre, serviços, projetos, experiência e CTA final (prompts 03 a 10). O rodapé vem do Shell. */
+/** Home: boot, hero, sobre, faixa, serviços, projetos, como eu trabalho, experiência e CTA final. O rodapé vem do Shell. */
 export default function Home() {
   return (
     <>
@@ -40,8 +42,10 @@ export default function Home() {
       <main id="conteudo">
         <Hero />
         <Sobre />
+        <Faixa />
         <Servicos />
         <Projetos />
+        <Processo />
         <Experiencia />
         <CtaFinal />
       </main>

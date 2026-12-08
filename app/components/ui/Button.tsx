@@ -12,6 +12,8 @@ type Common = {
   external?: boolean
   /** Ícone à direita (padrão do primary: ArrowUpRight). `null` remove. */
   icon?: ReactNode | null
+  /** Ícone à esquerda do rótulo (ex.: WhatsApp nos CTAs "Vamos conversar"). */
+  iconeInicio?: ReactNode
   className?: string
 }
 
@@ -38,7 +40,7 @@ const variants: Record<Variant, string> = {
  * largura muda no hover.
  */
 export function Button(props: AsLink | AsButton) {
-  const { variant = 'primary', children, external, icon, className, ...rest } = props
+  const { variant = 'primary', children, external, icon, iconeInicio, className, ...rest } = props
 
   const seta =
     icon === null
@@ -53,6 +55,7 @@ export function Button(props: AsLink | AsButton) {
 
   const conteudo = (
     <>
+      {iconeInicio}
       <span
         className={clsx(
           variant === 'ghost' &&

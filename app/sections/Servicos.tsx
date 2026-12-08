@@ -1,8 +1,11 @@
 import clsx from 'clsx'
 import { useEffect, useId, useRef, useState } from 'react'
+import { Button } from '~/components/ui/Button'
 import { DotSymbol } from '~/components/ui/DotSymbol'
+import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
 import { SectionLabel } from '~/components/ui/SectionLabel'
 import { servicos } from '~/content/copy'
+import { MSG, wa } from '~/lib/config'
 import { initAppear } from '~/lib/appear'
 import { gsap, useGSAP } from '~/lib/gsap'
 
@@ -76,11 +79,7 @@ export function Servicos() {
         <SectionLabel rotulo={servicos.rotulo} />
 
         <div className="mt-8 mb-[clamp(40px,5vw,72px)] grid-cols-12 items-end gap-6 lg:grid">
-          <h2
-            id="servicos-titulo"
-            aria-label={servicos.h2}
-            className="font-display text-[clamp(3rem,8vw,8.5rem)] leading-[0.86] font-extrabold tracking-[-0.01em] uppercase [font-stretch:62%] lg:col-span-8"
-          >
+          <h2 id="servicos-titulo" aria-label={servicos.h2} className="h2-secao lg:col-span-8">
             {servicos.h2Linhas.map((l) => (
               <span key={l} aria-hidden className="block overflow-clip pb-[0.04em]">
                 <span data-linha-h2 className="block">
@@ -89,12 +88,20 @@ export function Servicos() {
               </span>
             ))}
           </h2>
-          <p
+          <div
             data-appear
-            className="mt-5 max-w-[46ch] text-lg text-chumbo lg:col-span-4 lg:mt-0 lg:max-w-none"
+            className="mt-6 flex flex-col items-start gap-6 lg:col-span-4 lg:col-start-9 lg:mt-0"
           >
-            {servicos.subtitulo}
-          </p>
+            <p className="max-w-[46ch] text-lg text-chumbo lg:max-w-none">{servicos.subtitulo}</p>
+            <Button
+              href={wa(MSG.padrao)}
+              external
+              iconeInicio={<IconeWhatsApp />}
+              className="max-md:w-full"
+            >
+              {servicos.cta}
+            </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-12 gap-6">

@@ -75,7 +75,7 @@ export function Experiencia() {
       aria-labelledby="experiencia-titulo"
     >
       <SectionLabel rotulo={experiencia.rotulo} />
-      <h2 id="experiencia-titulo" data-lines className="mt-12 display-l md:mt-16">
+      <h2 id="experiencia-titulo" data-lines className="mt-12 h2-secao md:mt-16">
         {experiencia.h2}
       </h2>
 
@@ -158,7 +158,7 @@ export function Experiencia() {
           className="col-span-12 mt-6 grid grid-cols-1 border-t border-linha md:col-span-10 md:mt-0 md:grid-cols-2 md:gap-x-6"
         >
           {experiencia.certificacoes.map((c) => (
-            <li key={c} className="border-b border-linha py-3.5 body text-texto">
+            <li key={c} className="body border-b border-linha py-3.5 text-texto">
               {c}
             </li>
           ))}
