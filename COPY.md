@@ -29,8 +29,8 @@ Todo CTA de WhatsApp abre em nova aba.
 
 ### 1.2 Header
 - Links: `Sobre` (#sobre) · `Serviços` (#servicos) · `Projetos` (/projetos) · `Contato` (#contato)
-- Botão de busca: `Ctrl K` (Mac: `⌘ K`) · aria-label "Abrir busca e atalhos"
-- Botão: `WhatsApp` · aria-label "Chamar Mario no WhatsApp (abre em nova aba)"
+- Botão de busca: só a lupa (08/12); atalho `Ctrl K` (Mac: `⌘ K`) · aria-label "Abrir busca e atalhos"
+- Botão `WhatsApp`: saiu da barra do header (08/12); fica só no menu mobile · aria-label "Chamar Mario no WhatsApp (abre em nova aba)"
 - Menu mobile: `Menu` / `Fechar`
 
 ### 1.3 Skip link

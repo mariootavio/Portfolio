@@ -60,6 +60,8 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 
 - **Ajustes do hero (07/12, pedido do Mario):** a roda mostra **só as landing pages** (8; saíram os 2 apps e os 3 institucionais); saíram o rótulo `[00] INÍCIO` e a linha `~/mario-otavio $ ls projetos/`; a faixa do destaque (`02 / 13 · …`) virou um **carrossel com os logos das tecnologias** + o botão pausar/continuar.
 
+- **Header (08/12, pedido do Mario):** a busca virou só a lupa em todas as larguras (o atalho Ctrl K / ⌘ K continua e aparece no `title`), e o botão de WhatsApp saiu da barra do header. O WhatsApp continua no menu mobile, no hero, no CTA final, no rodapé e na busca.
+
 ## Decisões do Claude (revisar)
 - Seção `#projetos` da home virou um **índice `ls -la`** com prévia no hover (prompt 07), para não repetir a roda do hero com outro carrossel.
 - Botão de **pausar** a roda no hero (exigência de acessibilidade para movimento automático > 5s); não estava no primeiro mockup da G.

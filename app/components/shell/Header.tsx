@@ -184,34 +184,15 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* Busca: só a lupa, em todas as larguras (pedido do Mario, 08/12). O atalho Ctrl K / ⌘ K
+              continua valendo e fica anunciado para o leitor de tela. Sem o CTA de WhatsApp aqui. */}
           <button
             type="button"
             onClick={abrirPalette}
             aria-label={header.busca.ariaLabel}
             aria-keyshortcuts={ehMac ? 'Meta+K' : 'Control+K'}
-            className="group hidden min-h-11 items-center px-1 lg:inline-flex"
-          >
-            <kbd className="rounded-md border border-linha px-2 py-1 tag text-texto-2 transition-colors duration-300 group-hover:border-destaque group-hover:text-texto">
-              {ehMac ? header.busca.rotuloMac : header.busca.rotulo}
-            </kbd>
-          </button>
-          <div className="hidden lg:block">
-            <Button
-              href={wa(MSG.padrao)}
-              external
-              icon={null}
-              aria-label={header.whatsapp.ariaLabel}
-              className="h-11!"
-            >
-              {header.whatsapp.rotulo}
-            </Button>
-          </div>
-
-          <button
-            type="button"
-            onClick={abrirPalette}
-            aria-label={header.busca.ariaLabel}
-            className="grid size-11 place-items-center rounded-sm text-texto lg:hidden"
+            title={ehMac ? header.busca.rotuloMac : header.busca.rotulo}
+            className="grid size-11 place-items-center rounded-full text-texto-2 transition-colors duration-300 hover:text-texto"
           >
             <Search aria-hidden className="size-5" />
           </button>
