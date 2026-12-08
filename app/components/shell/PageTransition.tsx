@@ -51,6 +51,7 @@ export function PageTransition() {
   const rotulo = useRef<HTMLParagraphElement>(null)
   const coberto = useRef(false)
   const primeira = useRef(true)
+  const caminhoAnterior = useRef(location.pathname)
 
   // Registra a navegação com cortina e intercepta os cliques em links internos.
   useEffect(() => {
@@ -93,6 +94,9 @@ export function PageTransition() {
       primeira.current = false
       return
     }
+    // Mesma página (só a busca mudou, ex.: `?tipo=apps` no filtro): nada de cortina nem topo.
+    if (location.pathname === caminhoAnterior.current) return
+    caminhoAnterior.current = location.pathname
     const el = cortina.current
     const lenis = getLenis()
 

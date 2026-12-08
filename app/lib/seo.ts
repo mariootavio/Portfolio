@@ -4,7 +4,7 @@
  */
 import { SITE_URL } from './config'
 
-type MetaDescriptor = Record<string, string>
+type MetaDescriptor = Record<string, unknown>
 
 type SeoInput = {
   title: string
@@ -15,6 +15,8 @@ type SeoInput = {
   image?: string
   noindex?: boolean
   type?: 'website' | 'article'
+  /** Dados estruturados (JSON-LD), viram `<script type="application/ld+json">`. */
+  jsonLd?: Record<string, unknown>
 }
 
 /** Corta a description em até 155 caracteres sem quebrar palavra. */
@@ -31,6 +33,7 @@ export function seo({
   image = '/og/og-home.png',
   noindex,
   type = 'website',
+  jsonLd,
 }: SeoInput): MetaDescriptor[] {
   const desc = description ? limitarDescricao(description) : undefined
   const url = path ? new URL(path, SITE_URL).href : undefined
@@ -53,5 +56,6 @@ export function seo({
     )
   }
   if (noindex) tags.push({ name: 'robots', content: 'noindex, nofollow' })
+  if (jsonLd) tags.push({ 'script:ld+json': jsonLd })
   return tags
 }

@@ -5,8 +5,8 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-**Home completa.** Prompt 10 pronto: CTA final (`#contato`) com o campo de pontos ao fundo, botão magnético e links; rodapé definitivo com 3 colunas, crédito e o marquee vazado.
-Próximo passo: **prompt 11 (página `/projetos`)**.
+Prompt 11 pronto: página `/projetos` com grade de `ProjectTile`, filtro por tipo na URL (`?tipo=apps`), Flip, anúncio da contagem, CTA no fim e JSON-LD `ItemList`.
+Próximo passo: **prompt 12 (case de site, `/projetos/:slug` + SiteViewer)**.
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -29,7 +29,7 @@ Próximo passo: **prompt 11 (página `/projetos`)**.
 | 08 | Stack aplicada | `#stack` | ✅ |
 | 09 | Experiência | `#experiencia` (claro) | ✅ |
 | 10 | CTA final + rodapé + DitherField | `#contato` | ✅ |
-| 11 | Página /projetos | lista + filtros | ⬜ |
+| 11 | Página /projetos | lista + filtros | ✅ |
 | 12 | Case de site | `/projetos/:slug` + SiteViewer | ⬜ |
 | 13 | Case de app | PhoneJourney + FlowGallery + Lightbox | ⬜ |
 | 14 | 404, SEO, performance e deploy | auditoria final | ⬜ |
@@ -188,13 +188,20 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **Marquee:** `MARIO OTAVIO — ` em `display-xl` vazado com contorno 1px `linha-escura` (bem sutil, como pede o prompt), 30s, para fora da tela e com movimento reduzido.
 - 60fps não medido: o navegador de testes roda a 1fps quando não está em foco. **Conferir** no seu navegador.
 
+### Prompt 11 (07/12)
+- **Filtro na URL:** `?tipo=landing-pages | institucionais | apps`. O HTML pré-renderizado é sempre "Todos"; o filtro da URL entra logo depois da hidratação (sem divergência de HTML). Trocar o filtro usa `replace` (não enche o histórico).
+- **Cortina de rota corrigida:** mudar só a busca da URL (o filtro) disparava a lógica de troca de página e jogava a página para o topo. Agora o `PageTransition` só age quando o caminho muda.
+- **ProjectTile:** capa 3:2 em `Bracketed` (os apps usam o card da roda, `contain`), `03 /` + tipo · categoria, título (o link cobre o card todo por `::after`), resumo em 1 linha, até 4 tags e o selo. Hover: imagem `scale(1.03)` e o cursor "ver projeto".
+- **SEO:** o `seo()` ganhou `jsonLd` (vira `<script type="application/ld+json">`); a página tem `ItemList` com os 13 cases e um único `h1` (PROJETOS). Os títulos dos cards são `h2`.
+- CTA final da home reaproveitado no fim (com o mesmo campo de pontos, carregado só na aproximação).
+
 ## Plano da seção atual
-**Prompt 10 · CTA final + rodapé**
-1. Referência: o CTA gigante do Nasck e o padrão de 3D lazy do `AiSphere` do Amparo.
-2. Composição: CTA escuro em 90svh com o campo de pontos ao fundo (máscara radial), rótulo, VAMOS CONSTRUIR ALGO? em `display-xl`, texto, botão grande magnético e links mono; o rodapé continua no mesmo preto, sem corte: MO_ + 3 colunas de links, linha de crédito e o marquee vazado.
-3. Memorável: o mesmo campo de pontos do hero fecha a página (o mouse acende os pontos de novo) e o nome passa em contorno gigante no pé, como assinatura.
-4. Técnica: `DitherField` reaproveitado com opacidade 1 e pontos maiores, carregado só quando a seção se aproxima (IntersectionObserver); só a instância visível redesenha.
-5. Não vai ter: formulário de contato, mapa, ícones de redes sociais coloridos.
+**Prompt 11 · página `/projetos`**
+1. Referência: vsmacedodev.com (filtros com contagem) e a lista do Nasck.
+2. Composição: breadcrumb, rótulo, PROJETOS em `display-xl` (h1), intro e chips; grade de `ProjectTile` iguais (3 colunas ≥ 1280, 2 no tablet, 1 no mobile), cada um com a capa em colchetes, `03 /`, tipo·categoria, título, resumo e tags; no fim, o CTA da home.
+3. Memorável: a grade se reorganiza com Flip ao filtrar e o filtro fica na URL (`?tipo=apps`), compartilhável.
+4. SEO: meta do COPY §6 + JSON-LD `ItemList` com os 13 cases; um único `h1`.
+5. Não vai ter: paginação, busca própria (a palette já faz), destaque de "projeto principal".
 
 ## Ajustes pendentes
 (o Mario escreve aqui o que quer mudar)
