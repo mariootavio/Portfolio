@@ -322,7 +322,34 @@ Netlify → **Domain management → Add a domain** → seguir o assistente: ou t
   - ← → funcionam enquanto o carrossel está na tela (fora de campos e abas).
 - **Removido:** `ProjectIndex.tsx` (índice `ls -la`), via `git rm`.
 
+### Ajuste de #servicos + site mais leve (08/12)
+- **Símbolo de "O que eu faço":** só azul `#2B59FF`, opacidade 1 (sem esmaecimento nem cintilar), bloco quadrado sem quadro nas col 8–12 (até 560px, `margin-top −40px`, alinhado ao topo da lista); abaixo de 1024px entre o cabeçalho e a lista, à direita, 60% (até 320px). A grade fraca saiu do canvas e virou CSS (`.fundo-pontos`, 1.5px `#d9dde4`, passo 13/10px); os pontos azuis encaixam nela pelo deslocamento do canvas em relação à seção (módulo G).
+- **Troca:** mola `v·0.68 + d·0.18`, escalonamento de 120ms, alfa a 0.25 por quadro, sobras somem no lugar. A forma fica legível em ~350ms; o último ponto encaixa em ~580ms (a cauda da mola pedida; o ponto encaixa no alvo a menos de 1px). Troca de 6s, pausa no hover da lista, hover/clique/foco mantidos; o mouse empurra (raio 70px) só dentro do bloco.
+- **Leveza do símbolo:** canvas = bloco + 48px; loop no `gsap.ticker` que dorme (seção fora da tela ou nada se mexendo); desenho em lote (um `fill()` para os opacos); formas em cache por tamanho via `requestIdleCallback`; DPR ≤ 2; ResizeObserver com 150ms e só refaz se a geometria mudou (antes, abrir o acordeão reiniciava a troca). Medido: **0 redesenhos em 2s** com a seção parada.
+- **Decisão: sem `sticky` no símbolo.** Preso, ele andaria em relação à grade de pontos da seção e os pontos sairiam do encaixe.
+- **Carrossel de Projetos:** tween com `scrub` em `translate3d` (continua `sticky`, não `pin`: mesmo resultado, sem pin-spacer); React muda só quando o card atual troca; `will-change` só com o trilho preso; bolha com `gsap.quickTo` (sem rAF permanente) e retângulo guardado (sem leitura de layout no scroll); colchetes por `transform`; captura longa com `will-change` só no hover; capas `capa-520`/`capa-1040` (AVIF + WebP, `npm run capas`) com `srcset`, `decoding="async"`, `lazy` a partir do 3º card.
+- **Página:** o Header lia o tema com `elementsFromPoint` a cada quadro de rolagem (o maior custo medido, 1,5s no trecho): virou IntersectionObserver numa linha de 1px. O cursor deixou de fazer hit-test por quadro (vira ponto ao rolar e confere 120ms depois que para). A bio do Sobre anima o alfa da cor, não `opacity` (centenas de nós de efeito por quadro). As letras 3D do nome saem com o hero fora da tela (22 camadas a menos). A roda gira numa camada própria (`will-change`) e o destaque troca só por opacidade (sem transição de `filter`/`box-shadow`). Ticker do GSAP dorme com a aba oculta. Logos da faixa com `fetchPriority="low"` (o React gerava 15 preloads no `<head>`). Plugins GSAP: os 5 registrados são usados. three.js só no chunk do `DitherField` (244 KB gzip).
+- **Medições** (build de produção, 1440×900, rolagem do hero ao fim de Projetos, Chrome sem interface):
+
+  | | Antes | Depois |
+  |---|---|---|
+  | Quadro médio, CPU 4x | 30,6 ms | 26–27 ms |
+  | p95, CPU 4x | 50,8 ms | 50 ms |
+  | Tarefas > 50ms, CPU 4x | 24 (maior 68–74 ms) | 4–7 (maior 55–61 ms) |
+  | CPU normal | — | p95 16,9 ms, 0 tarefas longas |
+  | Mais pesados | `elementsFromPoint` 1476 ms, ticker GSAP 936, `fillRect` 448, `elementFromPoint` 364, `scrollTo` 352 | ticker GSAP ~980 (Lenis + ScrollTrigger), `scrollTo` ~490, Layerize 2,3 s (era 3,6) |
+  | Lighthouse mobile (mediana de 3) | perf 58 · TBT 769 ms | perf 54 · TBT 913 ms |
+
+  **Metas não atingidas:** ainda há 4–7 tarefas longas na rolagem com CPU 4x (picos de animações de entrada iniciando + Layerize) e o Lighthouse mobile segue abaixo de 90. No mobile o peso é a **hidratação** (uma tarefa de ~0,8–1,3 s com o `useGSAP` de todas as seções rodando junto), não a rolagem; e o Lighthouse local variou muito (TBT de 223 a 1.833 ms na mesma versão). Próximo passo: adiar a montagem das animações das seções de baixo e medir na Netlify.
+
 ## Plano da seção atual
+**Ajuste de #servicos + site mais leve (08/12)**
+1. Referência: o pedido de 08/12 (símbolo azul à direita, sem quadro; troca em ~450ms; carrossel e página mais leves) e a medição feita antes de mexer.
+2. Serviços: lista nas col 1–7; símbolo quadrado nas col 8–12 (até 560px, 40px acima do topo da lista); abaixo de 1024px entre o cabeçalho e a lista, à direita, 60% (até 320px). Grade de pontos da seção em CSS; os pontos azuis do símbolo encaixam nela.
+3. Memorável: o símbolo continua feito da mesma grade de pontos da seção, só que azul, e a troca ficou seca e rápida.
+4. Técnica: medir primeiro (Performance com CPU 4x + Lighthouse mobile), atacar o que pesa (hit-test por quadro, nós de efeito na bio, camadas 3D, loops que não dormem), medir de novo.
+5. Não vai ter: Framer Motion, bibliotecas novas, mudança de texto, fonte, cor ou do comportamento do carrossel.
+
 **Remodelagem de #servicos e #projetos (08/12, aprovada pelo Mario; substitui os prompts 06 e 07)**
 1. Referência: `mockup/secoes.html` versão A. **O arquivo não está no projeto**: construído pela especificação do pedido (que descreve medidas, cores, curvas e comportamentos).
 2. Serviços: claro, acordeão de 4 frentes nas col 1–7 com barra de 6s e troca automática; ao fundo, sem moldura, um símbolo de pontos em canvas (`DotSymbol`) que se reorganiza na forma de cada frente.

@@ -311,6 +311,13 @@ html[data-boot='1'] [data-preloader] :is([data-linha], [data-ok], [data-cursor-b
 .nome-rolante[data-rolando] .nome-plano {
   visibility: hidden;
 }
+/* Hero fora da tela: as letras 3D (22 camadas compostas) saem e volta o nome plano, igual. */
+[data-pausado] .nome-rolante .nome-3d {
+  display: none;
+}
+[data-pausado] .nome-rolante[data-rolando] .nome-plano {
+  visibility: visible;
+}
 .nome-rolante .rl {
   display: inline-block;
   perspective: 5em;
@@ -466,6 +473,19 @@ html[data-boot='1'] [data-preloader] :is([data-linha], [data-ok], [data-cursor-b
   .btn-fill,
   .btn-fill::before {
     transition: none;
+  }
+}
+
+/* Grade fraca de pontos de #servicos (ajuste de 08/12): pontos de 1.5px no centro de cada célula
+   de G px, a partir do canto da seção. O DotSymbol encaixa os pontos dele nesta mesma grade. */
+.fundo-pontos {
+  --g: 10px;
+  background-image: radial-gradient(circle, #d9dde4 0.75px, transparent 1.05px);
+  background-size: var(--g) var(--g);
+}
+@media (min-width: 1024px) {
+  .fundo-pontos {
+    --g: 13px;
   }
 }
 

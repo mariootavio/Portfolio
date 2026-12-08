@@ -45,7 +45,10 @@ function Faixa({ copia }: { copia?: boolean }) {
             alt=""
             width={22}
             height={22}
-
+            // Sem isto o React gera 15 preloads no <head>, que disputam banda com CSS, fontes e
+            // JS no carregamento. (Sem `lazy`: num trilho que anda por transform ele falhava,
+            // como na roda do hero.)
+            fetchPriority="low"
             decoding="async"
             className="size-[22px]"
           />

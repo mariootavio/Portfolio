@@ -9,7 +9,14 @@ import Lenis from 'lenis'
 
 // Plugins gratuitos desde a 3.13 (DESIGN.md §7). Copiado do Amparo + ScrambleText.
 gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, ScrambleTextPlugin, Flip, useGSAP)
-if (typeof window !== 'undefined') ScrollTrigger.config({ ignoreMobileResize: true })
+if (typeof window !== 'undefined') {
+  ScrollTrigger.config({ ignoreMobileResize: true })
+  // Aba oculta: o ticker (Lenis, roda, campo de pontos, símbolo) dorme até ela voltar.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) gsap.ticker.sleep()
+    else gsap.ticker.wake()
+  })
+}
 
 /** Consultas usadas em todos os `gsap.matchMedia()`. */
 export const MQ = {

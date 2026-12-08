@@ -195,7 +195,8 @@ export function ProjectWheel() {
           className="absolute top-0 left-1/2 h-0 w-0"
           style={{ transform: 'translateY(var(--eixo))' }}
         >
-          <div ref={eixo} className="absolute top-0 left-0 h-0 w-0">
+          {/* Camada própria: o giro por quadro é só composição (não repinta os cards). */}
+          <div ref={eixo} className="absolute top-0 left-0 h-0 w-0 will-change-transform">
             {SLOTS.map((q, i) => {
               const copia = i >= TOTAL
               const on = i === ativo
@@ -214,47 +215,82 @@ export function ProjectWheel() {
                     transform: `translate(-50%, -50%) rotate(${i * PASSO}deg) translateY(calc(var(--R) * -1))`,
                   }}
                 >
+                  {/* Destaque só com transform e opacity: as duas sombras e o "apagado" (cinza +
+                      45% de preto) já estão desenhados; a troca de card só cruza as opacidades. */}
                   <span
                     className={clsx(
-                      'cantos absolute inset-0 block overflow-hidden rounded-[18px] border transition-[transform,filter,box-shadow] duration-600 ease-out-expo',
-                      on
-                        ? '-translate-y-2.5 scale-[1.04] border-transparent shadow-[0_0_0_1px_var(--color-azul-claro),0_24px_60px_rgb(43_89_255/0.25)]'
-                        : 'border-azul-claro/12 shadow-[0_24px_50px_rgb(0_0_0/0.28)] brightness-[.55] grayscale',
+                      'absolute inset-0 block rounded-[18px] transition-transform duration-600 ease-out-expo',
+                      on && '-translate-y-2.5 scale-[1.04]',
                     )}
-                    style={{ background: q.cor ?? 'var(--color-grafite)' }}
                   >
                     <span
                       aria-hidden
-                      className="absolute inset-x-2.5 top-2.5 z-[2] flex h-6 items-center gap-[5px] rounded-t-lg bg-grafite px-2.5 max-md:inset-x-2 max-md:top-2 max-md:h-5"
+                      className={clsx(
+                        'absolute inset-0 rounded-[18px] shadow-[0_24px_50px_rgb(0_0_0/0.28)] transition-opacity duration-600',
+                        on && 'opacity-0',
+                      )}
+                    />
+                    <span
+                      aria-hidden
+                      className={clsx(
+                        'absolute inset-0 rounded-[18px] shadow-[0_0_0_1px_var(--color-azul-claro),0_24px_60px_rgb(43_89_255/0.25)] transition-opacity duration-600',
+                        !on && 'opacity-0',
+                      )}
+                    />
+                    <span
+                      className={clsx(
+                        'cantos absolute inset-0 block overflow-hidden rounded-[18px] border',
+                        on ? 'border-transparent' : 'border-azul-claro/12',
+                      )}
+                      style={{ background: q.cor ?? 'var(--color-grafite)' }}
                     >
-                      <i className="size-1.5 rounded-full bg-linha-escura" />
-                      <i className="size-1.5 rounded-full bg-linha-escura" />
-                      <i className="size-1.5 rounded-full bg-linha-escura" />
-                      <em className="ml-1.5 truncate font-mono text-[10px] text-nevoa not-italic">
-                        projeto/{q.slug}
-                      </em>
-                    </span>
-                    <picture className="absolute inset-x-2.5 top-[34px] bottom-0 block overflow-hidden bg-preto max-md:inset-x-2 max-md:top-7">
-                      <source
-                        type="image/avif"
-                        srcSet={`/images/projetos/${q.slug}/roda-300.avif 300w, /images/projetos/${q.slug}/roda.avif 600w`}
-                        sizes="(max-width: 767px) 160px, 200px"
-                      />
-                      <img
-                        src={`/images/projetos/${q.slug}/roda.webp`}
-                        srcSet={`/images/projetos/${q.slug}/roda-300.webp 300w, /images/projetos/${q.slug}/roda.webp 600w`}
-                        sizes="(max-width: 767px) 160px, 200px"
-                        width={600}
-                        height={800}
-                        alt=""
-                        draggable={false}
-                        // Sem lazy: dentro da roda (girando e cortada) o lazy do navegador
-                        // às vezes nunca dispara e o card ficava vazio.
-                        fetchPriority="low"
+                      <span
+                        aria-hidden
+                        className="absolute inset-x-2.5 top-2.5 z-[2] flex h-6 items-center gap-[5px] rounded-t-lg bg-grafite px-2.5 max-md:inset-x-2 max-md:top-2 max-md:h-5"
+                      >
+                        <i className="size-1.5 rounded-full bg-linha-escura" />
+                        <i className="size-1.5 rounded-full bg-linha-escura" />
+                        <i className="size-1.5 rounded-full bg-linha-escura" />
+                        <em className="ml-1.5 truncate font-mono text-[10px] text-nevoa not-italic">
+                          projeto/{q.slug}
+                        </em>
+                      </span>
+                      <picture className="absolute inset-x-2.5 top-[34px] bottom-0 block overflow-hidden bg-preto max-md:inset-x-2 max-md:top-7">
+                        <source
+                          type="image/avif"
+                          srcSet={`/images/projetos/${q.slug}/roda-300.avif 300w, /images/projetos/${q.slug}/roda.avif 600w`}
+                          sizes="(max-width: 767px) 160px, 200px"
+                        />
+                        <img
+                          src={`/images/projetos/${q.slug}/roda.webp`}
+                          srcSet={`/images/projetos/${q.slug}/roda-300.webp 300w, /images/projetos/${q.slug}/roda.webp 600w`}
+                          sizes="(max-width: 767px) 160px, 200px"
+                          width={600}
+                          height={800}
+                          alt=""
+                          draggable={false}
+                          // Sem lazy: dentro da roda (girando e cortada) o lazy do navegador
+                          // às vezes nunca dispara e o card ficava vazio.
+                          fetchPriority="low"
 
-                        className="size-full object-cover object-top"
+                          className="size-full object-cover object-top"
+                        />
+                      </picture>
+                      <span
+                        aria-hidden
+                        className={clsx(
+                          'absolute inset-0 z-[4] bg-[#808080] mix-blend-saturation transition-opacity duration-600',
+                          on && 'opacity-0',
+                        )}
                       />
-                    </picture>
+                      <span
+                        aria-hidden
+                        className={clsx(
+                          'absolute inset-0 z-[4] bg-preto/45 transition-opacity duration-600',
+                          on && 'opacity-0',
+                        )}
+                      />
+                    </span>
                   </span>
                 </Link>
               )

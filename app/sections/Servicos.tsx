@@ -12,13 +12,13 @@ const TEMPO = 6 // s por frente
 
 /**
  * O que eu faço `#servicos` (remodelagem de 08/12; COPY §2.4). Seção clara que sobe 48px sobre o
- * Sobre. Acordeão das 4 frentes (col 1–7) e, ao fundo da seção inteira, o símbolo de pontos da
- * frente ativa (`DotSymbol`, sem moldura). A frente troca sozinha a cada 6s (barra azul na base),
+ * Sobre. Acordeão das 4 frentes (col 1–7) e, à direita (col 8–12), o símbolo de pontos azuis da
+ * frente ativa (`DotSymbol`, sem quadro) sobre a grade de pontos da seção (CSS `.fundo-pontos`).
+ * A frente troca sozinha a cada 6s (barra azul na base),
  * pausa com o mouse sobre a lista; hover (mouse), clique e foco selecionam.
  */
 export function Servicos() {
   const raiz = useRef<HTMLElement>(null)
-  const lista = useRef<HTMLOListElement>(null)
   const base = useId()
   const [ativo, setAtivo] = useState(0)
   const [pausado, setPausado] = useState(false)
@@ -72,9 +72,8 @@ export function Servicos() {
       id="servicos"
       data-theme="claro"
       aria-labelledby="servicos-titulo"
-      className="relative z-10 -mt-7 overflow-clip rounded-t-[28px] bg-fundo pt-[clamp(64px,8vw,112px)] pb-[clamp(72px,8vw,120px)] text-texto md:-mt-12 md:rounded-t-section"
+      className="fundo-pontos relative z-10 -mt-7 overflow-clip rounded-t-[28px] bg-fundo pt-[clamp(64px,8vw,112px)] pb-[clamp(72px,8vw,120px)] text-texto md:-mt-12 md:rounded-t-section"
     >
-      <DotSymbol ativo={ativo} secao={raiz} lista={lista} />
       <GridLines className="z-0" />
 
       <div className="relative z-[1] container-site">
@@ -103,13 +102,19 @@ export function Servicos() {
         </div>
 
         <div className="grid grid-cols-12 gap-6">
+          {/* Símbolo: abaixo de 1024px entre o cabeçalho e a lista (60%, até 320px, à direita);
+              no desktop nas col 8–12, no topo da lista e 40px acima dela (até 560px). */}
+          <DotSymbol
+            ativo={ativo}
+            secao={raiz}
+            className="relative col-span-12 aspect-square w-[60%] max-w-[320px] justify-self-end lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:-mt-10 lg:w-full lg:max-w-[560px] lg:self-start"
+          />
           {/* O mouse só pausa a troca automática; cada frente é um botão com foco próprio. */}
           {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
           <ol
-            ref={lista}
             onMouseEnter={() => setPausado(true)}
             onMouseLeave={() => setPausado(false)}
-            className="col-span-12 border-t border-linha lg:col-span-7"
+            className="relative z-[1] col-span-12 border-t border-linha lg:col-span-7 lg:col-start-1 lg:row-start-1"
           >
             {servicos.itens.map((s, i) => {
               const on = i === ativo

@@ -16,6 +16,8 @@ type Props = {
   apagar: boolean
   /** Modo preso (desktop): resumo em 1 linha. */
   preso: boolean
+  /** Os 2 primeiros cards carregam as imagens sem `lazy`. */
+  prioridade?: boolean
   onFocus?: () => void
 }
 
@@ -27,7 +29,19 @@ const nn = (i: number) => String(i).padStart(2, '0')
  * Site: barra de navegador + captura; no hover a captura longa rola para baixo (4s).
  * App: duas telas de celular levemente giradas que sobem no hover.
  */
-export function ProjetoCard({ projeto: p, numero, atual, apagar, preso, onFocus }: Props) {
+/** Largura exibida da captura (card de até 520px menos as margens de 18px). */
+const SIZES =
+  '(min-width: 1024px) 484px, (min-width: 768px) min(60vw - 36px, 484px), calc(84vw - 36px)'
+
+export function ProjetoCard({
+  projeto: p,
+  numero,
+  atual,
+  apagar,
+  preso,
+  prioridade,
+  onFocus,
+}: Props) {
   const app = p.tipo === 'App'
   // A captura longa só entra no 1º hover (não pesa o carregamento).
   const [longa, setLonga] = useState(false)
@@ -54,12 +68,12 @@ export function ProjetoCard({ projeto: p, numero, atual, apagar, preso, onFocus 
           <>
             {telas?.[0] && (
               <div className="absolute -bottom-11 left-[15%] aspect-[9/19] w-[33%] -rotate-4 overflow-hidden rounded-[26px] border-[7px] border-grafite bg-[#0e1014] transition-transform duration-[800ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:-translate-y-3">
-                <TelaImg slug={p.slug} tela={telas[0]} />
+                <TelaImg slug={p.slug} tela={telas[0]} eager={prioridade} />
               </div>
             )}
             {telas?.[1] && (
               <div className="absolute right-[15%] -bottom-[74px] aspect-[9/19] w-[33%] rotate-3 overflow-hidden rounded-[26px] border-[7px] border-grafite bg-[#0e1014] transition-transform duration-[800ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:-translate-y-[18px]">
-                <TelaImg slug={p.slug} tela={telas[1]} />
+                <TelaImg slug={p.slug} tela={telas[1]} eager={prioridade} />
               </div>
             )}
           </>
@@ -74,23 +88,34 @@ export function ProjetoCard({ projeto: p, numero, atual, apagar, preso, onFocus 
               </span>
             </div>
             <div className="[container-type:size] absolute inset-x-[18px] top-12 bottom-0 overflow-hidden bg-[#0e1014]">
-              <img
-                src={`/images/projetos/${p.slug}/capa-900.webp`}
-                alt=""
-                width={900}
-                height={600}
-                loading="lazy"
-                draggable={false}
-                className="absolute inset-x-0 top-0 w-full"
-              />
+              <picture>
+                <source
+                  type="image/avif"
+                  srcSet={`/images/projetos/${p.slug}/capa-520.avif 520w, /images/projetos/${p.slug}/capa-1040.avif 1040w`}
+                  sizes={SIZES}
+                />
+                <img
+                  src={`/images/projetos/${p.slug}/capa-520.webp`}
+                  srcSet={`/images/projetos/${p.slug}/capa-520.webp 520w, /images/projetos/${p.slug}/capa-1040.webp 1040w`}
+                  sizes={SIZES}
+                  alt=""
+                  width={520}
+                  height={347}
+                  loading={prioridade ? 'eager' : 'lazy'}
+                  decoding="async"
+                  draggable={false}
+                  className="absolute inset-x-0 top-0 w-full"
+                />
+              </picture>
               {longa && (
                 <img
                   src={`/images/projetos/${p.slug}/desktop/home-01.webp`}
                   alt=""
                   width={1440}
                   height={2000}
+                  decoding="async"
                   draggable={false}
-                  className="absolute inset-x-0 top-0 w-full opacity-0 transition-[opacity,translate] duration-[300ms,4s] ease-[cubic-bezier(.45,0,.2,1)] group-hover/card:-translate-y-[calc(100%-100cqh)] group-hover/card:opacity-100"
+                  className="absolute inset-x-0 top-0 w-full opacity-0 transition-[opacity,translate] duration-[300ms,4s] ease-[cubic-bezier(.45,0,.2,1)] group-hover/card:-translate-y-[calc(100%-100cqh)] group-hover/card:opacity-100 group-hover/card:will-change-transform"
                 />
               )}
             </div>
@@ -101,14 +126,14 @@ export function ProjetoCard({ projeto: p, numero, atual, apagar, preso, onFocus 
           aria-hidden
           className="pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(120%_80%_at_50%_0%,rgb(255_255_255/0.12),transparent_60%)]"
         />
-        {/* Colchetes de mira: abrem 5px no hover */}
+        {/* Colchetes de mira: abrem 5px no hover (por transform, sem mexer em top/left) */}
         <span
           aria-hidden
-          className="pointer-events-none absolute top-2.5 left-2.5 z-[3] size-3.5 border-t border-l border-azul-claro transition-[top,left] duration-400 ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:top-[5px] group-hover/card:left-[5px]"
+          className="pointer-events-none absolute top-2.5 left-2.5 z-[3] size-3.5 border-t border-l border-azul-claro transition-transform duration-400 ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:-translate-[5px]"
         />
         <span
           aria-hidden
-          className="pointer-events-none absolute right-2.5 bottom-2.5 z-[3] size-3.5 border-r border-b border-azul-claro transition-[right,bottom] duration-400 ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:right-[5px] group-hover/card:bottom-[5px]"
+          className="pointer-events-none absolute right-2.5 bottom-2.5 z-[3] size-3.5 border-r border-b border-azul-claro transition-transform duration-400 ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:translate-[5px]"
         />
       </div>
 

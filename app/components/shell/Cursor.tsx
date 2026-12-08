@@ -69,14 +69,18 @@ export function Cursor() {
       classificar(e.target as Element | null)
     }
     // A página rola por baixo de um mouse parado: sem isso a etiqueta "ver projeto" ficava presa
-    // nas seções seguintes. No scroll, reclassifica o que está sob o ponteiro.
-    let raf = 0
+    // nas seções seguintes. Ao rolar, etiqueta e anel voltam a ser o ponto (fade de 150ms) e o que
+    // está sob o ponteiro é conferido uma vez, 120ms depois que a rolagem para: o hit-test força
+    // layout e, por quadro, pesava na rolagem.
+    let final = 0
+    const reclassificar = () => {
+      if (ultimo) classificar(document.elementFromPoint(ultimo.x, ultimo.y))
+    }
     const onScroll = () => {
-      if (raf || !ultimo) return
-      raf = requestAnimationFrame(() => {
-        raf = 0
-        if (ultimo) classificar(document.elementFromPoint(ultimo.x, ultimo.y))
-      })
+      if (!ultimo) return
+      if (estado === 'etiqueta' || estado === 'alvo') aplicar('ponto')
+      clearTimeout(final)
+      final = window.setTimeout(reclassificar, 120)
     }
     const sair = () => {
       ultimo = null
@@ -90,7 +94,7 @@ export function Cursor() {
     return () => {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('scroll', onScroll)
-      cancelAnimationFrame(raf)
+      clearTimeout(final)
       document.documentElement.removeEventListener('pointerleave', sair)
       window.removeEventListener('blur', sair)
       gsap.killTweensOf(alvos)

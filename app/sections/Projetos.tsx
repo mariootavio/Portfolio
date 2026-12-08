@@ -44,9 +44,23 @@ export function Projetos() {
 
   const [filtro, setFiltro] = useState<Categoria>('Todos')
   const [preso, setPreso] = useState(false)
-  const [atual, setAtual] = useState(0)
+  const [atual, setAtualEstado] = useState(0)
+  // O React só muda quando o card atual troca (contador, régua, comando e card ativo), nunca por
+  // quadro de rolagem.
+  const atualRef = useRef(0)
+  const setAtual = useCallback((i: number) => {
+    if (i === atualRef.current) return
+    atualRef.current = i
+    setAtualEstado(i)
+  }, [])
   const [altura, setAltura] = useState<number | null>(null)
-  const [sobreCard, setSobreCard] = useState(false)
+  const [sobreCard, setSobreCardEstado] = useState(false)
+  const sobreCardRef = useRef(false)
+  const setSobreCard = (v: boolean) => {
+    if (v === sobreCardRef.current) return
+    sobreCardRef.current = v
+    setSobreCardEstado(v)
+  }
   const [comBolha, setComBolha] = useState(false)
   const [largo, setLargo] = useState(false)
 
@@ -91,11 +105,17 @@ export function Projetos() {
     else setAltura(null)
   }, [preso])
 
+  // Posições guardadas ao montar, ao filtrar, ao redimensionar e em cada refresh do ScrollTrigger:
+  // nada de ler layout por quadro.
   useLayoutEffect(() => {
     medir()
     const ro = new ResizeObserver(medir)
     if (trilho.current) ro.observe(trilho.current)
-    return () => ro.disconnect()
+    ScrollTrigger.addEventListener('refreshInit', medir)
+    return () => {
+      ro.disconnect()
+      ScrollTrigger.removeEventListener('refreshInit', medir)
+    }
   }, [medir, filtro])
 
   const maisPerto = (x: number) => {
@@ -106,26 +126,37 @@ export function Projetos() {
     return melhor
   }
 
-  // ── Modo preso: progresso da rolagem → trilho ──────────────────────────
+  // ── Modo preso: rolagem → trilho (scrub, só translate3d) ────────────────
+  // A seção fica presa por `sticky` (não `pin`): mesmo resultado, sem pin-spacer nem troca para
+  // `fixed`, e estável com o Lenis (decisão de 08/12).
   useGSAP(
     () => {
       if (!preso || altura === null) return
       const tr = trilho.current!
-      const s = ScrollTrigger.create({
-        trigger: raiz.current,
-        start: 'top top',
-        end: () => `+=${distancia.current}`,
-        onUpdate: (self) => {
-          const x = self.progress * distancia.current
-          gsap.set(tr, { x: -x })
-          setAtual(maisPerto(x))
+      const tw = gsap.to(tr, {
+        x: () => -distancia.current,
+        ease: 'none',
+        force3D: true,
+        scrollTrigger: {
+          trigger: raiz.current,
+          start: 'top top',
+          end: () => `+=${distancia.current}`,
+          scrub: true,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => setAtual(maisPerto(self.progress * distancia.current)),
+          // `will-change` só enquanto o trilho está preso e se movendo.
+          onToggle: (self) => {
+            tr.style.willChange = self.isActive ? 'transform' : ''
+          },
         },
       })
-      st.current = s
+      st.current = tw.scrollTrigger ?? null
       ScrollTrigger.refresh()
       return () => {
-        s.kill()
+        tw.scrollTrigger?.kill()
+        tw.kill()
         st.current = null
+        tr.style.willChange = ''
         gsap.set(tr, { clearProps: 'transform' })
       }
     },
@@ -150,7 +181,7 @@ export function Projetos() {
       cancelAnimationFrame(raf)
       j.removeEventListener('scroll', on)
     }
-  }, [preso, filtro])
+  }, [preso, filtro, setAtual])
 
   /** Leva ao card `i`: no modo preso rola a página até a posição dele; no nativo, o trilho. */
   const irPara = useCallback(
@@ -234,40 +265,51 @@ export function Projetos() {
     irPara(maisPerto(x))
   }
 
-  // ── Cursor-bolha ──────────────────────────────────────────────────────
-  const bolhaPos = useRef({ x: 0, y: 0, tx: 0, ty: 0, viva: false })
+  // ── Cursor-bolha: gsap.quickTo em x/y, só anda com o ponteiro dentro do trilho ──
+  const bolhaMov = useRef<{ x: gsap.QuickToFunc; y: gsap.QuickToFunc } | null>(null)
+  const bolhaViva = useRef(false)
+  // Retângulo da janela guardado; a rolagem só o invalida (sem ler layout no scroll).
+  const janelaRect = useRef<DOMRect | null>(null)
   useEffect(() => {
-    if (!comBolha) return
-    let raf = 0
-    const passo = () => {
-      const b = bolhaPos.current
-      b.x += (b.tx - b.x) * 0.2
-      b.y += (b.ty - b.y) * 0.2
-      if (bolha.current)
-        bolha.current.style.transform = `translate(${b.x}px, ${b.y}px) translate(-50%, -50%)`
-      raf = requestAnimationFrame(passo)
+    const el = bolha.current
+    if (!comBolha || !el) return
+    gsap.set(el, { xPercent: -50, yPercent: -50 })
+    bolhaMov.current = {
+      x: gsap.quickTo(el, 'x', { duration: 0.3, ease: 'power3' }),
+      y: gsap.quickTo(el, 'y', { duration: 0.3, ease: 'power3' }),
     }
-    raf = requestAnimationFrame(passo)
-    return () => cancelAnimationFrame(raf)
+    const invalidar = () => (janelaRect.current = null)
+    window.addEventListener('scroll', invalidar, { passive: true })
+    window.addEventListener('resize', invalidar)
+    return () => {
+      window.removeEventListener('scroll', invalidar)
+      window.removeEventListener('resize', invalidar)
+      gsap.killTweensOf(el)
+      bolhaMov.current = null
+    }
   }, [comBolha])
 
   const moverBolha = (e: React.PointerEvent) => {
-    if (!comBolha || e.pointerType !== 'mouse' || !janela.current) return
-    const r = janela.current.getBoundingClientRect()
-    const b = bolhaPos.current
-    b.tx = e.clientX - r.left
-    b.ty = e.clientY - r.top
-    if (!b.viva) {
+    const mov = bolhaMov.current
+    if (!comBolha || !mov || e.pointerType !== 'mouse' || !janela.current) return
+    const r = (janelaRect.current ??= janela.current.getBoundingClientRect())
+    const x = e.clientX - r.left
+    const y = e.clientY - r.top
+    if (!bolhaViva.current) {
       // Começa na posição do mouse ao entrar, nunca no canto da tela.
-      b.x = b.tx
-      b.y = b.ty
-      b.viva = true
+      mov.x(x, x)
+      mov.y(y, y)
+      bolhaViva.current = true
       bolha.current?.setAttribute('data-viva', '')
+    } else {
+      mov.x(x)
+      mov.y(y)
     }
     setSobreCard(!!(e.target as Element).closest('[data-card]'))
   }
   const esconderBolha = () => {
-    bolhaPos.current.viva = false
+    bolhaViva.current = false
+    janelaRect.current = null
     bolha.current?.removeAttribute('data-viva')
   }
 
@@ -447,6 +489,7 @@ export function Projetos() {
                   atual={i === atual}
                   apagar={largo}
                   preso={preso}
+                  prioridade={i < 2}
                   onFocus={() => {
                     if (i !== atual) irPara(i)
                   }}

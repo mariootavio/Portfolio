@@ -47,20 +47,60 @@ export function Header() {
   const folhaId = useId()
   const mostraProgresso = ehCase(pathname)
 
-  // Pílula, tema da seção embaixo e progresso de leitura: um cálculo por frame no scroll.
+  // Tema da seção embaixo: IntersectionObserver numa linha de 1px a 44px do topo (sem hit-test a
+  // cada quadro). Vale o último `[data-theme]` na ordem do documento que cruza a linha: o filho vem
+  // depois do pai e a seção que sobe por cima da anterior vem depois dela.
+  useEffect(() => {
+    const vistos = new Set<Element>()
+    let io: IntersectionObserver | null = null
+    const escolher = () => {
+      let topo: Element | null = null
+      for (const el of vistos)
+        if (!topo || topo.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) topo = el
+      setTema(topo?.getAttribute('data-theme') === 'claro' ? 'claro' : 'escuro')
+    }
+    const montar = () => {
+      io?.disconnect()
+      vistos.clear()
+      const baixo = Math.max(0, window.innerHeight - LINHA_TEMA - 1)
+      io = new IntersectionObserver(
+        (es) => {
+          for (const e of es) {
+            if (e.isIntersecting) vistos.add(e.target)
+            else vistos.delete(e.target)
+          }
+          escolher()
+        },
+        { rootMargin: `-${LINHA_TEMA}px 0px -${baixo}px 0px` },
+      )
+      for (const el of document.querySelectorAll('body [data-theme]'))
+        if (!raiz.current?.contains(el)) io.observe(el)
+    }
+    let espera = 0
+    const onResize = () => {
+      clearTimeout(espera)
+      espera = window.setTimeout(montar, 150)
+    }
+    montar()
+    // A rota nova pinta depois da cortina: procura as seções de novo quando ela sai.
+    const t = window.setTimeout(montar, 600)
+    window.addEventListener('resize', onResize)
+    return () => {
+      io?.disconnect()
+      clearTimeout(t)
+      clearTimeout(espera)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [key])
+
+  // Pílula e progresso de leitura: um cálculo por quadro de scroll, sem ler layout.
   useEffect(() => {
     let raf = 0
+    let pilulaAtual: boolean | null = null
     const medir = () => {
       raf = 0
-      setPilula(window.scrollY > LIMITE_PILULA)
-      let novo: Tema = 'escuro'
-      for (const el of document.elementsFromPoint(window.innerWidth / 2, LINHA_TEMA)) {
-        if (raiz.current?.contains(el)) continue
-        const t = el.closest('[data-theme]')?.getAttribute('data-theme')
-        if (t === 'claro' || t === 'escuro') novo = t
-        break
-      }
-      setTema(novo)
+      const p = window.scrollY > LIMITE_PILULA
+      if (p !== pilulaAtual) setPilula((pilulaAtual = p))
       if (progresso.current) {
         const max = document.documentElement.scrollHeight - window.innerHeight
         progresso.current.style.transform = `scaleX(${max > 0 ? Math.min(window.scrollY / max, 1) : 0})`

@@ -21,6 +21,7 @@ export function TelaImg({ slug, tela, alt = '', eager, className }: Props) {
         width={tela.largura}
         height={tela.altura}
         loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
         className={className ?? 'size-full object-cover object-top'}
       />
     </picture>

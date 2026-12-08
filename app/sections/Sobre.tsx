@@ -34,14 +34,21 @@ export function Sobre() {
         // Rótulos embaralham ao entrar.
         scrambleAoEntrar(q('[data-scramble]'))
 
-        // Bio letra por letra, presa ao scroll.
+        // Bio letra por letra, presa ao scroll. Anima o alfa da cor (não `opacity`): o resultado é
+        // o mesmo num texto de uma cor só, sem criar um nó de efeito por letra (com `opacity` cada
+        // quadro da rolagem recompunha centenas de camadas de pintura).
         const bio = q('[data-bio]')[0]
         const split = SplitText.create(bio, { type: 'words,chars', aria: 'none' })
+        const rgb =
+          getComputedStyle(bio)
+            .color.match(/[\d.]+/g)
+            ?.slice(0, 3)
+            .join(', ') ?? '255, 255, 255'
         gsap.fromTo(
           split.chars,
-          { opacity: 0.15 },
+          { color: `rgba(${rgb}, 0.15)` },
           {
-            opacity: 1,
+            color: `rgba(${rgb}, 1)`,
             ease: 'none',
             stagger: 0.02,
             scrollTrigger: { trigger: bio, start: 'top 75%', end: 'bottom 60%', scrub: true },
