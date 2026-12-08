@@ -16,9 +16,11 @@ type Bloco = {
   texto: string
   chips: readonly string[]
   formacao?: boolean
+  /** A experiência atual: "— hoje" no período e o selo "Atual". */
+  atual?: boolean
 }
 
-const [prime, mw, unirp, google] = experiencia.itens
+const [mw, prime, google, unirp] = experiencia.itens
 const ano = (periodo: string) => periodo.match(/\d{4}/)?.[0] ?? ''
 const extenso = (periodo: string) =>
   periodo
@@ -29,13 +31,20 @@ const stackDe = (onde: string) =>
   tecnologias.filter((t) => t.experiencias?.includes(onde as 'Prime2B')).map((t) => t.nome)
 
 /**
- * Tudo do COPY §2.7: as experiências (chips = tecnologias de `stack.ts` marcadas com a empresa) e,
- * por último, a formação (chips = certificações). A formação não tem ano de início no COPY: o ano
+ * Tudo do COPY §2.7, da mais antiga para a mais recente (rodada 7; o ano gigante sobe com a
+ * rolagem): as experiências (chips = tecnologias de `stack.ts` marcadas com a empresa) e, por
+ * último, a formação (chips = certificações). A formação não tem ano de início no COPY: o ano
  * grande dela é o do TCC (2026, COPY §4.1), com o período "cursando".
  */
 const BLOCOS: Bloco[] = [
-  { ...prime, ano: ano(prime.periodo), periodo: extenso(prime.periodo), chips: stackDe('Prime2B') },
   { ...mw, ano: ano(mw.periodo), periodo: extenso(mw.periodo), chips: stackDe('MW Online') },
+  {
+    ...prime,
+    ano: ano(prime.periodo),
+    periodo: extenso(prime.periodo),
+    chips: stackDe('Prime2B'),
+    atual: true,
+  },
   { ...google, ano: ano(google.periodo), periodo: google.periodo, chips: ['Gemini'] },
   {
     ...unirp,
@@ -250,9 +259,16 @@ export function Experiencia() {
               <h3 className="mt-1 text-2xl leading-tight font-semibold lg:mt-0 lg:text-[1.75rem]">
                 {x.cargo}
               </h3>
-              <p className="mt-2 text-nevoa">
-                {x.onde}
-                <span className="sr-only">, {x.periodo}</span>
+              <p className="mt-2 flex flex-wrap items-center gap-3 text-nevoa">
+                <span>
+                  {x.onde}
+                  <span className="sr-only">, {x.periodo}</span>
+                </span>
+                {x.atual && (
+                  <span className="inline-flex h-6 items-center rounded-full bg-azul px-2.5 text-xs font-medium text-branco">
+                    {experiencia.atual}
+                  </span>
+                )}
               </p>
               <p className="mt-5 max-w-[56ch] text-chumbo">{x.texto}</p>
               {x.formacao && (

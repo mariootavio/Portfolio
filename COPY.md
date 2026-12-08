@@ -58,7 +58,7 @@ Conversa direta: https://wa.me/5517988160500
 ## 2. Home `/`
 
 ### 2.0 Preloader (boot)
-Rodada 4 (08/12): só o logo `MO_` (sem texto) desenhando, o `_` vira a barra de progresso e o logo voa até o header. O painel é `aria-hidden`; texto para leitor de tela: "Carregando". (Antes: `MARIO OTAVIO` + contador `000` → `100`.)
+Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no logo) e, abaixo, a barra com a porcentagem `0%`–`100%`; o logo voa até o header. (Rodada 4: o `_` virava a barra.) O painel é `aria-hidden`; texto para leitor de tela: "Carregando". (Antes: `MARIO OTAVIO` + contador `000` → `100`.)
 
 ### 2.1 Hero `#inicio` (aprovado em 07/12, `mockup/hero.html`)
 - Rótulo `[00] INÍCIO` e linha de terminal **saíram do hero** (pedido do Mario em 07/12). O rótulo continua como nome da seção na palette.
@@ -144,7 +144,7 @@ Rodada 4 (08/12): só o logo `MO_` (sem texto) desenhando, o `_` vira a barra de
 
 ### 2.7 Trajetória `#experiencia` (claro)
 - Rótulo: `Trajetória` (rodada 4; antes `Experiência`)
-- Layout (rodada 4): ano gigante preso + blocos. Ordem: Prime2B · MW Online · Grupo de Embaixadores Estudantis Google · UNIRP (formação por último). Período por extenso: `2025 — hoje`, `2023 — 2025`, `2026`, `Cursando` (o "atual" vira `hoje`). Contador `01 / 04`. Chips: as tecnologias de `stack.ts` marcadas com cada empresa; Google: `Gemini` (do texto); formação: as certificações. O ano grande da formação é `2026` (o do TCC, §4.1), porque o COPY não traz o ano de início.
+- Layout (rodada 4): ano gigante preso + blocos. Ordem (rodada 7, da mais antiga para a mais recente, formação por último): MW Online · Prime2B (selo `Atual`) · Grupo de Embaixadores Estudantis Google · UNIRP. Período por extenso: `2025 — hoje`, `2023 — 2025`, `2026`, `Cursando` (o "atual" vira `hoje`). Contador `01 / 04`. Chips: as tecnologias de `stack.ts` marcadas com cada empresa; Google: `Gemini` (do texto); formação: as certificações. O ano grande da formação é `2026` (o do TCC, §4.1), porque o COPY não traz o ano de início.
 - H2: `TRAJETÓRIA.`
 - Itens:
   - `mar/2025 — atual` · **Prime2B** · Web Designer & Desenvolvedor Front-End

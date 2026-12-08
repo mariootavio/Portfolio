@@ -192,14 +192,8 @@ export const experiencia = {
   /** Período por extenso: o "atual" vira "hoje". */
   hoje: 'hoje',
   h2: 'TRAJETÓRIA.',
+  /** Da mais antiga para a mais recente (rodada 7); a formação por último. */
   itens: [
-    {
-      periodo: 'mar/2025 — atual',
-      onde: 'Prime2B',
-      cargo: 'Web Designer & Desenvolvedor Front-End',
-      texto:
-        'Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Prototipação rápida com IA (Cursor, Lovable, Bolt), integração com as APIs da OpenAI e do Claude e automações em n8n para triagem de contatos e fluxos internos.',
-    },
     {
       periodo: 'jun/2023 — fev/2025',
       onde: 'MW Online',
@@ -208,17 +202,24 @@ export const experiencia = {
         'Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP. SEO on-page, performance, hospedagem, DNS, SSL e segurança básica.',
     },
     {
-      periodo: 'cursando',
-      onde: 'UNIRP',
-      cargo: 'Bacharelado em Ciência da Computação',
+      periodo: 'mar/2025 — atual',
+      onde: 'Prime2B',
+      cargo: 'Web Designer & Desenvolvedor Front-End',
       texto:
-        'TCC: Amparo, plataforma com IA para proteção de mulheres, apresentada no XXIII Congresso Científico da UNIRP.',
+        'Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Prototipação rápida com IA (Cursor, Lovable, Bolt), integração com as APIs da OpenAI e do Claude e automações em n8n para triagem de contatos e fluxos internos.',
     },
     {
       periodo: '2026',
       onde: 'Grupo de Embaixadores Estudantis Google',
       cargo: 'Embaixador no campus',
       texto: 'Workshops de IA generativa e do ecossistema Google (Gemini).',
+    },
+    {
+      periodo: 'cursando',
+      onde: 'UNIRP',
+      cargo: 'Bacharelado em Ciência da Computação',
+      texto:
+        'TCC: Amparo, plataforma com IA para proteção de mulheres, apresentada no XXIII Congresso Científico da UNIRP.',
     },
   ],
   certificacoes: [

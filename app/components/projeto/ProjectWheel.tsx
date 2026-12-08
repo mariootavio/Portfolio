@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { hero } from '~/content/copy'
@@ -22,6 +21,9 @@ const FATOR_R = {
 }
 const VEL = 9 // °/s (DESIGN §7 Roda contínua)
 const LIMITE_ARRASTO = 6 // px antes de virar arrasto (o clique no card continua valendo)
+/** Ângulo (graus a partir do topo) além do qual um card aceso já saiu do arco visível. */
+const ARCO_VISIVEL = 70
+const MQ_FINO = '(hover: hover) and (pointer: fine)'
 const indiceNoTopo = (rot: number) => ((Math.round(-rot / PASSO) % N) + N) % N
 /** Rotação equivalente a `alvo` (mod 360) mais perto de `atual`. */
 const maisPerto = (atual: number, alvo: number) => alvo + Math.round((atual - alvo) / 360) * 360
@@ -46,7 +48,27 @@ export function ProjectWheel() {
     foco: null as number | null,
     arrasto: null as null | { x: number; rot: number; moveu: boolean; id: number },
     ativo: 0,
+    /** Card aceso pelo mouse/foco (rodada 7): o elemento e o índice no círculo. */
+    aceso: null as null | { el: HTMLElement; i: number },
   })
+
+  // Hover/foco acende o card (classe .aceso) e .tem-hover na roda apaga o central. Só classes:
+  // nada de setState nem leitura de layout (o CSS faz a troca em 0.35s).
+  const acender = (el: HTMLElement, i: number) => {
+    const s = estado.current
+    if (s.aceso?.el === el) return
+    s.aceso?.el.classList.remove('aceso')
+    el.classList.add('aceso')
+    s.aceso = { el, i }
+    roda.current?.classList.add('tem-hover')
+  }
+  const apagar = (el?: HTMLElement) => {
+    const s = estado.current
+    if (!s.aceso || (el && s.aceso.el !== el)) return
+    s.aceso.el.classList.remove('aceso')
+    s.aceso = null
+    roda.current?.classList.remove('tem-hover')
+  }
 
   // Geometria (DESIGN §6.6): card, raio e eixo.
   useEffect(() => {
@@ -94,6 +116,11 @@ export function ProjectWheel() {
         s.rot -= s.v * dt
       }
       if (eixo.current) eixo.current.style.transform = `rotate(${s.rot}deg)`
+      // O card aceso saiu do arco visível (a roda continua girando): o destaque volta ao central.
+      if (s.aceso) {
+        const ang = ((((s.aceso.i * PASSO + s.rot) % 360) + 540) % 360) - 180
+        if (Math.abs(ang) > ARCO_VISIVEL) apagar()
+      }
       const a = indiceNoTopo(s.rot)
       if (a !== s.ativo) {
         s.ativo = a
@@ -170,7 +197,10 @@ export function ProjectWheel() {
         onPointerEnter={(e) => {
           if (e.pointerType === 'mouse') estado.current.hover = true
         }}
-        onPointerLeave={() => (estado.current.hover = false)}
+        onPointerLeave={() => {
+          estado.current.hover = false
+          apagar()
+        }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={soltar}
@@ -210,19 +240,22 @@ export function ProjectWheel() {
                   data-cursor="ver projeto"
                   draggable={false}
                   aria-label={hero.roda.card(i + 1, TOTAL, q.nome, q.tipo)}
-                  className="absolute top-0 left-0 block aspect-3/4 w-(--cw) rounded-[18px]"
+                  data-on={on || undefined}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === 'mouse' && window.matchMedia(MQ_FINO).matches)
+                      acender(e.currentTarget, i)
+                  }}
+                  onPointerLeave={(e) => apagar(e.currentTarget)}
+                  onFocus={(e) => acender(e.currentTarget, i)}
+                  onBlur={(e) => apagar(e.currentTarget)}
+                  className="roda-card absolute top-0 left-0 block aspect-3/4 w-(--cw) rounded-[18px]"
                   style={{
                     transform: `translate(-50%, -50%) rotate(${i * PASSO}deg) translateY(calc(var(--R) * -1))`,
                   }}
                 >
                   {/* Destaque só com transform e opacity: as duas sombras e o "apagado" (cinza +
                       45% de preto) já estão desenhados; a troca de card só cruza as opacidades. */}
-                  <span
-                    className={clsx(
-                      'absolute inset-0 block rounded-[18px] transition-transform duration-600 ease-out-expo',
-                      on && '-translate-y-2.5 scale-[1.04]',
-                    )}
-                  >
+                  <span className="roda-realce absolute inset-0 block rounded-[18px]">
                     {/* Só a captura (rodada 5): raio 16, borda 1px branca a 8% e sombra escura
                         estática. Sem barra de cima nem borda colorida. */}
                     <span
@@ -253,18 +286,9 @@ export function ProjectWheel() {
                       </picture>
                       <span
                         aria-hidden
-                        className={clsx(
-                          'absolute inset-0 z-[4] bg-[#808080] mix-blend-saturation transition-opacity duration-600',
-                          on && 'opacity-0',
-                        )}
+                        className="roda-apaga absolute inset-0 z-[4] bg-[#808080] mix-blend-saturation"
                       />
-                      <span
-                        aria-hidden
-                        className={clsx(
-                          'absolute inset-0 z-[4] bg-preto/45 transition-opacity duration-600',
-                          on && 'opacity-0',
-                        )}
-                      />
+                      <span aria-hidden className="roda-apaga absolute inset-0 z-[4] bg-preto/45" />
                     </span>
                   </span>
                 </Link>

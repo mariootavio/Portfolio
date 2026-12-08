@@ -19,11 +19,12 @@ const imagemPronta = (img: HTMLImageElement) =>
 /**
  * Preloader MO_ (rodada 4, 08/12). Só na primeira visita da sessão (`bootScript` no `<head>` marca
  * `<html data-boot>` antes da primeira pintura; o HTML vem no index pré-renderizado). Sequência:
- * 1. fundo preto com as bolinhas abrindo do centro para fora (clip-path, CSS);
- * 2. contorno de M e O se desenha (DrawSVG, 0.7s, 0.12s entre eles) e o preenchimento entra;
- * 3. o `_` azul pisca 2 vezes e se estica até virar a barra de progresso abaixo do logo, que enche
- *    com o progresso real (fontes + imagens da 1ª dobra; Promise.all, suavizado, nunca volta);
- * 4. em 100%, a barra corre até as bordas; a tela abre de baixo para cima (clip-path 0.8s
+ * 1. fundo preto liso (rodada 7: saiu a grade de bolinhas);
+ * 2. contorno de M e O se desenha (DrawSVG, 0.7s, 0.12s entre eles) e o preenchimento entra; o
+ *    `_` azul fica no logo, piscando (CSS);
+ * 3. 24px abaixo do logo, barra de 200px (160px no mobile) com a porcentagem 0–100%: progresso
+ *    real (fontes + imagens da 1ª dobra; Promise.all, suavizado, nunca volta);
+ * 4. em 100%, barra e porcentagem somem (0.2s); a tela abre de baixo para cima (clip-path 0.8s
  *    expo.inOut) e o logo encolhe e voa até o logo do header (Flip.fit), que só aparece quando ele
  *    pousa. O hero começa (`startIntro`) junto com a saída.
  * Trava: nunca passa de 3,5s. `aria-busy` no `<main>` enquanto carrega; o painel é `aria-hidden`.
@@ -51,9 +52,9 @@ export function Preloader() {
       const painel = q('[data-painel]')[0] as HTMLElement
       const logo = q('[data-pre-logo]')[0] as HTMLElement
       const letras = q('[data-letra-logo]')
-      const cursor = raiz.current!.querySelector<SVGRectElement>('[data-cursor-logo]')!
-      const trilho = q('[data-trilho]')[0] as HTMLElement
+      const progressoEl = q('[data-progresso]')[0] as HTMLElement
       const barra = q('[data-barra]')[0] as HTMLElement
+      const pctEl = q('[data-pct]')[0] as HTMLElement
       const reduzido = window.matchMedia(MQ.reduce).matches
 
       let encerrado = false
@@ -115,51 +116,35 @@ export function Preloader() {
         0.1,
       )
         .to(letras, { fillOpacity: 1, duration: 0.3, ease: 'power1.out' }, '>-0.05')
-        // O `_` pisca 2 vezes (some e volta, duas vezes).
-        .to(cursor, { opacity: 0, duration: 0.01, repeat: 3, yoyo: true, repeatDelay: 0.13 }, 0.25)
+        // Barra + porcentagem aparecem logo abaixo do logo (o "_" segue piscando no logo, CSS).
+        .to(progressoEl, { autoAlpha: 1, duration: 0.3 }, 0.15)
 
-      // O `_` vira a barra: FLIP manual do retângulo do cursor para o do trilho.
-      tl.add(() => {
-        const c = cursor.getBoundingClientRect()
-        const b = trilho.getBoundingClientRect()
-        gsap.set(cursor, { opacity: 0 })
-        gsap.fromTo(
-          trilho,
-          {
-            x: c.left - b.left,
-            y: c.top - b.top,
-            scaleX: c.width / b.width,
-            scaleY: c.height / b.height,
-            autoAlpha: 1,
-          },
-          { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.45, ease: 'expo.inOut' },
-        )
-      }, 0.95)
-
-      // Barra enche com o progresso real (suavizado, nunca volta).
+      // Barra enche com o progresso real (suavizado, nunca volta); a porcentagem só é escrita
+      // quando o número inteiro muda.
       const setBarra = gsap.quickSetter(barra, 'scaleX') as (v: number) => void
+      let ultimoPct = -1
       const encher = () => {
         progresso.v += (alvo - progresso.v) * 0.18
         if (alvo - progresso.v < 0.004) progresso.v = alvo
         setBarra(progresso.v)
+        const pct = Math.round(progresso.v * 100)
+        if (pct !== ultimoPct) {
+          ultimoPct = pct
+          pctEl.textContent = `${pct}%`
+        }
       }
-      tl.add(() => gsap.ticker.add(encher), 1.15)
+      tl.add(() => gsap.ticker.add(encher), 0.15)
 
       const saida = () => {
         gsap.ticker.remove(encher)
         setBarra(1)
+        pctEl.textContent = '100%'
         const alvoLogo = document.querySelector<SVGElement>('header [data-logo] svg')
         const s = gsap.timeline({ onComplete: encerrar })
-        // A barra corre até as bordas da tela.
-        s.to(trilho, {
-          scaleX: window.innerWidth / trilho.offsetWidth,
-          x: -trilho.getBoundingClientRect().left,
-          duration: 0.35,
-          ease: 'power2.in',
-        })
+        // Barra e porcentagem somem (0.2s); a tela abre de baixo para cima e o logo voa até o header.
+        s.to(progressoEl, { autoAlpha: 0, duration: 0.2 })
           .call(startIntro)
           .to(painel, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.8, ease: 'expo.inOut' })
-          .to(trilho, { autoAlpha: 0, duration: 0.2 }, '<')
         if (alvoLogo)
           s.add(
             Flip.fit(logo, alvoLogo, { duration: 0.8, ease: 'expo.inOut' }) as gsap.core.Tween,
@@ -172,7 +157,7 @@ export function Preloader() {
       let pronto = false
       tl.add(() => {
         pronto = true
-      }, 1.3)
+      }, 1.15)
       const esperar = () => {
         if (pronto && progresso.v >= 0.999) {
           gsap.ticker.remove(esperar)
@@ -222,13 +207,17 @@ export function Preloader() {
         className="absolute inset-0 bg-preto"
         style={{ clipPath: 'inset(0% 0% 0% 0%)' }}
       >
-        <div className="pre-pontos fundo-pontos absolute inset-0" />
-        {/* Trilho da barra (o `_` se estica até aqui) */}
+        {/* Barra 0–100% abaixo do logo (24px): trilho #1f232b, preenchimento azul. */}
         <div
-          data-trilho
-          className="invisible absolute top-[calc(50%+56px)] left-[calc(50%-min(160px,30vw))] h-0.5 w-[min(320px,60vw)] origin-left overflow-clip bg-azul/25 md:top-[calc(50%+72px)]"
+          data-progresso
+          className="invisible absolute top-[calc(50%+52px)] left-1/2 flex w-40 -translate-x-1/2 flex-col items-center gap-2.5 md:top-[calc(50%+60px)] md:w-[200px]"
         >
-          <div data-barra className="absolute inset-0 origin-left scale-x-0 bg-azul" />
+          <div className="relative h-0.5 w-full overflow-clip bg-[#1f232b]">
+            <div data-barra className="absolute inset-0 origin-left scale-x-0 bg-azul" />
+          </div>
+          <span data-pct className="text-[13px] leading-none font-medium text-nevoa tabular-nums">
+            0%
+          </span>
         </div>
       </div>
       <span className="sr-only">{preloader.aria}</span>
@@ -255,7 +244,7 @@ export function Preloader() {
               strokeLinejoin="round"
             />
           ))}
-          <rect data-cursor-logo x="96" y="40" width="20" height="8" className="fill-azul" />
+          <rect x="96" y="40" width="20" height="8" className="cursor-pisca fill-azul" />
         </svg>
       </div>
     </div>
