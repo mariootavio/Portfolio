@@ -58,7 +58,7 @@ export function PhoneJourney({ slug, etapas }: { slug: string; etapas: Etapa[] }
             onFocus={() => setAtiva(i)}
             className="flex flex-col justify-center gap-3 border-t border-linha py-10 first:border-t-0 focus-visible:outline-offset-[-2px] lg:min-h-[70vh] lg:border-t-0 lg:py-0"
           >
-            <p className="label text-rotulo">
+            <p className="label text-texto-2">
               {nn(i)} · {e.fluxo}
             </p>
             <p className="h3">{e.legenda}</p>
@@ -98,7 +98,7 @@ export function PhoneJourney({ slug, etapas }: { slug: string; etapas: Etapa[] }
             <li
               key={e.arquivo}
               className={clsx(
-                'relative font-mono text-xs transition-colors duration-300',
+                'relative text-xs transition-colors duration-300',
                 i === ativa ? 'text-texto' : 'text-texto-2',
               )}
             >

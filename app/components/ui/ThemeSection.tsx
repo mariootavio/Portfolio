@@ -7,8 +7,11 @@ export type Tema = 'escuro' | 'claro'
 type Props = {
   tema: Tema
   children: ReactNode
-  /** Mostra a grade visível (padrão: sim). */
-  grade?: boolean
+  /**
+   * Fundo: `grade` (12 colunas visíveis, padrão nas páginas internas), `pontos` (malha de pontos em
+   * CSS, usada na home desde 08/12) ou `liso`.
+   */
+  fundo?: 'grade' | 'pontos' | 'liso'
   /** Seção que sobe 48px sobre a anterior com topo arredondado (claras e #projetos). */
   sobe?: boolean
   /** Classe do container interno (`container-site`). */
@@ -23,7 +26,7 @@ type Props = {
 export function ThemeSection({
   tema,
   children,
-  grade = true,
+  fundo = 'grade',
   sobe,
   containerClassName,
   className,
@@ -34,12 +37,13 @@ export function ThemeSection({
       data-theme={tema}
       className={clsx(
         'relative overflow-clip bg-fundo text-texto',
+        fundo === 'pontos' && 'fundo-pontos',
         sobe && 'z-10 -mt-12 rounded-t-section',
         className,
       )}
       {...rest}
     >
-      {grade && <GridLines />}
+      {fundo === 'grade' && <GridLines />}
       <div className={clsx('relative container-site py-20 md:py-28', containerClassName)}>
         {children}
       </div>

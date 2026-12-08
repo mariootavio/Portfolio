@@ -110,7 +110,7 @@ export function Cursor() {
       />
       <span
         ref={etiqueta}
-        className="pointer-events-none fixed top-3 left-3 z-[130] block origin-top-left scale-75 rounded-sm bg-azul px-2.5 py-1.5 font-mono text-xs whitespace-nowrap text-branco opacity-0 transition-[opacity,scale] duration-150 ease-out-expo group-data-[estado=etiqueta]/cursor:scale-100 group-data-[estado=etiqueta]/cursor:opacity-100"
+        className="pointer-events-none fixed top-3 left-3 z-[130] block origin-top-left scale-75 rounded-sm bg-azul px-2.5 py-1.5 text-xs whitespace-nowrap text-branco opacity-0 transition-[opacity,scale] duration-150 ease-out-expo group-data-[estado=etiqueta]/cursor:scale-100 group-data-[estado=etiqueta]/cursor:opacity-100"
       />
     </div>
   )

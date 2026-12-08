@@ -1,19 +1,11 @@
 import { useRef, useState } from 'react'
-import { GridLines } from '~/components/ui/GridLines'
 import { preloader } from '~/content/copy'
-import { projetos } from '~/content/projetos'
-import { getLenis, gsap, SCRAMBLE, useGSAP } from '~/lib/gsap'
+import { getLenis, gsap, useGSAP } from '~/lib/gsap'
 import { BOOT_ATTR, marcarBootRodou, markPreloaderSeen, startIntro } from '~/lib/intro'
 
-/** `> carregando interface ......` → prefixo e pontos de preenchimento. */
-function separar(texto: string) {
-  const m = /^(.*?)(\s*\.+)$/.exec(texto)
-  return m ? { prefixo: m[1], pontos: m[2] } : { prefixo: texto, pontos: '' }
-}
-
 /**
- * Boot (DESIGN §7, COPY §2.0): 4 linhas de log a cada 0.18s com os pontos se completando e o `ok`
- * em `azul-claro`, contador 000 → 100 e a última linha virando MARIO OTAVIO por ScrambleText.
+ * Abertura (COPY §2.0; ajuste de 08/12: saíram as linhas de log em forma de comando e o
+ * embaralhamento). Fundo de pontos, MARIO OTAVIO subindo por máscara e contador 000 → 100.
  * Saída: o painel sobe com `clip-path` e chama `startIntro()` no início, para o hero começar junto.
  * Total ≈ 1,5s.
  *
@@ -25,7 +17,6 @@ export function Preloader() {
   const raiz = useRef<HTMLDivElement>(null)
   const contador = useRef<HTMLSpanElement>(null)
   const [fim, setFim] = useState(false)
-  const linhas = preloader.linhas(projetos.length)
 
   useGSAP(
     () => {
@@ -50,39 +41,9 @@ export function Preloader() {
         setFim(true)
       }
 
-      gsap.set(q('[data-linha]'), { autoAlpha: 0 })
-      gsap.set(q('[data-ok]'), { autoAlpha: 0 })
-      gsap.set(q('[data-cursor-boot]'), { autoAlpha: 0 })
-
       const tl = gsap.timeline({ onComplete: encerrar })
 
-      // 1. Linhas de log a cada 0.18s; os pontos correm até o fim e o `ok` entra.
-      q('[data-linha]').forEach((linha, i) => {
-        const t = i * 0.18
-        const pontos = linha.querySelector<HTMLElement>('[data-pontos]')
-        const total = pontos?.dataset.pontos ?? ''
-        const p = { v: 0 }
-        tl.set(linha, { autoAlpha: 1 }, t)
-        if (pontos && total) {
-          tl.fromTo(
-            p,
-            { v: 0 },
-            {
-              v: total.length,
-              duration: 0.12,
-              ease: 'none',
-              onUpdate: () => {
-                pontos.textContent = total.slice(0, Math.round(p.v))
-              },
-            },
-            t,
-          )
-        }
-        const ok = linha.querySelector('[data-ok]')
-        if (ok) tl.set(ok, { autoAlpha: 1 }, t + 0.13)
-      })
-
-      // 2. Contador 000 → 100.
+      // 1. Contador 000 → 100.
       tl.to(
         n,
         {
@@ -97,21 +58,13 @@ export function Preloader() {
         0,
       )
 
-      // 3. A última linha embaralha até virar o nome; o cursor azul aparece no fim.
-      tl.to(
+      // 2. O nome sobe por máscara.
+      tl.fromTo(
         q('[data-nome]'),
-        {
-          duration: 0.45,
-          scrambleText: {
-            text: preloader.nome,
-            chars: SCRAMBLE.nome,
-            revealDelay: 0.1,
-            speed: 0.8,
-          },
-        },
-        0.6,
+        { yPercent: 110, visibility: 'visible' },
+        { yPercent: 0, duration: 0.7, ease: 'expo.out' },
+        0.1,
       )
-      tl.set(q('[data-cursor-boot]'), { autoAlpha: 1 }, 1.0)
 
       // 4. Saída: o painel sobe; o hero começa junto.
       tl.call(startIntro, undefined, 0.95)
@@ -142,39 +95,21 @@ export function Preloader() {
       ref={raiz}
       data-preloader
       data-theme="escuro"
-      className="fixed inset-0 z-[125] hidden overflow-clip bg-preto text-texto"
+      className="fundo-pontos fixed inset-0 z-[125] hidden overflow-clip bg-preto text-texto"
     >
       <output className="sr-only" aria-live="polite">
         {preloader.aria}
       </output>
       <div aria-hidden className="absolute inset-0">
-        <GridLines />
         <div className="relative container-site flex h-full flex-col justify-end pb-[18vh] md:pb-[16vh]">
-          <ul className="code text-texto-2">
-            {linhas.map(({ texto, ok }) => {
-              const { prefixo, pontos } = separar(texto)
-              return (
-                <li key={texto} data-linha className="whitespace-pre">
-                  {prefixo}
-                  {pontos && <span data-pontos={pontos} />}
-                  {ok && (
-                    <span data-ok className="text-azul-claro">
-                      {' ok'}
-                    </span>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
           <p
-            className="mt-6 display-xl whitespace-nowrap"
+            className="overflow-clip display-xl whitespace-nowrap"
             style={{
               fontSize: 'min(clamp(3.5rem, 11vw, 12rem), calc((100vw - 2 * var(--gutter)) / 5.4))',
             }}
           >
-            <span data-nome />
-            <span data-cursor-boot className="cursor-pisca text-azul">
-              _
+            <span data-nome className="block">
+              {preloader.nome}
             </span>
           </p>
         </div>

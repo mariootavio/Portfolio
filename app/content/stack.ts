@@ -2,7 +2,7 @@
  * Stack aplicada (COPY.md §2.6). As tecnologias vêm do que o COPY já cita (serviços §2.4,
  * experiência §2.7 e a stack de cada projeto §4.2). Contagens sempre calculadas de `projetos.ts`.
  */
-import { projetos, type Projeto, type Tipo } from './projetos'
+import { projetos, type Tipo } from './projetos'
 
 export type Area = 'Front-end' | 'Back-end & APIs' | 'Banco & Infra' | 'Design' | 'IA & Automação'
 export type Experiencia = 'Prime2B' | 'MW Online'
@@ -15,14 +15,6 @@ export type Tecnologia = {
   /** Onde foi usada no trabalho (COPY §2.7). */
   experiencias?: Experiencia[]
 }
-
-export const AREAS: Area[] = [
-  'Front-end',
-  'Back-end & APIs',
-  'Banco & Infra',
-  'Design',
-  'IA & Automação',
-]
 
 export const tecnologias: Tecnologia[] = [
   // Front-end
@@ -66,17 +58,6 @@ export const tecnologias: Tecnologia[] = [
   { nome: 'n8n', area: 'IA & Automação', experiencias: ['Prime2B'] },
   { nome: 'scikit-learn', area: 'IA & Automação' },
 ]
-
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
-
-/** Projetos cuja stack inclui a tecnologia (pelo nome ou por um alias). */
-export function projetosQueUsam(tec: string | Tecnologia): Projeto[] {
-  const t = typeof tec === 'string' ? tecnologias.find((x) => norm(x.nome) === norm(tec)) : tec
-  const nomes = new Set((t ? [t.nome, ...(t.aliases ?? [])] : [tec as string]).map((n) => norm(n)))
-  return projetos.filter((p) => p.stack.some((s) => nomes.has(norm(s))))
-}
-
-export const tecnologiasDaArea = (area: Area) => tecnologias.filter((t) => t.area === area)
 
 export type Categoria = 'Todos' | Tipo
 

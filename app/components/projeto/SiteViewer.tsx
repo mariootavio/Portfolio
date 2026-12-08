@@ -7,6 +7,8 @@ import { getLenis, gsap, ScrollTrigger, useGSAP } from '~/lib/gsap'
 
 type Props = {
   slug: string
+  /** Nome do projeto, mostrado na barra do navegador mínimo. */
+  nome: string
   manifest: ManifestSite
   /** `alt` da 1ª fatia (COPY §4.4); as outras são decorativas. */
   alt: string
@@ -36,7 +38,7 @@ const base = (slug: string) => `/images/projetos/${slug}/`
 
 /**
  * SiteViewer (DESIGN §6.11): a página do cliente em fatias empilhadas, dentro de um navegador
- * mínimo (barra `grafite`, 3 pontos e a URL falsa `projeto/<slug>`, nunca o domínio real).
+ * mínimo (barra `grafite`, 3 pontos e o nome do projeto e da página, nunca o domínio real).
  * - Toggle Desktop/Mobile só quando houver capturas mobile (o mobile fica num frame de 390px);
  *   em tela de celular, abre no Mobile.
  * - Abas por página só quando houver mais de uma (Home, Sobre, Contato…).
@@ -44,7 +46,7 @@ const base = (slug: string) => `/images/projetos/${slug}/`
  * - A barra gruda logo abaixo do header (e das abas do case), nunca por cima deles.
  * - "Tela cheia" vira uma camada fixa rolável; Esc sai.
  */
-export function SiteViewer({ slug, manifest, alt }: Props) {
+export function SiteViewer({ slug, nome, manifest, alt }: Props) {
   const raiz = useRef<HTMLDivElement>(null)
   const rolagem = useRef<HTMLDivElement>(null)
   const barra = useRef<HTMLSpanElement>(null)
@@ -123,7 +125,7 @@ export function SiteViewer({ slug, manifest, alt }: Props) {
   }
 
   const segmento =
-    'inline-flex h-8 items-center rounded-md px-2.5 font-mono text-xs transition-colors'
+    'inline-flex h-8 items-center rounded-md px-2.5 text-xs transition-colors'
 
   return (
     <div
@@ -146,9 +148,9 @@ export function SiteViewer({ slug, manifest, alt }: Props) {
           <i className="size-2.5 rounded-full bg-linha-escura" />
           <i className="size-2.5 rounded-full bg-linha-escura" />
         </span>
-        <span className="min-w-0 flex-1 truncate rounded-md bg-preto px-3 py-1 font-mono text-xs text-nevoa">
-          projeto/{slug}
-          {pagina !== 'home' ? `/${pagina}` : ''}
+        <span className="min-w-0 flex-1 truncate rounded-md bg-preto px-3 py-1 text-xs text-nevoa">
+          {nome}
+          {pagina !== 'home' ? ` · ${nomePagina(pagina)}` : ''}
         </span>
 
         {paginas.length > 1 && (
@@ -195,7 +197,7 @@ export function SiteViewer({ slug, manifest, alt }: Props) {
           ref={botaoCheia}
           type="button"
           onClick={() => setCheia((v) => !v)}
-          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-linha px-2.5 font-mono text-xs text-texto-2 transition-colors hover:border-destaque hover:text-texto"
+          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-linha px-2.5 text-xs text-texto-2 transition-colors hover:border-destaque hover:text-texto"
         >
           {cheia ? (
             <X aria-hidden className="size-3.5" />

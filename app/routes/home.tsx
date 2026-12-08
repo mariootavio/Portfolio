@@ -7,7 +7,6 @@ import { Hero } from '~/sections/Hero'
 import { Preloader } from '~/sections/Preloader'
 import { Projetos } from '~/sections/Projetos'
 import { Servicos } from '~/sections/Servicos'
-import { Stack } from '~/sections/Stack'
 import { Sobre } from '~/sections/Sobre'
 
 export const meta = () =>
@@ -33,7 +32,7 @@ export const meta = () =>
     },
   })
 
-/** Home completa: boot, hero, sobre, serviços, projetos, stack, experiência e CTA final (prompts 03 a 10). O rodapé vem do Shell. */
+/** Home completa: boot, hero, sobre, serviços, projetos, experiência e CTA final (prompts 03 a 10). O rodapé vem do Shell. */
 export default function Home() {
   return (
     <>
@@ -43,7 +42,6 @@ export default function Home() {
         <Sobre />
         <Servicos />
         <Projetos />
-        <Stack />
         <Experiencia />
         <CtaFinal />
       </main>

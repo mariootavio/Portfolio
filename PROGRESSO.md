@@ -2,10 +2,10 @@
 
 > Leia este arquivo antes de qualquer coisa. Atualize ao fim de **cada** prompt: status, decisões e próximo passo.
 
-Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
+Última atualização: 08/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Remodelagem de #servicos (acordeão + símbolo de pontos) e #projetos (carrossel preso) feita em 08/12. Deploy segue pendente (login da Netlify).
+08/12: visual hacker só nos fundos (rótulos, botões e textos padrão, sem IBM Plex Mono), #projetos virou uma pilha de 6 destaques e os apps usam a TelaExplodida no site todo. Seção Stack saiu da home. Deploy segue pendente (login da Netlify).
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -24,8 +24,8 @@ Remodelagem de #servicos (acordeão + símbolo de pontos) e #projetos (carrossel
 |---|---|---|---|
 | 05 | Sobre / whoami | `#sobre` | ✅ |
 | 06 | O que eu faço | `#servicos` (claro), remodelado em 08/12 | ✅ |
-| 07 | Projetos (home) | `#projetos` carrossel, remodelado em 08/12 | ✅ |
-| 08 | Stack aplicada | `#stack` | ✅ |
+| 07 | Projetos (home) | `#projetos` pilha de destaques (08/12) | 👀 |
+| 08 | Stack aplicada | `#stack`, **saiu da home em 08/12** | — |
 | 09 | Experiência | `#experiencia` (claro) | ✅ |
 | 10 | CTA final + rodapé + DitherField | `#contato` | ✅ |
 | 11 | Página /projetos | lista + filtros | ✅ |
@@ -36,7 +36,9 @@ Remodelagem de #servicos (acordeão + símbolo de pontos) e #projetos (carrossel
 Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardando revisão do Mario
 
 ## Pendências do Mario
-- [ ] Revisar as tecnologias por área em `app/content/stack.ts`
+- [ ] Revisar a lista de tecnologias da faixa de logos do hero (`app/content/stack.ts`)
+- [ ] **Exportar as camadas da TelaExplodida** (Amparo app e Lava Jato) no Figma: passo a passo em DESIGN §8. Depois: `npm run camadas`, conferir e commitar. Até lá aparecem placeholders.
+- [ ] Conferir os 6 destaques da home (campo `destaque` em `projetos.ts`)
 - [ ] Conferir as cores de marca extraídas no prompt 01 (cor extraída, conferir): Vision2B `#FF3300` · Boi Delivery `#FDD039` · Cardio Dherma `#DAA520` · Originare `#BE8159` · Polimetal `#2DFD9F` (CTA em degradê verde; o azul dos títulos seria a alternativa) · Maestralle `#928B67` · Mportes `#065C9F` · Allentare `#89B146` · DIH Studio `#F1210F` · Play Arte `#00AAE3` · Lava Jato `#EEB61B`. Amparo segue `#954B6E`.
 - [ ] Tela "Sobre Nós" do Lava Jato está **oculta** no Figma (frame `89:362`), por isso ficou de fora. Se estiver pronta, reexibir e me avisar.
 - [ ] Foto para o Sobre (depois)
@@ -45,7 +47,7 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - [ ] Domínio
 
 ## Decisões aprovadas (valem sobre DESIGN.md e COPY.md)
-- Identidade: tipografia Archivo (display condensada 62% / texto 100%) + IBM Plex Mono; monograma `MO_`; paleta azul/preto/branco com `nevoa` e `chumbo` no lugar de cinza-escuro/cinza-claro. *(aprovada pelo Mario em 07/12)*
+- Identidade: tipografia Archivo (display condensada 62% / texto 100%) (IBM Plex Mono saiu em 08/12); monograma `MO_`; paleta azul/preto/branco com `nevoa` e `chumbo` no lugar de cinza-escuro/cinza-claro. *(aprovada pelo Mario em 07/12)*
 - Título: "Desenvolvedor Full-stack & UX/UI Designer" (escolhido em 07/12).
 - **Hero = variação G** (`mockup/hero.html`, escolhida pelo Mario em 07/12): fundo escuro com o campo de pontos, rótulos de terminal, `MARIO OTAVIO` com as letras rolando em 3D (sem bloco no meio), os papéis "Desenvolvedor Full-stack" e "UX/UI Designer" em destaque, e **só o arco de cima** de uma roda com os 13 projetos girando sem parar (sem clicar), cortada no meio, sem mostrar o centro. Faixa do projeto em destaque no pé, com botão de pausar.
 - Hero **sem foto**. A única foto do site fica no Sobre e entra depois (07/12).
@@ -68,7 +70,20 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 
 - **#servicos e #projetos remodelados (08/12, aprovado pelo Mario; substitui os prompts 06 e 07):** acordeão das 4 frentes com símbolo de pontos ao fundo e carrossel horizontal de projetos (preso no desktop, scroll nativo com snap no mobile).
 
+- **Visual hacker só nos fundos (08/12, pedido do Mario; vale sobre o DESIGN e os itens acima):** campo de pontos do hero, grade de pontos e símbolo de #servicos ficam; todo o resto é padrão. Rótulos `[0N] …` viraram eyebrow em Archivo 500 14px; contagens como `01 / 06`; saíram comandos falsos, prefixos/sufixos de código (`>`, `--`, `_`, cursor piscando, `//`, `projeto/<slug>`, snake_case), caixa alta mono e colchetes de mira. IBM Plex Mono só existia para isso: saiu (o `MO_` é SVG). O scramble dos rótulos também saiu. Na home, a grade de 12 linhas visíveis deu lugar à grade de pontos (`.fundo-pontos`, `#1b1f27` no escuro). A seção Stack saiu da home.
+- **#projetos = pilha de até 6 destaques (08/12, pedido do Mario):** substitui o carrossel preso. Ordem pelo campo `destaque` de `projetos.ts`.
+- **TelaExplodida (08/12, pedido do Mario):** substitui o mockup de dois celulares no site todo.
+
 ## Decisões do Claude (revisar)
+- **08/12 · Papéis do hero sem digitação:** a digitação com cursor era a parte mais "terminal" do hero; virou um selo (ponto azul + legenda) e o sublinhado azul cresce uma vez depois da abertura. Sem loop.
+- **08/12 · Grade de 12 linhas fica nas páginas internas** (`/projetos`, cases, 404): o pedido limitava a troca à home. `ThemeSection` ganhou `fundo="grade" | "pontos" | "liso"`.
+- **08/12 · Hero:** a grade de pontos em CSS fica por baixo do campo de pontos do three.js (que continua igual).
+- **08/12 · Cortina da troca de página** mostra o nome da página (`Início`, `Projetos`, nome do projeto) em vez da rota em mono. **404:** a rota digitada vira o eyebrow; `404` sem cursor.
+- **08/12 · Selos das frentes de #servicos** (`</>` · `◇` · `○—○` · `◔`) viraram `+` / `−` (indicam abrir/fechar).
+- **08/12 · Pilha:** o avanço automático pausa com o mouse em qualquer ponto da seção (não só na pilha); o `aria-live` fica desligado enquanto o avanço automático roda (para não anunciar a cada 5s) e liga quando pausa. A barra atual fica um tom mais clara para continuar visível quando pausada. Cards de trás voltam a juntar as camadas da TelaExplodida.
+- **08/12 · Capas da pilha** em 4:3 (`capa-640`/`capa-1280`, corte pelo topo da `capa.webp`); `capa-520`/`capa-1040` (do carrossel antigo) apagadas. No mobile (card 4:5) a imagem corta as laterais.
+- **08/12 · "Próximo projeto"** de app também usa a TelaExplodida (o pedido dizia "no site todo").
+- **08/12 · `/kit`**: sem as contagens por tecnologia; `npm run check:stack` e `scripts/check-stack.mjs` removidos (`projetosQueUsam`, `AREAS` e `tecnologiasDaArea` ficaram sem uso). `stack.ts` continua com `tecnologias` (faixa do hero) e as contagens por categoria (`/projetos`).
 - **08/12 · #servicos e #projetos no mockup `mockup/secoes.html` (versão A)**: medidas, textos, símbolo de pontos e card copiados do mockup. Desvios: título inativo do acordeão em `#7a808a` (o `#9aa0a9` do mockup dá 2,41:1 no gelo, abaixo do AA) e contagem dos filtros em `#7a808a` (o `#5b616b` dá ~3:1 no fundo escuro); no modo preso o card usa `(100svh − 650px) × 1,4545` (o mockup usa 560px, mas não tem o header fixo de 84px) e as tags ficam em 1 linha; o trilho continua parando com cada card alinhado à esquerda, para todos serem alcançáveis.
 - Seção `#projetos` da home virou um **índice `ls -la`** com prévia no hover (prompt 07), para não repetir a roda do hero com outro carrossel.
 - Botão de **pausar** a roda no hero (exigência de acessibilidade para movimento automático > 5s); não estava no primeiro mockup da G.
@@ -342,7 +357,23 @@ Netlify → **Domain management → Add a domain** → seguir o assistente: ou t
 
   **Metas não atingidas:** ainda há 4–7 tarefas longas na rolagem com CPU 4x (picos de animações de entrada iniciando + Layerize) e o Lighthouse mobile segue abaixo de 90. No mobile o peso é a **hidratação** (uma tarefa de ~0,8–1,3 s com o `useGSAP` de todas as seções rodando junto), não a rolagem; e o Lighthouse local variou muito (TBT de 223 a 1.833 ms na mesma versão). Próximo passo: adiar a montagem das animações das seções de baixo e medir na Netlify.
 
+### Visual sem terminal + pilha de projetos + TelaExplodida (08/12)
+- **Tipografia:** `label` = Archivo 500 14px, `tag` = Archivo 450 13px, `code` = Archivo 14px; `--font-mono` zerado e `@fontsource/ibm-plex-mono` desinstalado. O `</>` do símbolo de #servicos passou a ser desenhado em traços (antes dependia da Plex).
+- **Removidos:** `Stack.tsx` (e o link, que já não estava no menu), `ProjetoCard.tsx`, `scrambleAoEntrar`/ScrambleTextPlugin, colchetes do `Bracketed` e da roda (`.cantos`), `$ whoami`, linhas de log do preloader, `> ` da busca, URL falsa do SiteViewer e da roda, `$ cd` da 404, `check-stack`.
+- **Textos (só a forma mudou; lista completa no COPY.md):** `[01] SOBRE` → `Sobre` (idem O que eu faço, Projetos, Experiência, Contato; índices da direita saíram); `// código · front + back` → `Código · front + back`; `// interface · Figma` → `Interface · Figma`; `> ver_projeto` → `Ver projeto`; `EM DESENVOLVIMENTO` → `Em desenvolvimento` (e `· TCC 2026`); `TIPO/CATEGORIA/PAPEL/STACK` → `Tipo/Categoria/Papel/Stack`; ficha `local:` → `Local` (todas as chaves); `atual` → `Atual`; `e-mail copiado ✓` → `E-mail copiado ✓`; `buscar projeto…` → `Buscar projeto…`; `nenhum resultado…`/`nenhum projeto…` com maiúscula; `[ PROJETOS ] · 13 itens` → `Projetos · 13 projetos`; `projeto/<slug>` → `<nome> · <página>`. Saíram: `~/mario-otavio $ ls projetos/`, `$ ls projetos/ → …`, `~/mario-otavio $ ls -la projetos/`, filtros `--todos`…, `> boot …`, `$ cd …`.
+- **Pilha (`app/sections/Projetos.tsx`):** cards empilhados por `transform` (origem no topo: os de trás aparecem 16px acima), sombra por opacidade de um `<span>` preto (sem `filter`); o HTML pré-renderizado já sai empilhado (estilos iniciais inline). Draggable `type: 'x'` só no card do topo, recriado a cada troca (em `useEffect` com `kill`, não `revert`, para não devolver o transform do card que está voando). Velocidade calculada das últimas amostras do arrasto (sem InertiaPlugin). Clique que encerra arrasto é cancelado na captura. Foco acompanha o novo topo quando a troca vem do teclado com foco num card. Imagens: topo e próximo no HTML, o resto em `requestIdleCallback`.
+- **TelaExplodida (`app/components/projeto/TelaExplodida.tsx`):** usada no card de app da pilha, nos cards de app de `/projetos`, no topo dos cases de app e no "Próximo projeto". Inclinação num wrapper próprio (para não misturar com o `rotateX(52deg) rotateZ(-32deg)` fixo). Lê `app/content/camadas.json`: sem as 4 camadas, placeholders (fundo na cor do app escurecido 30%, conteúdo e destaque em branco 10%, ação na cor do app).
+- **Revisão** (build de produção, 1920/1500/1440/1280/390 e 1440 com movimento reduzido): sem rolagem horizontal, sem erro de console; seta, ←/→, barra, arrasto longo (descarta) e curto (volta, sem abrir o case) funcionam em todas; com movimento reduzido troca por opacidade e não avança sozinha. `/projetos`, case de app, case de site e 404 sem rolagem horizontal em 1440 e 390.
+- **Rolagem com CPU 4x** (1440×900, hero ao fim de Projetos): quadro médio 25,8 ms, p95 50 ms, **5 tarefas > 50 ms** (51–57 ms: animações de entrada começando + Layerize, o mesmo padrão de antes; eram 4–7). **Meta "sem tarefas longas" não atingida**; a pilha em si não aparece entre os custos (só anda na troca).
+
 ## Plano da seção atual
+**Visual sem terminal + pilha de projetos + TelaExplodida (08/12)**
+1. Referência: o pedido de 08/12; valkeer.com só como ideia de estrutura (pilha de cartas com texto ao lado), nada copiado.
+2. Composição: #projetos escuro sobe 48px; texto nas col 1–5 (rótulo, H2, contador, projeto atual, botões, setas), pilha 4:3 de até 640px nas col 6–12; abaixo de 1024px, rótulo/H2, pilha 4:5 e o texto embaixo.
+3. Memorável: a pilha que se descarta arrastando, e os apps desmontados em 4 camadas 3D que se separam quando chegam ao topo.
+4. Técnica: Draggable (sem InertiaPlugin), só transform/opacity, largura lida no resize, imagens do topo e do próximo primeiro.
+5. Não vai ter: pin, Framer Motion, captura rolando no hover, filtros, comandos de terminal, mockup de dois celulares.
+
 **Ajuste de #servicos + site mais leve (08/12)**
 1. Referência: o pedido de 08/12 (símbolo azul à direita, sem quadro; troca em ~450ms; carrossel e página mais leves) e a medição feita antes de mexer.
 2. Serviços: lista nas col 1–7; símbolo quadrado nas col 8–12 (até 560px, 40px acima do topo da lista); abaixo de 1024px entre o cabeçalho e a lista, à direita, 60% (até 320px). Grade de pontos da seção em CSS; os pontos azuis do símbolo encaixam nela.

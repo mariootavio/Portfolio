@@ -244,9 +244,6 @@ export function CommandPalette() {
       className="fixed inset-x-0 top-[12vh] m-0 mx-auto w-[min(640px,calc(100vw-2*var(--gutter)))] max-w-none overflow-hidden rounded-card border border-linha bg-grafite/92 p-0 text-texto shadow-[0_24px_48px_-24px_rgb(0_0_0/0.6)] backdrop-blur-[16px] backdrop:bg-preto/60"
     >
       <div className="flex items-center gap-3 border-b border-linha px-5">
-        <span aria-hidden className="cursor-pisca code text-azul">
-          &gt;
-        </span>
         <input
           ref={campo}
           type="text"
@@ -284,7 +281,7 @@ export function CommandPalette() {
         )}
         {grupos.map(({ g, itens: doGrupo }) => (
           <li key={g} role="presentation">
-            <p id={`${base}-g-${g}`} className="px-5 pt-3 pb-1.5 label text-rotulo" aria-hidden>
+            <p id={`${base}-g-${g}`} className="px-5 pt-3 pb-1.5 label text-texto-2" aria-hidden>
               {palette.grupos[g]}
             </p>
             <ul role="group" aria-labelledby={`${base}-g-${g}`}>

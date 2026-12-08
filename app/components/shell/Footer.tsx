@@ -13,7 +13,7 @@ const linkCls =
 function Coluna({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <nav aria-label={titulo}>
-      <p className="label text-rotulo">{titulo}</p>
+      <p className="label text-texto-2">{titulo}</p>
       <ul className="mt-4 flex flex-col small">{children}</ul>
     </nav>
   )

@@ -7,13 +7,7 @@ import { SectionLabel } from '~/components/ui/SectionLabel'
 import { ThemeSection, type Tema } from '~/components/ui/ThemeSection'
 import { contato, hero, servicos, sobre } from '~/content/copy'
 import { projetos } from '~/content/projetos'
-import {
-  AREAS,
-  contarPorCategoria,
-  projetosQueUsam,
-  ROTULO_CATEGORIA,
-  tecnologiasDaArea,
-} from '~/content/stack'
+import { contarPorCategoria, ROTULO_CATEGORIA } from '~/content/stack'
 import { MSG, wa } from '~/lib/config'
 import { razaoContraste, textoSobre } from '~/lib/contraste'
 import { seo } from '~/lib/seo'
@@ -46,12 +40,12 @@ const ESCALA = [
   ['small', projetos[0].resumo],
   ['label', sobre.rotulo],
   ['tag', 'React 19'],
-  ['code', hero.terminal(projetos.length)],
+  ['code', 'npm run build'],
 ] as const
 
 function Titulo({ children }: { children: string }) {
   return (
-    <h2 className="mt-24 mb-8 border-b border-linha pb-3 label text-rotulo first:mt-0">
+    <h2 className="mt-24 mb-8 border-b border-linha pb-3 label text-texto-2 first:mt-0">
       {children}
     </h2>
   )
@@ -59,19 +53,14 @@ function Titulo({ children }: { children: string }) {
 
 function Demo({ tema }: { tema: Tema }) {
   const [sel, setSel] = useState('React')
-  const front = tecnologiasDaArea('Front-end').slice(0, 5)
+  const front = ['React', 'TypeScript', 'GSAP', 'Tailwind CSS', 'Vite']
   return (
     <ThemeSection tema={tema} sobe={tema === 'claro'}>
-      <SectionLabel
-        rotulo={`[0${tema === 'escuro' ? 1 : 2}] TEMA ${tema.toUpperCase()}`}
-        indice="0x00 · kit"
-      />
+      <SectionLabel rotulo={`Tema ${tema}`} />
       <div className="mt-16 grid grid-cols-12 gap-4 md:gap-6">
         <div className="col-span-12 md:col-span-5">
           <Monogram blink className="h-12" />
-          <p className="mt-10 display-l">
-            ONDE CADA FERRAMENTA FOI USADA<span className="cursor-pisca text-azul">_</span>
-          </p>
+          <p className="mt-10 display-l">{servicos.h2}</p>
           <p className="mt-6 body text-texto-2">{sobre.destaque}</p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -81,34 +70,29 @@ function Demo({ tema }: { tema: Tema }) {
             <Button href="/projetos" variant="secondary">
               {hero.botoes.projetos}
             </Button>
-            <Button href="/projetos" variant="ghost-mono">
-              ver_todos
+            <Button href="/projetos" variant="ghost">
+              Ver todos
             </Button>
           </div>
 
           <div className="mt-10 flex flex-wrap gap-2">
             {front.map((t) => (
-              <Chip
-                key={t.nome}
-                count={projetosQueUsam(t).length}
-                selected={sel === t.nome}
-                onClick={() => setSel(t.nome)}
-              >
-                {t.nome}
+              <Chip key={t} selected={sel === t} onClick={() => setSel(t)}>
+                {t}
               </Chip>
             ))}
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <Chip>TypeScript</Chip>
             <Chip>GSAP</Chip>
-            <span className="inline-flex items-center rounded-md border border-linha px-2 py-1 font-mono text-[11px] text-texto-2">
-              EM DESENVOLVIMENTO
+            <span className="inline-flex items-center rounded-md border border-linha px-2 py-1 tag text-texto-2">
+              Em desenvolvimento
             </span>
           </div>
         </div>
 
         <div className="col-span-12 md:col-span-6 md:col-start-7">
-          <Bracketed legenda="FIG.01 — AMPARO / HOME">
+          <Bracketed legenda="Amparo · Home">
             <div
               className="flex aspect-3/2 items-end rounded-media p-6"
               style={{ background: projetos[0].cor }}
@@ -130,8 +114,8 @@ export default function Kit() {
   const cat = contarPorCategoria()
   return (
     <main id="conteudo">
-      <ThemeSection tema="escuro" grade={false} containerClassName="pt-24">
-        <SectionLabel rotulo="[ KIT ]" indice="noindex · prompt 00" />
+      <ThemeSection tema="escuro" fundo="liso" containerClassName="pt-24">
+        <SectionLabel rotulo="Kit" />
         <h1 className="mt-10 display-xl">KIT</h1>
 
         <Titulo>Cores</Titulo>
@@ -198,14 +182,6 @@ export default function Kit() {
           {(Object.keys(cat) as (keyof typeof cat)[]).map((k) => (
             <li key={k}>
               {ROTULO_CATEGORIA[k]}: {cat[k]}
-            </li>
-          ))}
-          {AREAS.map((a) => (
-            <li key={a}>
-              {a}:{' '}
-              {tecnologiasDaArea(a)
-                .map((t) => `${t.nome} ${projetosQueUsam(t).length}`)
-                .join(' · ')}
             </li>
           ))}
         </ul>

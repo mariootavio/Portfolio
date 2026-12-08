@@ -30,6 +30,8 @@ export type Projeto = {
   paginas: string[]
   /** Único link externo permitido: a landing do Amparo. */
   link?: string
+  /** Posição no carrossel de destaques da home (1–6, sem repetir). Sem valor = fora da home. */
+  destaque?: number
 }
 
 const WP_STACK = ['WordPress', 'HTML', 'CSS', 'JavaScript', 'GSAP']
@@ -38,6 +40,7 @@ const WP_PAPEL = 'Desenvolvimento WordPress'
 export const projetos: Projeto[] = [
   {
     slug: 'amparo-landing',
+    destaque: 2,
     nome: 'Amparo',
     tipo: 'Landing page',
     categoria: 'Projeto próprio · TCC',
@@ -80,6 +83,7 @@ export const projetos: Projeto[] = [
   },
   {
     slug: 'amparo-app',
+    destaque: 1,
     nome: 'Amparo (app)',
     tipo: 'App',
     categoria: 'Projeto próprio · TCC',
@@ -121,6 +125,7 @@ export const projetos: Projeto[] = [
   },
   {
     slug: 'vision2b',
+    destaque: 3,
     nome: 'Vision2B',
     tipo: 'Landing page',
     categoria: 'Evento empresarial',
@@ -156,6 +161,7 @@ export const projetos: Projeto[] = [
   },
   {
     slug: 'boi-delivery',
+    destaque: 4,
     nome: 'Boi Delivery',
     tipo: 'Landing page',
     categoria: 'Franquia',
@@ -182,6 +188,7 @@ export const projetos: Projeto[] = [
   },
   {
     slug: 'cardio-dherma',
+    destaque: 6,
     nome: 'Cardio Dherma',
     tipo: 'Landing page',
     categoria: 'Saúde · Clínica médica',
@@ -271,6 +278,7 @@ export const projetos: Projeto[] = [
   },
   {
     slug: 'lava-jato-carlinhos',
+    destaque: 5,
     nome: 'Lava Jato Carlinhos',
     tipo: 'App',
     categoria: 'Serviços automotivos',
@@ -294,3 +302,25 @@ export const proximoProjeto = (slug: string) => {
   const i = projetos.findIndex((p) => p.slug === slug)
   return projetos[(i + 1) % projetos.length]
 }
+
+/** Máximo de projetos no carrossel da home. */
+export const MAX_DESTAQUES = 6
+
+/**
+ * Destaques da home, na ordem de `destaque`. Confere a regra (1 a 6, no máximo 6, sem repetir):
+ * erro no build/dev em vez de um carrossel quebrado em silêncio.
+ */
+export const destaques: Projeto[] = (() => {
+  const lista = projetos.filter((p) => p.destaque !== undefined)
+  const vistos = new Set<number>()
+  for (const p of lista) {
+    const n = p.destaque!
+    if (!Number.isInteger(n) || n < 1 || n > MAX_DESTAQUES)
+      throw new Error(`projetos.ts: destaque de "${p.slug}" precisa ser de 1 a ${MAX_DESTAQUES}`)
+    if (vistos.has(n)) throw new Error(`projetos.ts: destaque ${n} repetido ("${p.slug}")`)
+    vistos.add(n)
+  }
+  if (lista.length > MAX_DESTAQUES)
+    throw new Error(`projetos.ts: no máximo ${MAX_DESTAQUES} destaques (há ${lista.length})`)
+  return lista.sort((a, b) => a.destaque! - b.destaque!)
+})()

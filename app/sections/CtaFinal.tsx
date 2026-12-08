@@ -6,7 +6,7 @@ import { ThemeSection } from '~/components/ui/ThemeSection'
 import { contato } from '~/content/copy'
 import { EMAIL, GITHUB, LINKEDIN, MSG, wa } from '~/lib/config'
 import { initAppear } from '~/lib/appear'
-import { gsap, MQ, scrambleAoEntrar, useGSAP } from '~/lib/gsap'
+import { gsap, MQ, useGSAP } from '~/lib/gsap'
 import { mostrarToast } from '~/lib/navegacao'
 import { quandoPuder3D } from '~/lib/tres'
 
@@ -51,11 +51,9 @@ export function CtaFinal() {
 
   useGSAP(
     () => {
-      const q = gsap.utils.selector(raiz)
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         initAppear(raiz.current!)
-        scrambleAoEntrar(q('[data-scramble]'))
       })
       // Botão magnético só no desktop com movimento.
       mm.add(`${MQ.desktop} and (pointer: fine)`, () => {
@@ -97,7 +95,7 @@ export function CtaFinal() {
     <ThemeSection
       ref={raiz}
       tema="escuro"
-      grade={false}
+      fundo="pontos"
       id="contato"
       aria-labelledby="contato-titulo"
       className="isolate flex min-h-[90svh] flex-col"
@@ -121,7 +119,7 @@ export function CtaFinal() {
         )}
       </div>
 
-      <SectionLabel rotulo={contato.rotulo} indice={contato.indice} />
+      <SectionLabel rotulo={contato.rotulo} />
 
       <div className="my-auto py-16">
         <h2 id="contato-titulo" data-lines className="display-xl">
@@ -137,7 +135,7 @@ export function CtaFinal() {
               {contato.botao}
             </Button>
           </div>
-          <ul data-appear-stagger className="flex flex-wrap items-center gap-x-6 gap-y-2 code">
+          <ul data-appear-stagger className="flex flex-wrap items-center gap-x-6 gap-y-2 body">
             <li>
               <button
                 type="button"

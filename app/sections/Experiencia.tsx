@@ -6,7 +6,7 @@ import { ThemeSection } from '~/components/ui/ThemeSection'
 import { experiencia } from '~/content/copy'
 import { initAppear } from '~/lib/appear'
 import { CV } from '~/lib/config'
-import { gsap, scrambleAoEntrar, useGSAP } from '~/lib/gsap'
+import { gsap, useGSAP } from '~/lib/gsap'
 
 /** Altura da tela em que a linha "passa" (a ponta da linha e o acender dos pontos usam a mesma). */
 const MARCA = 'top 70%'
@@ -25,7 +25,6 @@ export function Experiencia() {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         initAppear(raiz.current!)
-        scrambleAoEntrar(q('[data-scramble]'))
 
         const lista = q('[data-timeline]')[0]
         gsap.fromTo(
@@ -70,11 +69,12 @@ export function Experiencia() {
     <ThemeSection
       ref={raiz}
       tema="claro"
+      fundo="pontos"
       sobe
       id="experiencia"
       aria-labelledby="experiencia-titulo"
     >
-      <SectionLabel rotulo={experiencia.rotulo} indice={experiencia.indice} />
+      <SectionLabel rotulo={experiencia.rotulo} />
       <h2 id="experiencia-titulo" data-lines className="mt-12 display-l md:mt-16">
         {experiencia.h2}
       </h2>
@@ -132,7 +132,7 @@ export function Experiencia() {
                 <h3 data-entra className="flex flex-wrap items-center gap-3 h3">
                   {x.onde}
                   {i === 0 && (
-                    <span className="inline-flex items-center rounded-md border border-azul px-2 py-0.5 font-mono text-[11px] font-normal text-azul">
+                    <span className="inline-flex items-center rounded-md border border-azul px-2 py-0.5 tag text-azul">
                       {experiencia.atual}
                     </span>
                   )}
@@ -150,7 +150,7 @@ export function Experiencia() {
       </div>
 
       <div className="mt-20 grid grid-cols-12 gap-x-4 md:mt-28 md:gap-x-6">
-        <h3 className="col-span-12 label text-rotulo md:col-span-2">
+        <h3 className="col-span-12 label text-texto-2 md:col-span-2">
           {experiencia.certificacoesTitulo}
         </h3>
         <ul
@@ -158,7 +158,7 @@ export function Experiencia() {
           className="col-span-12 mt-6 grid grid-cols-1 border-t border-linha md:col-span-10 md:mt-0 md:grid-cols-2 md:gap-x-6"
         >
           {experiencia.certificacoes.map((c) => (
-            <li key={c} className="border-b border-linha py-3.5 code text-texto">
+            <li key={c} className="border-b border-linha py-3.5 body text-texto">
               {c}
             </li>
           ))}

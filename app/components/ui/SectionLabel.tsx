@@ -1,28 +1,15 @@
 import clsx from 'clsx'
 
 type Props = {
-  /** `[03] PROJETOS` */
+  /** Nome da seção: `Projetos`. */
   rotulo: string
-  /** Índice técnico à direita, alinhado à coluna 12: `0x03 · 13 itens`. */
-  indice?: string
   className?: string
 }
 
 /**
- * Rótulo de seção (DESIGN §5): mono `label`, rótulo à esquerda na cor do tema e índice à direita
- * em `texto-2`. `data-scramble` marca os textos que embaralham ao entrar (DESIGN §7).
+ * Eyebrow da seção (ajuste de 08/12): Archivo 500, 14px, sentence case, na cor secundária do
+ * tema. Sem colchetes, número, índice técnico nem embaralhamento.
  */
-export function SectionLabel({ rotulo, indice, className }: Props) {
-  return (
-    <div className={clsx('flex items-baseline justify-between gap-6 label', className)}>
-      <p className="text-rotulo" data-scramble>
-        {rotulo}
-      </p>
-      {indice && (
-        <p className="text-right text-texto-2" data-scramble>
-          {indice}
-        </p>
-      )}
-    </div>
-  )
+export function SectionLabel({ rotulo, className }: Props) {
+  return <p className={clsx('label text-texto-2', className)}>{rotulo}</p>
 }

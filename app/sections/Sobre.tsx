@@ -5,7 +5,7 @@ import { ThemeSection } from '~/components/ui/ThemeSection'
 import { sobre } from '~/content/copy'
 import { projetos } from '~/content/projetos'
 import { initAppear } from '~/lib/appear'
-import { gsap, scrambleAoEntrar, SplitText, useGSAP } from '~/lib/gsap'
+import { gsap, SplitText, useGSAP } from '~/lib/gsap'
 
 /** A foto do Sobre entra depois (COPY §2.3). Quando `public/images/eu/sobre.webp` existir, troque
  *  para `true`: ela aparece em `Bracketed` acima da ficha. */
@@ -31,8 +31,6 @@ export function Sobre() {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         initAppear(raiz.current!)
 
-        // Rótulos embaralham ao entrar.
-        scrambleAoEntrar(q('[data-scramble]'))
 
         // Bio letra por letra, presa ao scroll. Anima o alfa da cor (não `opacity`): o resultado é
         // o mesmo num texto de uma cor só, sem criar um nó de efeito por letra (com `opacity` cada
@@ -80,8 +78,8 @@ export function Sobre() {
   )
 
   return (
-    <ThemeSection ref={raiz} tema="escuro" id="sobre" aria-labelledby="sobre-titulo">
-      <SectionLabel rotulo={sobre.rotulo} indice={sobre.indice} />
+    <ThemeSection ref={raiz} tema="escuro" fundo="pontos" id="sobre" aria-labelledby="sobre-titulo">
+      <SectionLabel rotulo={sobre.rotulo} />
 
       <div className="mt-12 grid grid-cols-12 gap-4 md:mt-16 md:gap-6">
         <h2 id="sobre-titulo" data-lines className="col-span-12 display-l md:col-span-9">
@@ -109,7 +107,7 @@ export function Sobre() {
 
         <div className="col-span-12 flex flex-col gap-10 md:col-span-8 lg:col-span-4 lg:col-start-9">
           {TEM_FOTO && (
-            <Bracketed legenda="FIG.01 — MARIO" className="mx-2">
+            <Bracketed legenda="Mario Otavio" className="mx-2">
               <img
                 src={sobre.foto.src}
                 alt={sobre.foto.alt}
@@ -124,15 +122,12 @@ export function Sobre() {
 
           <div
             data-appear
-            className="rounded-card border border-linha-escura bg-grafite p-5 code md:p-6"
+            className="rounded-card border border-linha-escura bg-grafite p-5 md:p-6"
           >
-            <p className="text-texto-2">
-              <span className="text-azul-claro">$</span> whoami
-            </p>
-            <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2.5">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-3 text-[15px] leading-snug">
               {sobre.ficha.map(([chave, valor]) => (
                 <div key={chave} className="contents">
-                  <dt className="text-nevoa">{chave}:</dt>
+                  <dt className="text-nevoa">{chave}</dt>
                   <dd className="break-words text-branco">{valor}</dd>
                 </div>
               ))}

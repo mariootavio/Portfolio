@@ -22,7 +22,7 @@ export const header = {
 export const skipLink = 'Pular para o conteúdo'
 
 export const palette = {
-  placeholder: 'buscar projeto, tecnologia ou ação…',
+  placeholder: 'Buscar projeto, tecnologia ou ação…',
   grupos: { projetos: 'Projetos', tecnologias: 'Tecnologias', secoes: 'Seções', acoes: 'Ações' },
   acoes: {
     whatsapp: 'Chamar no WhatsApp',
@@ -31,13 +31,17 @@ export const palette = {
     github: 'Abrir GitHub',
     linkedin: 'Abrir LinkedIn',
   },
-  copiado: 'e-mail copiado ✓',
-  semResultado: (termo: string) => `nenhum resultado para "${termo}". tente "react" ou "landing".`,
+  copiado: 'E-mail copiado ✓',
+  semResultado: (termo: string) => `Nenhum resultado para "${termo}". Tente "react" ou "landing".`,
   rodape: '↑↓ navegar · ↵ abrir · esc fechar',
 } as const
 
-/** §1.5: a cortina mostra a rota em mono. */
-export const rotaCortina = (pathname: string) => pathname
+/** §1.5: a cortina mostra o nome da página (ajuste de 08/12: antes, a rota em mono). */
+export const rotaCortina = {
+  inicio: 'Início',
+  projetos: 'Projetos',
+  naoEncontrada: 'Página não encontrada',
+} as const
 
 export const consoleEasterEgg = [
   'MO_  mario otavio',
@@ -48,27 +52,20 @@ export const consoleEasterEgg = [
 
 // ── §2 Home ──────────────────────────────────────────────────────────────────
 
+/** Abertura (ajuste de 08/12: saíram as linhas de log em forma de comando). */
 export const preloader = {
-  linhas: (total: number) => [
-    { texto: '> boot mario-otavio', ok: false },
-    { texto: '> carregando interface ......', ok: true },
-    { texto: '> conectando api ............', ok: true },
-    { texto: `> indexando projetos [${total}] ...`, ok: true },
-  ],
   nome: 'MARIO OTAVIO',
   contador: { de: '000', ate: '100' },
   aria: 'Carregando',
 } as const
 
 export const hero = {
-  rotulo: '[00] INÍCIO',
-  terminal: (total: number) => `~/mario-otavio $ ls projetos/ → ${total} itens`,
   h1: 'MARIO OTAVIO',
   papeis: {
     ariaLabel: 'Desenvolvedor Full-stack e UX/UI Designer',
     itens: [
-      { legenda: '// código · front + back', titulo: 'Desenvolvedor Full-stack', icone: '</>' },
-      { legenda: '// interface · Figma', titulo: 'UX/UI Designer', icone: '◇' },
+      { legenda: 'Código · front + back', titulo: 'Desenvolvedor Full-stack' },
+      { legenda: 'Interface · Figma', titulo: 'UX/UI Designer' },
     ],
   },
   botoes: { whatsapp: 'Chamar no WhatsApp', projetos: 'Ver projetos' },
@@ -83,19 +80,18 @@ export const hero = {
 export const fraseResumo = 'Do layout no Figma ao deploy: interface, API e banco.'
 
 export const sobre = {
-  rotulo: '[01] SOBRE',
-  indice: 'whoami',
+  rotulo: 'Sobre',
   h2: 'EU DESENHO A INTERFACE E ESCREVO O CÓDIGO QUE FAZ ELA FUNCIONAR.',
   bio: 'Estudo Ciência da Computação na UNIRP e trabalho com tecnologia há 4 anos. Comecei montando sites em WordPress, passei para o front-end com React e GSAP e hoje cuido do caminho inteiro: pesquisa e protótipo no Figma, interface, API, banco e deploy. Também coloco IA para trabalhar nos projetos, com APIs de LLMs e automações em n8n.',
   destaque:
     'Em 2026, faço parte do Grupo de Embaixadores Estudantis Google: represento o programa no campus da UNIRP e conduzo workshops de IA generativa com o Gemini.',
   ficha: [
-    ['local', 'São José do Rio Preto, SP'],
-    ['formação', 'Ciência da Computação · UNIRP (8º período)'],
-    ['na área', '4 anos'],
-    ['hoje', 'Prime2B · Web Designer & Dev Front-End'],
-    ['destaque', 'Embaixador Estudantil Google 2026'],
-    ['idiomas', 'português (nativo) · inglês (intermediário)'],
+    ['Local', 'São José do Rio Preto, SP'],
+    ['Formação', 'Ciência da Computação · UNIRP (8º período)'],
+    ['Na área', '4 anos'],
+    ['Hoje', 'Prime2B · Web Designer & Dev Front-End'],
+    ['Destaque', 'Embaixador Estudantil Google 2026'],
+    ['Idiomas', 'português (nativo) · inglês (intermediário)'],
   ] as const,
   foto: { src: '/images/eu/sobre.webp', alt: 'Mario Otavio' },
   numeros: (totalProjetos: number) => [
@@ -107,15 +103,12 @@ export const sobre = {
 } as const
 
 export const servicos = {
-  rotulo: '[02] O QUE EU FAÇO',
-  indice: '4 frentes',
+  rotulo: 'O que eu faço',
   h2: 'UM PROJETO INTEIRO, DO FIGMA AO SERVIDOR.',
   /** As 3 linhas do H2 (entram por máscara, uma a uma). */
   h2Linhas: ['UM PROJETO INTEIRO,', 'DO FIGMA', 'AO SERVIDOR.'],
   /** Subtítulo nas col 9–12 (texto do mockup/secoes.html, 08/12). */
   subtitulo: 'Quatro frentes que se encaixam no mesmo projeto. Passe o mouse ou toque em cada uma.',
-  /** Selo mono à direita de cada frente. */
-  selos: ['</>', '◇', '○—○', '◔'],
   itens: [
     {
       titulo: 'Desenvolvimento Full-stack',
@@ -144,45 +137,25 @@ export const servicos = {
   ],
 } as const
 
+/** Projetos em destaque (pilha de cartas, ajuste de 08/12; COPY §2.5). */
 export const projetosHome = {
-  rotulo: '[03] PROJETOS',
-  indice: (total: number) => `${total} itens · sem ordem de importância`,
-  /** Carrossel (remodelagem de 08/12). */
-  indiceCarrossel: 'sem ordem de importância',
-  filtros: {
-    todos: 'todos',
-    landing: 'landing-pages',
-    institucional: 'institucionais',
-    app: 'apps',
-  },
-  comandoAtual: (n: string, slug: string) => `$ ls projetos/ → ${n} ${slug}`,
+  rotulo: 'Projetos',
+  h2: 'PROJETOS EM DESTAQUE',
+  contador: (n: number, total: number) =>
+    `${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`,
   setas: { anterior: 'Projeto anterior', proximo: 'Próximo projeto' },
-  dica: '↔ role, arraste ou use ← →',
-  rodape: 'landing pages, institucionais e apps · capturas completas em cada case',
-  verProjeto: 'ver_projeto',
-  bolha: { arraste: 'arraste', ver: 'ver ↗' },
-  ariaCarrossel: 'Projetos',
-  h2: 'PROJETOS',
-  intro:
-    'Landing pages, sites institucionais e apps. Cada um com a captura completa, a stack e o que eu fiz.',
-  comando: '~/mario-otavio $ ls -la projetos/',
-  anuncio: (n: number) => `${n} ${n === 1 ? 'projeto' : 'projetos'}`,
-  cursor: 'ver projeto ↗',
+  verProjeto: 'Ver projeto',
   verTodos: 'Ver todos os projetos',
-  selo: 'EM DESENVOLVIMENTO',
-} as const
-
-export const stack = {
-  rotulo: '[04] STACK',
-  indice: 'clique para ver onde foi usada',
-  h2: 'ONDE CADA FERRAMENTA FOI USADA.',
-  painelTitulo: 'Aplicada em',
-  semCase: 'Usada em estudos e no trabalho. Ainda sem case publicado aqui.',
+  bolha: { arraste: 'arraste', ver: 'ver' },
+  ariaCarrossel: 'Projetos em destaque',
+  anuncio: (n: number, total: number, nome: string) => `Projeto ${n} de ${total}: ${nome}`,
+  irPara: (n: number, nome: string) => `Ir para o projeto ${n}: ${nome}`,
+  cursor: 'ver projeto ↗',
+  selo: 'Em desenvolvimento',
 } as const
 
 export const experiencia = {
-  rotulo: '[05] EXPERIÊNCIA',
-  indice: '2023 → hoje',
+  rotulo: 'Experiência',
   h2: 'TRAJETÓRIA.',
   itens: [
     {
@@ -222,17 +195,16 @@ export const experiencia = {
     'AI Experience Brasil 2026 · participação',
   ],
   certificacoesTitulo: 'Certificações',
-  atual: 'atual',
+  atual: 'Atual',
   cv: 'Baixar CV completo (PDF)',
 } as const
 
 export const contato = {
-  rotulo: '[06] CONTATO',
-  indice: 'resposta pelo WhatsApp',
+  rotulo: 'Contato',
   h2: 'VAMOS CONSTRUIR ALGO?',
   texto: 'Me conta o que você precisa: site, app, interface ou automação. Respondo pelo WhatsApp.',
   botao: 'Chamar no WhatsApp',
-  copiado: 'e-mail copiado ✓',
+  copiado: 'E-mail copiado ✓',
   linkedin: 'LinkedIn ↗',
   github: 'GitHub ↗',
 } as const
@@ -249,7 +221,7 @@ export const rodape = {
   projetosTodos: 'Todos',
   contato: {
     whatsapp: 'WhatsApp',
-    email: 'e-mail',
+    email: 'E-mail',
     linkedin: 'LinkedIn',
     github: 'GitHub',
     cv: 'Baixar CV',
@@ -263,19 +235,19 @@ export const rodape = {
 
 export const paginaProjetos = {
   breadcrumb: ['Início', 'Projetos'],
-  rotulo: '[ PROJETOS ]',
-  indice: (total: number) => `${total} itens`,
+  rotulo: 'Projetos',
+  anuncio: (n: number) => `${n} ${n === 1 ? 'projeto' : 'projetos'}`,
   h1: 'PROJETOS',
   intro:
     'Tudo o que está aqui eu desenhei, desenvolvi ou os dois. Sites de clientes aparecem pelas capturas completas, sem link externo.',
-  vazio: 'nenhum projeto nessa categoria ainda.',
+  vazio: 'Nenhum projeto nessa categoria ainda.',
 } as const
 
 // ── §4 Case /projetos/:slug ──────────────────────────────────────────────────
 
 export const caseRotulos = {
   breadcrumb: (nome: string) => ['Início', 'Projetos', nome],
-  meta: { tipo: 'TIPO', categoria: 'CATEGORIA', papel: 'PAPEL', stack: 'STACK' },
+  meta: { tipo: 'Tipo', categoria: 'Categoria', papel: 'Papel', stack: 'Stack' },
   botoes: { verCompleto: 'Ver projeto completo', acessar: 'Acessar site ↗' },
   abas: ['Visão geral', 'Desafio', 'O que eu fiz', 'Visualização', 'Ferramentas', 'Resultado'],
   secoes: [
@@ -288,7 +260,7 @@ export const caseRotulos = {
   ],
   viewer: { desktop: 'Desktop', mobile: 'Mobile', telaCheia: 'Tela cheia', sair: 'Sair (Esc)' },
   app: { jornada: 'Jornada', telas: 'Telas por fluxo', video: 'Vídeo do protótipo' },
-  selo: 'EM DESENVOLVIMENTO · TCC 2026',
+  selo: 'Em desenvolvimento · TCC 2026',
   proximo: 'Próximo projeto',
   voltar: 'Voltar para todos os projetos',
   cta: 'Quero algo parecido',
@@ -297,7 +269,6 @@ export const caseRotulos = {
 // ── §5 404 ───────────────────────────────────────────────────────────────────
 
 export const naoEncontrada = {
-  terminal: (rota: string) => [`$ cd ${rota}`, `bash: cd: ${rota}: rota não encontrada`],
   h1: '404',
   texto: 'Essa página não existe, ou mudou de lugar.',
   botoes: { inicio: 'Voltar para o início', projetos: 'Ver projetos' },

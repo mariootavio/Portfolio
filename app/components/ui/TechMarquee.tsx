@@ -52,7 +52,7 @@ function Faixa({ copia }: { copia?: boolean }) {
             decoding="async"
             className="size-[22px]"
           />
-          <span className="font-mono text-xs whitespace-nowrap">{nome}</span>
+          <span className="text-xs whitespace-nowrap">{nome}</span>
         </li>
       ))}
     </ul>

@@ -3,7 +3,6 @@ import { ProjectWheel } from '~/components/projeto/ProjectWheel'
 import { Button } from '~/components/ui/Button'
 import { CampoEstatico } from '~/components/three/campo'
 import { quandoPuder3D } from '~/lib/tres'
-import { GridLines } from '~/components/ui/GridLines'
 import { NomeRolante } from '~/components/ui/NomeRolante'
 import { Papeis } from '~/components/ui/Papeis'
 import { TechMarquee } from '~/components/ui/TechMarquee'
@@ -188,7 +187,7 @@ export function Hero() {
           </Suspense>
         )}
       </div>
-      <GridLines className="-z-10" />
+      <div aria-hidden className="fundo-pontos absolute inset-0 -z-10" />
 
       <div className="relative flex min-h-[inherit] flex-col md:h-full">
         {/* Sem status, hora local ou card "Agora/Antes" (ajuste de 08/12): o nome abre o hero. */}

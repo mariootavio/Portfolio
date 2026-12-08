@@ -37,15 +37,15 @@ Todo CTA de WhatsApp abre em nova aba.
 `Pular para o conteúdo`
 
 ### 1.4 Command palette
-- Placeholder: `buscar projeto, tecnologia ou ação…`
+- Placeholder: `Buscar projeto, tecnologia ou ação…`
 - Grupos: `Projetos` · `Ações` (08/12: `Tecnologias` e `Seções` saíram; a busca ainda acha projetos pela tecnologia)
 - Ações: `Chamar no WhatsApp` · `Baixar CV` · `Copiar e-mail` · `Abrir GitHub` · `Abrir LinkedIn`
-- Feedback de copiar: `e-mail copiado ✓` (toast mono, 2s, `aria-live="polite"`)
-- Sem resultado: `nenhum resultado para "<termo>". tente "react" ou "landing".`
+- Feedback de copiar: `E-mail copiado ✓` (toast, 2s, `aria-live="polite"`)
+- Sem resultado: `Nenhum resultado para "<termo>". Tente "react" ou "landing".`
 - Rodapé: `↑↓ navegar · ↵ abrir · esc fechar`
 
 ### 1.5 Troca de página (cortina)
-Mostra a rota em mono: `/` · `/projetos` · `/projetos/<slug>`
+Mostra o nome da página (08/12; antes, a rota em mono): `Início` · `Projetos` · `<nome do projeto>` · `Página não encontrada`
 
 ### 1.6 Console (easter egg)
 ```
@@ -58,44 +58,38 @@ Conversa direta: https://wa.me/5517988160500
 ## 2. Home `/`
 
 ### 2.0 Preloader (boot)
-```
-> boot mario-otavio
-> carregando interface ...... ok
-> conectando api ............ ok
-> indexando projetos [13] ... ok
-MARIO OTAVIO
-```
-Contador: `000` → `100`. `aria-hidden`; para leitor de tela, `aria-live`: "Carregando".
+`MARIO OTAVIO` subindo por máscara + contador `000` → `100` (08/12: as linhas de log `> boot …` saíram). `aria-hidden`; para leitor de tela, `aria-live`: "Carregando".
 
 ### 2.1 Hero `#inicio` (aprovado em 07/12, `mockup/hero.html`)
 - Rótulo `[00] INÍCIO` e linha de terminal **saíram do hero** (pedido do Mario em 07/12). O rótulo continua como nome da seção na palette.
 - Status: **saiu** (08/12). Não existe status, hora local nem card "Agora/Antes" no site.
 - H1: `MARIO OTAVIO`
 - Papéis (destaque):
-  - legenda `// código · front + back` → `Desenvolvedor Full-stack` (ícone `</>`)
-  - legenda `// interface · Figma` → `UX/UI Designer` (ícone `◇`)
+  - selo `Código · front + back` → `Desenvolvedor Full-stack`
+  - selo `Interface · Figma` → `UX/UI Designer`
+  - (08/12) saíram o `//`, os ícones `</>`/`◇` e a digitação com cursor; o selo é um ponto azul + texto
   - `aria-label` do bloco: `Desenvolvedor Full-stack e UX/UI Designer`
-  - Os dois em branco, digitados um de cada vez com o cursor de inserção (07/12)
+  - Os dois em branco; o sublinhado azul cresce uma vez depois da abertura
 - Botões: `Chamar no WhatsApp` (MSG.padrao) · `Ver projetos` (#projetos)
 - Roda (só as landing pages, pedido do Mario em 07/12): `aria-label` `Projetos`; card `03 de 8: Vision2B, Landing page`
 - Faixa do pé (07/12): carrossel com os logos e nomes das tecnologias de `stack.ts` (`aria-label` `Tecnologias`) passando sem parar (o botão `pausar` / `continuar` saiu a pedido do Mario em 07/12). A faixa do destaque (`$ open projetos/<slug>`, `02 / 13 · …`) e a dica de rotação saíram.
 - A frase `Do layout no Figma ao deploy: interface, API e banco.` saiu do hero; use na meta description e no Sobre se fizer falta.
 
 ### 2.3 Sobre `#sobre`
-- Rótulo: `[01] SOBRE` · direita: `whoami`
+- Rótulo: `Sobre`
 - H2: `EU DESENHO A INTERFACE E ESCREVO O CÓDIGO QUE FAZ ELA FUNCIONAR.`
 - Bio (letra por letra):
   > Estudo Ciência da Computação na UNIRP e trabalho com tecnologia há 4 anos. Comecei montando sites em WordPress, passei para o front-end com React e GSAP e hoje cuido do caminho inteiro: pesquisa e protótipo no Figma, interface, API, banco e deploy. Também coloco IA para trabalhar nos projetos, com APIs de LLMs e automações em n8n.
 - Destaque (parágrafo curto abaixo):
   > Em 2026, faço parte do Grupo de Embaixadores Estudantis Google: represento o programa no campus da UNIRP e conduzo workshops de IA generativa com o Gemini.
-- Ficha técnica (mono, `chave: valor`):
+- Ficha técnica (lista de 2 colunas, sem `$ whoami` nem dois-pontos desde 08/12):
   ```
-  local:      São José do Rio Preto, SP
-  formação:   Ciência da Computação · UNIRP (8º período)
-  na área:    4 anos
-  hoje:       Prime2B · Web Designer & Dev Front-End
-  destaque:   Embaixador Estudantil Google 2026
-  idiomas:    português (nativo) · inglês (intermediário)
+  Local       São José do Rio Preto, SP
+  Formação    Ciência da Computação · UNIRP (8º período)
+  Na área     4 anos
+  Hoje        Prime2B · Web Designer & Dev Front-End
+  Destaque    Embaixador Estudantil Google 2026
+  Idiomas     português (nativo) · inglês (intermediário)
   ```
 - Foto: `sobre.webp`, alt `Mario Otavio`. **Entra depois**; enquanto não existir, o Sobre fica sem foto.
 - Números (contagem):
@@ -105,7 +99,7 @@ Contador: `000` → `100`. `aria-hidden`; para leitor de tela, `aria-live`: "Car
   - `2026` Embaixador Google
 
 ### 2.4 O que eu faço `#servicos` (claro)
-- Rótulo: `[02] O QUE EU FAÇO` · direita: `4 frentes`
+- Rótulo: `O que eu faço`
 - H2: `UM PROJETO INTEIRO, DO FIGMA AO SERVIDOR.`
 - Itens:
   1. **Desenvolvimento Full-stack** — Front-end em React e TypeScript, apps em React Native, APIs em Node.js, NestJS e Laravel, bancos MySQL e PostgreSQL. Do componente ao endpoint.
@@ -117,36 +111,23 @@ Contador: `000` → `100`. `aria-hidden`; para leitor de tela, `aria-live`: "Car
   4. **SEO & Performance** — HTML semântico, dados estruturados, Core Web Vitals, DNS e SSL. Site rápido e que o buscador entende.
      tags: `SEO técnico` `JSON-LD` `Core Web Vitals` `DNS/SSL`
 
-- Remodelagem (08/12): H2 em 3 linhas `UM PROJETO INTEIRO, / DO FIGMA / AO SERVIDOR.`; subtítulo `Do layout no Figma ao deploy: interface, API e banco.` (a frase do §2.1; o mockup não estava no projeto); selos `</>` · `◇` · `○—○` · `◔`.
+- Remodelagem (08/12): H2 em 3 linhas `UM PROJETO INTEIRO, / DO FIGMA / AO SERVIDOR.`; subtítulo `Do layout no Figma ao deploy: interface, API e banco.` (a frase do §2.1; o mockup não estava no projeto). Os selos `</>` · `◇` · `○—○` · `◔` viraram `+` / `−` (08/12).
 
-### 2.5 Projetos `#projetos` (carrossel, remodelagem de 08/12)
-- Rótulo: `[03] PROJETOS` · direita: `sem ordem de importância` · H2 `PROJETOS` + `(13)` (calculado)
-- Filtros: `todos` · `landing-pages` · `institucionais` · `apps` (contagem calculada)
-- Comando: `$ ls projetos/ → 03 vision2b` (acompanha o card atual)
-- Setas (aria-label): `Projeto anterior` · `Próximo projeto` · contador `01 / 13`
-- Card: `01 / Tipo · Categoria`, nome, resumo, tags, `> ver_projeto` · cursor-bolha: `arraste` / `ver ↗`
-- Dica: `↔ role, arraste ou use ← →` · rodapé: `landing pages, institucionais e apps · capturas completas em cada case` · botão `Ver todos os projetos`
+### 2.5 Projetos `#projetos` (pilha de destaques, 08/12)
+- Rótulo: `Projetos` · H2: `PROJETOS EM DESTAQUE`
+- Contador: `01 / 06` (total = destaques, calculado de `projetos.ts`)
+- Projeto atual: nome (h3), `Tipo · Categoria`, resumo (2 linhas), tags; app em andamento com `Em desenvolvimento`
+- Botões: `Ver projeto` · `Ver todos os projetos`; setas (aria-label): `Projeto anterior` · `Próximo projeto`
+- Card: nome + `Tipo · Categoria` no rodapé; cursor-bolha: `arraste` / `ver`
+- Barras (aria-label): `Ir para o projeto 2: Amparo`
+- Leitor de tela: `aria-roledescription` `carrossel`, `aria-label` `Projetos em destaque`; anúncio `Projeto 2 de 6: Amparo`
+- Destaques (campo `destaque` em `projetos.ts`, 1–6, sem repetir): 1 Amparo (app) · 2 Amparo (landing) · 3 Vision2B · 4 Boi Delivery · 5 Lava Jato Carlinhos · 6 Cardio Dherma
+- Saíram (08/12): filtros `todos`/`landing-pages`…, o comando `$ ls projetos/ → …`, `> ver_projeto`, a dica e a linha do rodapé.
 
-### 2.5.1 (antigo) Projetos `#projetos` (índice, substituído em 08/12)
-- Rótulo: `[03] PROJETOS` · direita: `13 itens · sem ordem de importância`
-- H2 (display-xl): `PROJETOS`
-- Intro: `Landing pages, sites institucionais e apps. Cada um com a captura completa, a stack e o que eu fiz.`
-- Comando acima da lista: `~/mario-otavio $ ls -la projetos/`
-- Filtros: `Todos` · `Landing pages` · `Institucionais` · `Apps` (contagem calculada); anúncio: `8 projetos`
-- Linha: `01` · nome · `Tipo · Categoria` · até 3 tags · `→`; app em andamento com `EM DESENVOLVIMENTO`
-- Cursor: `ver projeto ↗`
-- Fim: `Ver todos os projetos`
-
-### 2.6 Stack aplicada `#stack`
-- Rótulo: `[04] STACK` · direita: `clique para ver onde foi usada`
-- H2: `ONDE CADA FERRAMENTA FOI USADA.`
-- Áreas (abas): `Front-end` · `Back-end & APIs` · `Banco & Infra` · `Design` · `IA & Automação`
-- Chip: `<tecnologia> <n>` (n = projetos que usam, calculado)
-- Painel: título `Aplicada em`, lista de projetos (link) e de experiências (`Prime2B`, `MW Online`).
-- Tecnologia sem projeto no portfólio (ex.: Laravel): painel diz `Usada em estudos e no trabalho. Ainda sem case publicado aqui.` [CONFIRMAR por tecnologia]. NestJS, React Native, Supabase/PostgreSQL, Python e FastAPI já contam pelo app Amparo.
+> A seção **Stack aplicada `#stack`** saiu da home em 08/12 (pedido do Mario). A lista de tecnologias de `stack.ts` continua na faixa de logos do hero.
 
 ### 2.7 Experiência `#experiencia` (claro)
-- Rótulo: `[05] EXPERIÊNCIA` · direita: `2023 → hoje`
+- Rótulo: `Experiência`
 - H2: `TRAJETÓRIA.`
 - Itens:
   - `mar/2025 — atual` · **Prime2B** · Web Designer & Desenvolvedor Front-End
@@ -157,43 +138,43 @@ Contador: `000` → `100`. `aria-hidden`; para leitor de tela, `aria-live`: "Car
     TCC: Amparo, plataforma com IA para proteção de mulheres, apresentada no XXIII Congresso Científico da UNIRP.
   - `2026` · **Grupo de Embaixadores Estudantis Google** · Embaixador no campus
     Workshops de IA generativa e do ecossistema Google (Gemini).
-- Selo do item atual (Prime2B): `atual`
-- Certificações (título `Certificações`, lista mono compacta): `Fundamentos de Programação Web · Rocketseat` · `Intuitive Pixel · UX/UI Design` · `UX/UI na Área Z · imersão presencial` · `Do Figma ao Framer · workshop` · `DevArt · workshop` · `AI Experience Brasil 2026 · participação`
+- Selo do item atual (Prime2B): `Atual`
+- Certificações (título `Certificações`, lista compacta): `Fundamentos de Programação Web · Rocketseat` · `Intuitive Pixel · UX/UI Design` · `UX/UI na Área Z · imersão presencial` · `Do Figma ao Framer · workshop` · `DevArt · workshop` · `AI Experience Brasil 2026 · participação`
 - Link: `Baixar CV completo (PDF)`
 
 ### 2.8 CTA final `#contato`
-- Rótulo: `[06] CONTATO` · direita: `resposta pelo WhatsApp`
+- Rótulo: `Contato`
 - H2 (display-xl): `VAMOS CONSTRUIR ALGO?`
 - Texto: `Me conta o que você precisa: site, app, interface ou automação. Respondo pelo WhatsApp.`
 - Botão: `Chamar no WhatsApp` (MSG.cta)
-- Secundários: `mariootaviova@gmail.com` (copia ao clicar: `e-mail copiado ✓`) · `LinkedIn ↗` · `GitHub ↗`
+- Secundários: `mariootaviova@gmail.com` (copia ao clicar: `E-mail copiado ✓`) · `LinkedIn ↗` · `GitHub ↗`
 
 ### 2.9 Rodapé
-- Colunas: **Navegação** (Início, Sobre, Serviços, Projetos, Contato) · **Projetos** (5 primeiros + "Todos") · **Contato** (WhatsApp, e-mail, LinkedIn, GitHub, Baixar CV)
-- Linha mono: `© 2026 Mario Otavio · feito com React, GSAP e three.js · São José do Rio Preto, SP`
+- Colunas: **Navegação** (Início, Sobre, Serviços, Projetos, Contato) · **Projetos** (5 primeiros + "Todos") · **Contato** (WhatsApp, E-mail, LinkedIn, GitHub, Baixar CV)
+- Linha: `© 2026 Mario Otavio · feito com React, GSAP e three.js · São José do Rio Preto, SP`
 - Atalho: `aperte / para buscar`
 - Marquee: `MARIO OTAVIO — ` repetido
 
 ## 3. `/projetos`
 - Breadcrumb: `Início / Projetos`
-- Rótulo: `[ PROJETOS ]` · direita: `13 itens`
+- Rótulo: `Projetos · 13 projetos` (contagem calculada)
 - H1: `PROJETOS`
 - Intro: `Tudo o que está aqui eu desenhei, desenvolvi ou os dois. Sites de clientes aparecem pelas capturas completas, sem link externo.`
 - Filtros (com contagem calculada): `Todos` · `Landing pages` · `Institucionais` · `Apps`
-- Estado vazio: `nenhum projeto nessa categoria ainda.`
+- Estado vazio: `Nenhum projeto nessa categoria ainda.`
 - CTA no fim: o mesmo bloco 2.8.
 
 ## 4. Página do case `/projetos/:slug`
 
 ### 4.1 Rótulos fixos
 - Breadcrumb: `Início / Projetos / <nome>`
-- Metadados (mono): `TIPO` · `CATEGORIA` · `PAPEL` · `STACK` (sem ano)
+- Metadados: `Tipo` · `Categoria` · `Papel` · `Stack` (sem ano)
 - Botões: `Ver projeto completo` (âncora #visualizacao) · `Acessar site ↗` (**só** Amparo landing)
 - Abas: `Visão geral` · `Desafio` · `O que eu fiz` · `Visualização` · `Ferramentas` · (`Resultado` se existir)
 - Seções: `01 Visão geral` · `02 O desafio` · `03 O que eu fiz` · `04 Visualização` · `05 Ferramentas` · `06 Resultado`
-- Viewer: `Desktop` · `Mobile` · `Tela cheia` · `Sair (Esc)`
+- Viewer: `Desktop` · `Mobile` · `Tela cheia` · `Sair (Esc)`; barra do navegador mínimo: `<nome do projeto> · <página>` (08/12; antes `projeto/<slug>`)
 - App: `Jornada` · `Telas por fluxo` · `Vídeo do protótipo`
-- Selo: `EM DESENVOLVIMENTO · TCC 2026`
+- Selo: `Em desenvolvimento · TCC 2026`
 - **Nunca** citar a empresa (Prime2B, MW Online) nos cases nem nos cards de projeto. Empresas só aparecem na Experiência e no painel da Stack (decisão de 07/12).
 - Nomes e marcas de **todos** os clientes podem aparecer (confirmado em 07/12).
 - Fim: `Próximo projeto` · `Voltar para todos os projetos`
@@ -266,13 +247,10 @@ Desafio: **TODO** nos quatro (não há fato no handoff para o problema de cada u
 `Página <inicial|Sobre|…> do site <nome>, <categoria em minúscula>` na primeira fatia; demais fatias `alt=""`.
 
 ## 5. 404
-```
-$ cd <rota digitada>
-bash: cd: <rota digitada>: rota não encontrada
-```
+- Rótulo: a rota digitada (ex.: `/contatos`). O `$ cd …` / `bash: cd: …` e o cursor `_` saíram em 08/12.
 - H1: `404`
 - Texto: `Essa página não existe, ou mudou de lugar.`
-- Botões: `Voltar para o início` · `Ver projetos` · dica mono: `ou aperte / para buscar`
+- Botões: `Voltar para o início` · `Ver projetos` · dica: `ou aperte / para buscar`
 
 ## 6. SEO (metadados)
 | Página | `<title>` | description |

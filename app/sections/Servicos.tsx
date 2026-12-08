@@ -1,11 +1,10 @@
 import clsx from 'clsx'
 import { useEffect, useId, useRef, useState } from 'react'
 import { DotSymbol } from '~/components/ui/DotSymbol'
-import { GridLines } from '~/components/ui/GridLines'
 import { SectionLabel } from '~/components/ui/SectionLabel'
 import { servicos } from '~/content/copy'
 import { initAppear } from '~/lib/appear'
-import { gsap, scrambleAoEntrar, useGSAP } from '~/lib/gsap'
+import { gsap, useGSAP } from '~/lib/gsap'
 
 const nn = (i: number) => String(i + 1).padStart(2, '0')
 const TEMPO = 6 // s por frente
@@ -51,7 +50,6 @@ export function Servicos() {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         initAppear(raiz.current!)
-        scrambleAoEntrar(q('[data-scramble]'))
         // H2 em 3 linhas por máscara: 1s expo, 0.08s entre linhas.
         gsap.from(q('[data-linha-h2]'), {
           yPercent: 110,
@@ -74,10 +72,9 @@ export function Servicos() {
       aria-labelledby="servicos-titulo"
       className="fundo-pontos relative z-10 -mt-7 overflow-clip rounded-t-[28px] bg-fundo pt-[clamp(64px,8vw,112px)] pb-[clamp(72px,8vw,120px)] text-texto md:-mt-12 md:rounded-t-section"
     >
-      <GridLines className="z-0" />
 
       <div className="relative z-[1] container-site">
-        <SectionLabel rotulo={servicos.rotulo} indice={servicos.indice} />
+        <SectionLabel rotulo={servicos.rotulo} />
 
         <div className="mt-8 mb-[clamp(40px,5vw,72px)] grid-cols-12 items-end gap-6 lg:grid">
           <h2
@@ -132,7 +129,7 @@ export function Servicos() {
                   >
                     <span
                       className={clsx(
-                        'font-mono text-[13px] font-medium transition-colors duration-300',
+                        'text-[13px] font-medium transition-colors duration-300',
                         on ? 'text-azul' : 'text-chumbo',
                       )}
                     >
@@ -149,11 +146,11 @@ export function Servicos() {
                     <span
                       aria-hidden
                       className={clsx(
-                        'grid h-8 w-11 place-items-center rounded-lg border font-mono text-[13px] font-medium transition-colors duration-300',
+                        'grid h-8 w-11 place-items-center rounded-lg border text-[13px] font-medium transition-colors duration-300',
                         on ? 'border-preto bg-preto text-branco' : 'border-[#cfd3da] text-chumbo',
                       )}
                     >
-                      {servicos.selos[i]}
+                      {on ? '−' : '+'}
                     </span>
                   </button>
 
@@ -171,7 +168,7 @@ export function Servicos() {
                         {s.tags.map((t) => (
                           <li
                             key={t}
-                            className="inline-flex h-[30px] items-center rounded-lg border border-[#cfd3da] bg-branco px-2.5 font-mono text-xs text-preto"
+                            className="inline-flex h-[30px] items-center rounded-lg border border-[#cfd3da] bg-branco px-2.5 text-xs text-preto"
                           >
                             {t}
                           </li>

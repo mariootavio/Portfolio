@@ -51,10 +51,18 @@ function desenharForma(g: CanvasRenderingContext2D, i: number) {
   g.fillStyle = g.strokeStyle = '#fff'
   g.lineCap = g.lineJoin = 'round'
   if (i === 0) {
-    g.font = `500 ${44 * u}px "IBM Plex Mono", ui-monospace, monospace`
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    g.fillText('</>', 50 * u, 52 * u)
+    // `</>` em traços (sem depender de fonte): duas setas e a barra.
+    g.lineWidth = 7 * u
+    g.beginPath()
+    g.moveTo(32 * u, 34 * u)
+    g.lineTo(14 * u, 52 * u)
+    g.lineTo(32 * u, 70 * u)
+    g.moveTo(68 * u, 34 * u)
+    g.lineTo(86 * u, 52 * u)
+    g.lineTo(68 * u, 70 * u)
+    g.moveTo(57 * u, 28 * u)
+    g.lineTo(43 * u, 76 * u)
+    g.stroke()
   } else if (i === 1) {
     g.lineWidth = 7 * u
     g.beginPath()
@@ -389,16 +397,9 @@ export function DotSymbol({ ativo, secao, className }: Props) {
     ro.observe(bl)
     ro.observe(sec)
 
-    let vivo = true
-    void document.fonts?.load('500 176px "IBM Plex Mono"').then(() => {
-      if (!vivo) return
-      cache.clear()
-      medir(true)
-    })
     medir()
 
     return () => {
-      vivo = false
       dormir()
       cancelarOcioso()
       clearTimeout(espera)

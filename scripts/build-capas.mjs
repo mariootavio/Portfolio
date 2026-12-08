@@ -1,20 +1,25 @@
 /**
- * Versões menores das capas (3:2, AVIF + WebP) a partir de `capa.webp`. `npm run capas`.
- * - `capa-900`: `srcset` dos cards de `/projetos`, prévia e "Próximo projeto";
- * - `capa-520` e `capa-1040`: cards do carrossel da home (1x e 2x de um card de até 520px).
+ * Versões menores das capas (AVIF + WebP) a partir de `capa.webp` (1800×1200). `npm run capas`.
+ * - `capa-900` (3:2): `srcset` dos cards de `/projetos`, prévia e "Próximo projeto";
+ * - `capa-640` e `capa-1280` (4:3, corte pelo topo): cards da pilha de destaques da home
+ *   (1x e 2x de um card de até 640px).
  */
 import { readdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
 
-const TAMANHOS = [520, 900, 1040]
+const TAMANHOS = [
+  { w: 900, razao: 2 / 3 },
+  { w: 640, razao: 3 / 4 },
+  { w: 1280, razao: 3 / 4 },
+]
 const base = 'public/images/projetos'
 for (const slug of await readdir(base)) {
   const capa = path.join(base, slug, 'capa.webp')
   if (!existsSync(capa)) continue
-  for (const w of TAMANHOS) {
-    const img = sharp(capa).resize(w, Math.round((w * 2) / 3), { fit: 'cover', position: 'top' })
+  for (const { w, razao } of TAMANHOS) {
+    const img = sharp(capa).resize(w, Math.round(w * razao), { fit: 'cover', position: 'top' })
     await img
       .clone()
       .webp({ quality: 78 })
@@ -24,5 +29,5 @@ for (const slug of await readdir(base)) {
       .avif({ quality: 50 })
       .toFile(path.join(base, slug, `capa-${w}.avif`))
   }
-  console.log(`${slug}: capa-${TAMANHOS.join('/')}`)
+  console.log(`${slug}: capa-${TAMANHOS.map((t) => t.w).join('/')}`)
 }

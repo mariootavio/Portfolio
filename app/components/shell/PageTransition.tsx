@@ -1,11 +1,21 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate, useNavigationType } from 'react-router'
 import { rotaCortina } from '~/content/copy'
+import { projetos } from '~/content/projetos'
 import { getLenis, gsap, prefersReducedMotion, ScrollTrigger, scrollToHash } from '~/lib/gsap'
 import { irPara, registrarNavegacao } from '~/lib/navegacao'
 
 // No servidor (pré-render) o useLayoutEffect só gera aviso; o efeito é do cliente.
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
+/** Nome da página de destino, mostrado na cortina (projeto pelo nome no case). */
+function nomeDaRota(pathname: string) {
+  const p = pathname.replace(/\/+$/, '') || '/'
+  if (p === '/') return rotaCortina.inicio
+  if (p === '/projetos') return rotaCortina.projetos
+  const slug = p.match(/^\/projetos\/([^/]+)$/)?.[1]
+  return projetos.find((x) => x.slug === slug)?.nome ?? rotaCortina.naoEncontrada
+}
 
 const DURACAO = 0.4
 const EASE = 'power3.inOut'
@@ -62,7 +72,7 @@ export function PageTransition() {
         return
       }
       if (rotulo.current)
-        rotulo.current.textContent = rotaCortina(new URL(to, window.location.href).pathname)
+        rotulo.current.textContent = nomeDaRota(new URL(to, window.location.href).pathname)
       coberto.current = true
       gsap.killTweensOf(el)
       gsap.fromTo(
@@ -108,7 +118,7 @@ export function PageTransition() {
 
     // Voltar/avançar do navegador: a cortina não subiu antes; cobre já e revela.
     if (el && !coberto.current && !prefersReducedMotion()) {
-      if (rotulo.current) rotulo.current.textContent = rotaCortina(location.pathname)
+      if (rotulo.current) rotulo.current.textContent = nomeDaRota(location.pathname)
       gsap.set(el, { yPercent: 0, visibility: 'visible' })
       coberto.current = true
     }
@@ -140,7 +150,7 @@ export function PageTransition() {
       data-theme="escuro"
       className="invisible fixed inset-0 z-[100] flex items-center justify-center bg-preto"
     >
-      <p ref={rotulo} className="code text-azul-claro" />
+      <p ref={rotulo} className="h3 text-branco" />
     </div>
   )
 }

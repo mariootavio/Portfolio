@@ -55,7 +55,7 @@ export function FlowGallery({ slug, fluxos }: { slug: string; fluxos: Fluxo[] })
       <div className="flex flex-col gap-14">
         {fluxos.map((f, k) => (
           <div key={f.id}>
-            <h3 className="label text-rotulo">
+            <h3 className="label text-texto-2">
               {f.nome} <span className="text-texto-2">· {nn(f.telas.length)}</span>
             </h3>
             <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-4">
@@ -111,7 +111,7 @@ export function FlowGallery({ slug, fluxos }: { slug: string; fluxos: Fluxo[] })
         {tela && (
           <div className="flex h-full flex-col items-center justify-center gap-5 px-5 py-6">
             <div className="flex w-full max-w-[560px] items-center justify-between gap-4">
-              <p className="font-mono text-xs text-texto-2 tabular-nums" aria-live="polite">
+              <p className="text-xs text-texto-2 tabular-nums" aria-live="polite">
                 {nn(atual + 1)}/{nn(todas.length)} · {tela.fluxo}
               </p>
               <button

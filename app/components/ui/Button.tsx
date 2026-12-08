@@ -3,7 +3,7 @@ import { ArrowUpRight } from 'lucide-react'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { Link } from 'react-router'
 
-type Variant = 'primary' | 'secondary' | 'ghost-mono'
+type Variant = 'primary' | 'secondary' | 'ghost'
 
 type Common = {
   variant?: Variant
@@ -28,7 +28,7 @@ const base =
 const variants: Record<Variant, string> = {
   primary: 'btn-fill btn-primary h-12 rounded-sm px-5 text-[0.9375rem] font-medium',
   secondary: 'btn-fill btn-secondary h-12 rounded-sm px-5 text-[0.9375rem] font-medium',
-  'ghost-mono': 'label min-h-11 px-1 text-texto',
+  ghost: 'label min-h-11 px-1 text-texto',
 }
 
 /**
@@ -53,14 +53,9 @@ export function Button(props: AsLink | AsButton) {
 
   const conteudo = (
     <>
-      {variant === 'ghost-mono' && (
-        <span aria-hidden className="text-destaque">
-          &gt;
-        </span>
-      )}
       <span
         className={clsx(
-          variant === 'ghost-mono' &&
+          variant === 'ghost' &&
             'bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-500 ease-out-expo group-hover/btn:bg-[length:100%_1px] group-focus-visible/btn:bg-[length:100%_1px]',
         )}
       >

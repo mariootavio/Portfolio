@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { caseRotulos } from '~/content/copy'
 import type { Projeto } from '~/content/projetos'
 import { textoSobre } from '~/lib/contraste'
+import { TelaExplodida } from './TelaExplodida'
 
 /**
  * NextProject (DESIGN §6.15): card grande na cor do próximo projeto, nome em `display-xl`;
@@ -11,7 +12,7 @@ import { textoSobre } from '~/lib/contraste'
 export function NextProject({ projeto: p }: { projeto: Projeto }) {
   const cor = p.cor ?? '#121419'
   const claro = textoSobre(cor) === 'preto'
-  const imagem = `/images/projetos/${p.slug}/${p.tipo === 'App' ? 'roda' : 'capa-900'}.webp`
+  const app = p.tipo === 'App'
 
   return (
     <Link
@@ -35,14 +36,21 @@ export function NextProject({ projeto: p }: { projeto: Projeto }) {
           </div>
         </div>
         <div className="relative col-span-12 mt-8 md:col-span-5 md:mt-0">
-          <img
-            src={imagem}
-            alt=""
-            width={p.tipo === 'App' ? 600 : 900}
-            height={p.tipo === 'App' ? 800 : 600}
-            loading="lazy"
-            className="w-full translate-y-6 rounded-card object-cover object-top shadow-[0_24px_50px_rgb(0_0_0/0.35)] transition-transform duration-700 ease-out-expo group-hover:translate-y-0 md:absolute md:inset-x-0 md:top-6 md:h-[calc(100%+40px)]"
-          />
+          {app ? (
+            <TelaExplodida
+              projeto={p}
+              className="mx-auto w-[44%] md:absolute md:inset-0 md:m-auto"
+            />
+          ) : (
+            <img
+              src={`/images/projetos/${p.slug}/capa-900.webp`}
+              alt=""
+              width={900}
+              height={600}
+              loading="lazy"
+              className="w-full translate-y-6 rounded-card object-cover object-top shadow-[0_24px_50px_rgb(0_0_0/0.35)] transition-transform duration-700 ease-out-expo group-hover:translate-y-0 md:absolute md:inset-x-0 md:top-6 md:h-[calc(100%+40px)]"
+            />
+          )}
         </div>
       </div>
     </Link>

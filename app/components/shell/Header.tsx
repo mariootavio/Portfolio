@@ -280,7 +280,7 @@ export function Header() {
                   onClick={() => setAberto(false)}
                   className="flex min-h-16 items-baseline gap-4 border-b border-linha py-4 display-l"
                 >
-                  <span aria-hidden className="label text-rotulo">
+                  <span aria-hidden className="label text-texto-2">
                     0{i + 1}
                   </span>
                   {l.rotulo}

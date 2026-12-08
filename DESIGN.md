@@ -2,6 +2,8 @@
 
 > Fonte da verdade visual. Cores e fontes **só** daqui. Se uma referência ou skill sugerir outra coisa, vale este arquivo (ou uma decisão registrada no `PROGRESSO.md`, que vale sobre ele).
 
+> **Ajuste de 08/12 (pedido do Mario, vale sobre este arquivo):** o visual hacker fica **só nos fundos** (campo de pontos do hero, grade de pontos em CSS, símbolo de pontos de #servicos). Rótulos, botões, tags e textos são padrão: rótulo de seção em Archivo 500 14px sem colchetes nem índice, sem comandos falsos, sem prefixos/sufixos de código, sem cursor piscando, sem colchetes de mira. IBM Plex Mono saiu do site (o `MO_` é SVG). Na home, a grade de 12 linhas visíveis deu lugar à grade de pontos. A seção Stack saiu da home. Detalhes no `PROGRESSO.md`.
+
 ## 1. Conceito: "terminal editorial"
 Base preta, títulos enormes em grotesca condensada, e uma camada fina de interface técnica: grade visível, rótulos em mono com índice, colchetes de mira, cursor azul. O site é de um **dev full-stack que também desenha**, então a interface tem que parecer construída, não decorada.
 
@@ -118,7 +120,7 @@ Quase nenhuma: o escuro não precisa. No claro, cards usam `0 1px 0 var(--color-
 ```
 
 ## 4. Tipografia
-Pacotes: `@fontsource-variable/archivo` (importar `wdth.css`, que traz os eixos `wght` 100–900 e `wdth` 62–125) e `@fontsource/ibm-plex-mono` (400 e 500). Preload do woff2 latin da Archivo no `<head>`. Nenhuma outra fonte.
+Pacotes: `@fontsource-variable/archivo` (importar `wdth.css`, que traz os eixos `wght` 100–900 e `wdth` 62–125) (IBM Plex Mono saiu em 08/12). Preload do woff2 latin da Archivo no `<head>`. Nenhuma outra fonte.
 
 | Utilitário | Fonte | Tamanho | Linha | Peso / largura | Tracking | Uso |
 |---|---|---|---|---|---|---|
@@ -130,9 +132,9 @@ Pacotes: `@fontsource-variable/archivo` (importar `wdth.css`, que traz os eixos 
 | `lead` | sans | 1.125rem → 1.375rem (≥768) | 1.5 | 400 | 0 | subtítulo, máx. 52ch |
 | `body` | sans | 1.0625rem | 1.6 | 400 | 0 | texto corrido, máx. 64ch |
 | `small` | sans | 0.9375rem | 1.5 | 400 | 0 | descrições de card |
-| `label` | mono | 0.75rem | 1.3 | 500, caixa alta | 0.06em | rótulos de seção, metadados |
-| `tag` | mono | 0.8125rem | 1.2 | 400 | 0 | chips de stack |
-| `code` | mono | 0.875rem | 1.6 | 400 | 0 | preloader, palette, 404, ficha técnica |
+| `label` | sans | 0.875rem | 1.35 | 500 | 0 | rótulos de seção (sentence case), metadados |
+| `tag` | sans | 0.8125rem | 1.2 | 450 | 0 | chips de stack |
+| `code` | sans | 0.875rem | 1.6 | 400 | 0 | palette, toasts |
 
 Regras: títulos display **sempre em caixa alta** e sem palavra destacada em outra cor, exceto **uma** palavra por página que pode receber o cursor azul `_` no fim. `text-wrap: balance` nos H2, `pretty` nos parágrafos. Nada de itálico.
 
@@ -257,10 +259,13 @@ public/images/projetos/<slug>/
    desktop/<pagina>-01.webp… (fatias de 1440×~2000, 2x = 2880 de largura)
    mobile/<pagina>-01.webp… (390, 2x)
    telas/<fluxo>-01.webp… (apps)
+   capa-900 (3:2), capa-640 e capa-1280 (4:3, pilha da home) — `npm run capas`
+   camadas/01-fundo, 02-conteudo, 03-acoes, 04-destaque.webp (apps, TelaExplodida) — `npm run camadas`
 public/og/             og-home.png, og-<slug>.png (1200×630)
 public/cv/             mario-otavio-cv.pdf
 ```
 - `npm run images` (o `process-images.mjs` do Amparo adaptado) gera WebP/AVIF e os tamanhos; `npm run slices` (novo) corta as capturas longas em fatias de 2000px.
+- **Camadas da TelaExplodida (apps):** no Figma do app (Amparo app `uq8ZErrErmrt2lCfLPq6j3`, Lava Jato `LQ4b9oAoLUcHCUiNwg57Lg`), separar a tela principal em 4 frames do mesmo tamanho, fundo transparente: `01-fundo` (o fundo da tela, raio 28, sem moldura de celular), `02-conteudo` (cards, textos, listas), `03-acoes` (ações principais: SOS no Amparo, agendar no Lava Jato), `04-destaque` (um elemento solto: notificação/toast). Exportar PNG 2x, salvar em `assets/projetos/<slug>/camadas/` e rodar `npm run camadas` (gera os WebP de 900px e `app/content/camadas.json`). Até lá, o componente mostra placeholders.
 - Foto com cor natural, sem filtro. **Só existe uma foto do Mario, na seção Sobre**, e ela entra depois: até lá, o layout do Sobre funciona sem ela.
 - `alt`: capturas → "Página inicial do site da Cardio Dherma, clínica médica"; fatias seguintes → `alt=""` (decorativas, a primeira descreve).
 

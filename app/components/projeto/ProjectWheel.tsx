@@ -239,7 +239,7 @@ export function ProjectWheel() {
                     />
                     <span
                       className={clsx(
-                        'cantos absolute inset-0 block overflow-hidden rounded-[18px] border',
+                        'absolute inset-0 block overflow-hidden rounded-[18px] border',
                         on ? 'border-transparent' : 'border-azul-claro/12',
                       )}
                       style={{ background: q.cor ?? 'var(--color-grafite)' }}
@@ -251,8 +251,8 @@ export function ProjectWheel() {
                         <i className="size-1.5 rounded-full bg-linha-escura" />
                         <i className="size-1.5 rounded-full bg-linha-escura" />
                         <i className="size-1.5 rounded-full bg-linha-escura" />
-                        <em className="ml-1.5 truncate font-mono text-[10px] text-nevoa not-italic">
-                          projeto/{q.slug}
+                        <em className="ml-1.5 truncate text-[10px] text-nevoa not-italic">
+                          {q.nome}
                         </em>
                       </span>
                       <picture className="absolute inset-x-2.5 top-[34px] bottom-0 block overflow-hidden bg-preto max-md:inset-x-2 max-md:top-7">

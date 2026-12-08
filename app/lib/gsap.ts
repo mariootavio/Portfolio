@@ -1,14 +1,15 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
+import { Draggable } from 'gsap/Draggable'
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
 import { Flip } from 'gsap/Flip'
-import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
 import Lenis from 'lenis'
 
-// Plugins gratuitos desde a 3.13 (DESIGN.md §7). Copiado do Amparo + ScrambleText.
-gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, ScrambleTextPlugin, Flip, useGSAP)
+// Plugins gratuitos desde a 3.13 (DESIGN.md §7). Só os usados: o ScrambleText saiu em 08/12
+// (embaralhar rótulos era estética de terminal); o Draggable entrou com a pilha de projetos.
+gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, Flip, Draggable, useGSAP)
 if (typeof window !== 'undefined') {
   ScrollTrigger.config({ ignoreMobileResize: true })
   // Aba oculta: o ticker (Lenis, roda, campo de pontos, símbolo) dorme até ela voltar.
@@ -23,13 +24,6 @@ export const MQ = {
   desktop: '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
   mobile: '(max-width: 1023.98px) and (prefers-reduced-motion: no-preference)',
   reduce: '(prefers-reduced-motion: reduce)',
-}
-
-/** Caracteres do ScrambleText (DESIGN §7). */
-export const SCRAMBLE = {
-  rotulo: '01_/<>[]',
-  botao: '01_/<>',
-  nome: '01ABCDEFGHIJKLMNOPQRSTUVWXYZ_',
 }
 
 /** Offset do header fixo ao rolar até uma âncora. */
@@ -80,25 +74,4 @@ export function scrollToHash(hash: string) {
   return true
 }
 
-/**
- * Rótulos mono que embaralham ao entrar na tela (DESIGN §7): no máximo 400ms, uma vez por
- * elemento, sempre terminando no texto final. Chamar dentro de um `matchMedia` sem movimento
- * reduzido (com movimento reduzido o texto já está no lugar e nada roda).
- */
-export function scrambleAoEntrar(els: Element[], chars = SCRAMBLE.rotulo) {
-  els.forEach((el) => {
-    const texto = el.textContent ?? ''
-    gsap.to(el, {
-      duration: 0.4,
-      overwrite: true,
-      scrambleText: { text: texto, chars, revealDelay: 0.05, speed: 0.8 },
-      scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-      // Garante o texto final mesmo se a animação for interrompida.
-      onInterrupt: () => {
-        el.textContent = texto
-      },
-    })
-  })
-}
-
-export { Flip, gsap, ScrambleTextPlugin, ScrollTrigger, SplitText, useGSAP }
+export { Draggable, Flip, gsap, ScrollTrigger, SplitText, useGSAP }

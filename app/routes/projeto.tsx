@@ -6,6 +6,7 @@ import { FlowGallery } from '~/components/projeto/FlowGallery'
 import { PhoneJourney } from '~/components/projeto/PhoneJourney'
 import { NextProject } from '~/components/projeto/NextProject'
 import { SiteViewer } from '~/components/projeto/SiteViewer'
+import { TelaExplodida } from '~/components/projeto/TelaExplodida'
 import { Button } from '~/components/ui/Button'
 import { ThemeSection } from '~/components/ui/ThemeSection'
 import { jornada, manifestApp, manifestSite } from '~/content/capturas'
@@ -125,10 +126,12 @@ export default function Projeto({ params }: Route.ComponentProps) {
       largo: true,
       conteudo: temVisualizacao && (
         <>
-          {manifest && <SiteViewer slug={p.slug} manifest={manifest} alt={altDaCaptura(p)} />}
+          {manifest && (
+            <SiteViewer slug={p.slug} nome={p.nome} manifest={manifest} alt={altDaCaptura(p)} />
+          )}
           {etapas.length > 0 && (
             <div id="jornada" className="scroll-mt-[150px]">
-              <h3 className="label text-rotulo">{r.app.jornada}</h3>
+              <h3 className="label text-texto-2">{r.app.jornada}</h3>
               <div className="mt-8">
                 <PhoneJourney slug={p.slug} etapas={etapas} />
               </div>
@@ -136,7 +139,7 @@ export default function Projeto({ params }: Route.ComponentProps) {
           )}
           {app && (
             <div id="telas" className="mt-24 scroll-mt-[150px]">
-              <h3 className="label text-rotulo">{r.app.telas}</h3>
+              <h3 className="label text-texto-2">{r.app.telas}</h3>
               <div className="mt-8">
                 <FlowGallery slug={p.slug} fluxos={app.fluxos} />
               </div>
@@ -178,8 +181,8 @@ export default function Projeto({ params }: Route.ComponentProps) {
 
   return (
     <main id="conteudo" ref={raiz}>
-      {/* Hero do case: título, resumo e metadados. Sem imagem: a captura fica só na visualização
-          (não há capa própria tipo mockup desktop + celular). */}
+      {/* Hero do case: título, resumo e metadados. Sites: sem imagem (a captura fica na
+          visualização). Apps: a TelaExplodida abaixo dos botões (08/12). */}
       <ThemeSection tema="escuro" containerClassName="pt-32 md:pt-36 pb-12 md:pb-16">
         <nav aria-label="Breadcrumb" className="label text-texto-2">
           <ol className="flex flex-wrap gap-2">
@@ -200,12 +203,12 @@ export default function Projeto({ params }: Route.ComponentProps) {
           </ol>
         </nav>
 
-        <p className="mt-12 label text-rotulo">
+        <p className="mt-12 label text-texto-2">
           {numeroProjeto(p.slug)} / {p.tipo} · {p.categoria}
         </p>
         <h1 className="mt-4 display-xl break-words">{p.nome}</h1>
         {p.status === 'em-desenvolvimento' && (
-          <p className="mt-6 inline-flex rounded-md border border-linha px-2 py-1 font-mono text-[11px] text-nevoa">
+          <p className="mt-6 inline-flex rounded-md border border-linha px-2 py-1 tag text-nevoa">
             {r.selo}
           </p>
         )}
@@ -221,8 +224,8 @@ export default function Projeto({ params }: Route.ComponentProps) {
             ] as const
           ).map(([k, v]) => (
             <div key={k} className={k === m.stack ? 'col-span-2 md:col-span-1' : undefined}>
-              <dt className="label text-rotulo">{k}</dt>
-              <dd className="mt-2 code text-texto">{v}</dd>
+              <dt className="label text-texto-2">{k}</dt>
+              <dd className="mt-2 body text-texto">{v}</dd>
             </div>
           ))}
         </dl>
@@ -240,11 +243,21 @@ export default function Projeto({ params }: Route.ComponentProps) {
             </Button>
           )}
         </div>
+
+        {p.tipo === 'App' && (
+          <div
+            data-theme="escuro"
+            className="fundo-pontos mt-14 grid aspect-4/5 place-items-center overflow-clip rounded-media sm:aspect-[2/1]"
+            style={{ backgroundColor: p.cor ?? undefined }}
+          >
+            <TelaExplodida projeto={p} className="w-[46%] sm:w-[17%]" />
+          </div>
+        )}
       </ThemeSection>
 
       {abas.length > 1 && <AnchorTabs abas={abas} />}
 
-      <ThemeSection tema="escuro" grade containerClassName="pt-16 md:pt-24">
+      <ThemeSection tema="escuro" containerClassName="pt-16 md:pt-24">
         {visiveis.map((s) => (
           <SecaoCase key={s.id} id={s.id} titulo={s.titulo} largo={s.largo}>
             {s.conteudo || (

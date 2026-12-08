@@ -4,7 +4,7 @@ import { ProjectTile } from '~/components/projeto/ProjectTile'
 import { Chip } from '~/components/ui/Chip'
 import { SectionLabel } from '~/components/ui/SectionLabel'
 import { ThemeSection } from '~/components/ui/ThemeSection'
-import { paginaProjetos, projetosHome, seoTextos } from '~/content/copy'
+import { paginaProjetos, seoTextos } from '~/content/copy'
 import { projetos } from '~/content/projetos'
 import { contarPorCategoria, ROTULO_CATEGORIA, type Categoria } from '~/content/stack'
 import { initAppear } from '~/lib/appear'
@@ -70,7 +70,7 @@ export default function Projetos() {
     if (c === filtro) return
     if (!prefersReducedMotion())
       estadoFlip.current = Flip.getState(raiz.current!.querySelectorAll('[data-tile]'))
-    setAnuncio(projetosHome.anuncio(CONTAGEM[c]))
+    setAnuncio(paginaProjetos.anuncio(CONTAGEM[c]))
     const v = PARAM[c]
     setParams(v ? { tipo: v } : {}, { replace: true, preventScrollReset: true })
   }
@@ -126,8 +126,7 @@ export default function Projetos() {
 
         <SectionLabel
           className="mt-10"
-          rotulo={paginaProjetos.rotulo}
-          indice={paginaProjetos.indice(projetos.length)}
+          rotulo={`${paginaProjetos.rotulo} · ${paginaProjetos.anuncio(projetos.length)}`}
         />
         <h1 className="mt-10 display-xl">{paginaProjetos.h1}</h1>
         <p className="mt-8 lead text-texto-2">{paginaProjetos.intro}</p>
@@ -149,7 +148,7 @@ export default function Projetos() {
         </p>
 
         {visiveis.length === 0 ? (
-          <p className="mt-12 code text-texto-2">{paginaProjetos.vazio}</p>
+          <p className="mt-12 body text-texto-2">{paginaProjetos.vazio}</p>
         ) : (
           <ul className="mt-12 grid grid-cols-1 gap-x-6 gap-y-16 md:grid-cols-2 xl:grid-cols-3">
             {projetos.map((p, i) => (

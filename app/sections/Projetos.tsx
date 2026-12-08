@@ -1,275 +1,344 @@
 import clsx from 'clsx'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ProjetoCard } from '~/components/projeto/ProjetoCard'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from 'react'
+import { Link } from 'react-router'
+import { TelaExplodida } from '~/components/projeto/TelaExplodida'
 import { Button } from '~/components/ui/Button'
 import { SectionLabel } from '~/components/ui/SectionLabel'
-import { projetosHome } from '~/content/copy'
-import { projetos } from '~/content/projetos'
-import { contarPorCategoria, type Categoria } from '~/content/stack'
-import { getLenis, gsap, ScrollTrigger, scrambleAoEntrar, useGSAP } from '~/lib/gsap'
+import { projetosHome as t } from '~/content/copy'
+import { destaques, type Projeto } from '~/content/projetos'
+import { Draggable, gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from '~/lib/gsap'
+import { useReducedMotion } from '~/lib/useReducedMotion'
 
-const CATEGORIAS: Categoria[] = ['Todos', 'Landing page', 'Institucional', 'App']
-const ROTULO: Record<Categoria, string> = {
-  Todos: projetosHome.filtros.todos,
-  'Landing page': projetosHome.filtros.landing,
-  Institucional: projetosHome.filtros.institucional,
-  App: projetosHome.filtros.app,
+const N = destaques.length
+const TEMPO = 5 // s por projeto no avanço automático
+const LIMITE = 120 // px de arrasto para descartar o card
+const VEL_LIMITE = 0.6 // px/ms: arremesso rápido descarta mesmo com menos de 120px
+const VISIVEIS_ATRAS = 3
+const ROT = [0, -3, 2, -1.5]
+const SOMBRA = [0, 0.28, 0.46, 0.6]
+
+/** Estado visual de um card pela posição na pilha (0 = topo). */
+function estilo(pos: number) {
+  const p = Math.min(pos, VISIVEIS_ATRAS)
+  return {
+    x: 0,
+    y: -16 * p,
+    scale: 1 - 0.04 * p,
+    rotation: ROT[p],
+    autoAlpha: pos <= VISIVEIS_ATRAS ? 1 : 0,
+    zIndex: N - pos,
+  }
 }
-const CONTAGEM = contarPorCategoria()
-const nn = (i: number) => String(i).padStart(2, '0')
-const numeroDe = (slug: string) => projetos.findIndex((p) => p.slug === slug) + 1
-const MQ_PRESO = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
-const LIMITE_ARRASTO = 6
+const MQ_BOLHA = '(hover: hover) and (pointer: fine)'
+const semInscricao = () => () => {}
+const posicao = (i: number, topo: number) => (i - topo + N) % N
+
+/** Mesmo estado em CSS, para o HTML pré-renderizado já sair empilhado. */
+function estiloInicial(pos: number): CSSProperties {
+  const e = estilo(pos)
+  return {
+    transform: `translateY(${e.y}px) scale(${e.scale}) rotate(${e.rotation}deg)`,
+    zIndex: e.zIndex,
+    opacity: e.autoAlpha,
+    visibility: e.autoAlpha ? 'visible' : 'hidden',
+  }
+}
 
 /**
- * Projetos `#projetos` (remodelagem de 08/12): carrossel horizontal dos 13 projetos.
- * - Desktop com movimento: a seção fica presa (sticky, 100svh, mín. 720px) e a rolagem vertical
- *   move o trilho; a altura da seção = tela + distância horizontal. Progresso pelo ScrollTrigger
- *   (sticky + progresso: estável com o Lenis). Setas, ← →, arraste (encaixa no card mais perto) e
- *   cursor-bolha.
- * - Abaixo de 1024px ou com movimento reduzido: trilho com scroll nativo e scroll-snap.
- * - Filtros refazem régua, contador e altura, e voltam ao primeiro card.
+ * Projetos `#projetos` (refeito em 08/12): pilha de cards com até 6 destaques (`destaque` em
+ * `projetos.ts`). Sem pin: altura normal.
+ * - Desktop (≥ 1024): texto nas col 1–5 (rótulo, H2, contador, nome, tipo, resumo, tags, botões e
+ *   setas) e a pilha nas col 6–12 (card 4:3 de até 640px). Abaixo: pilha em cima (4:5), texto embaixo.
+ * - Cards de trás: −16px e −4% por nível, giros −3°/+2°/−1.5°, sombra preta crescente; só 3 atrás.
+ * - Arrastar o card do topo (Draggable): passou de 120px ou foi arremessado → voa de lado (±12°,
+ *   0.45s) e vai para o fim; os outros sobem (0.5s expo). Senão volta com mola.
+ * - Seta/→ avança; seta/← traz o último de volta ao topo. Clique no topo abre o case (arrasto não
+ *   é clique). Barras: a atual enche em 5s e avança; clicar vai ao projeto.
+ * - Avanço automático pausa com mouse ou foco na seção, fora da tela e com a aba oculta (o ticker
+ *   do GSAP dorme). Movimento reduzido: troca por opacidade, sem voo e sem avanço automático.
+ * - Só transform/opacity; a largura do card é lida no resize, nunca por quadro.
  */
 export function Projetos() {
   const raiz = useRef<HTMLElement>(null)
-  const palco = useRef<HTMLDivElement>(null)
-  const janela = useRef<HTMLDivElement>(null)
-  const trilho = useRef<HTMLDivElement>(null)
+  const pilha = useRef<HTMLDivElement>(null)
   const bolha = useRef<HTMLDivElement>(null)
-  const st = useRef<ScrollTrigger | null>(null)
-  const posicoes = useRef<number[]>([])
-  const distancia = useRef(0)
-  const arrasto = useRef<{ x: number; scroll: number; moveu: boolean; id: number } | null>(null)
+  const cards = useRef<(HTMLAnchorElement | null)[]>([])
+  const barras = useRef<(HTMLSpanElement | null)[]>([])
+  const largura = useRef(640)
+  const relogio = useRef<gsap.core.Tween | null>(null)
+  const pausas = useRef(new Set<string>())
+  const focarTopo = useRef(false)
+  const primeira = useRef(true)
 
-  const [filtro, setFiltro] = useState<Categoria>('Todos')
-  const [preso, setPreso] = useState(false)
-  const [atual, setAtualEstado] = useState(0)
-  // O React só muda quando o card atual troca (contador, régua, comando e card ativo), nunca por
-  // quadro de rolagem.
-  const atualRef = useRef(0)
-  const setAtual = useCallback((i: number) => {
-    if (i === atualRef.current) return
-    atualRef.current = i
-    setAtualEstado(i)
-  }, [])
-  const [altura, setAltura] = useState<number | null>(null)
-  const [sobreCard, setSobreCardEstado] = useState(false)
-  const sobreCardRef = useRef(false)
-  const setSobreCard = (v: boolean) => {
-    if (v === sobreCardRef.current) return
-    sobreCardRef.current = v
-    setSobreCardEstado(v)
-  }
-  const [comBolha, setComBolha] = useState(false)
-  const [largo, setLargo] = useState(false)
-
-  const visiveis = useMemo(
-    () => projetos.filter((p) => filtro === 'Todos' || p.tipo === filtro),
-    [filtro],
+  const [topo, setTopoEstado] = useState(0)
+  const topoRef = useRef(0)
+  // Avanço automático e bolha dependem do aparelho: falsos no pré-render, lidos na hidratação.
+  const reduzido = useReducedMotion()
+  const hidratado = useSyncExternalStore(
+    semInscricao,
+    () => true,
+    () => false,
   )
-  const total = visiveis.length
-  const cardAtual = visiveis[Math.min(atual, total - 1)]
+  const auto = hidratado && !reduzido && N > 1
+  const comBolha = useSyncExternalStore(
+    semInscricao,
+    () => window.matchMedia(MQ_BOLHA).matches,
+    () => false,
+  )
+  const [pausado, setPausado] = useState(false)
+  const [carregar, setCarregar] = useState(2) // imagens: topo e próximo; o resto no ocioso
+  const [sobreTopo, setSobreTopo] = useState(false)
 
-  // Modo preso e cursor-bolha dependem do aparelho (só no cliente).
-  useEffect(() => {
-    const mq = window.matchMedia(MQ_PRESO)
-    const fino = window.matchMedia('(hover: hover) and (pointer: fine)')
-    const md = window.matchMedia('(min-width: 768px)')
-    const on = () => {
-      setPreso(mq.matches)
-      setComBolha(fino.matches)
-      setLargo(md.matches)
-    }
-    const t = window.setTimeout(on, 0)
-    mq.addEventListener('change', on)
-    fino.addEventListener('change', on)
-    md.addEventListener('change', on)
-    return () => {
-      md.removeEventListener('change', on)
-      clearTimeout(t)
-      mq.removeEventListener('change', on)
-      fino.removeEventListener('change', on)
-    }
-  }, [])
+  const p = destaques[topo]
 
-  // ── Geometria ──────────────────────────────────────────────────────────
-  const medir = useCallback(() => {
-    const tr = trilho.current
-    if (!tr) return
-    const cards = [...tr.querySelectorAll<HTMLElement>('[data-slot]')]
-    const x0 = cards[0]?.offsetLeft ?? 0
-    posicoes.current = cards.map((c) => c.offsetLeft - x0)
-    distancia.current = posicoes.current.at(-1) ?? 0
-    if (preso && palco.current) setAltura(palco.current.offsetHeight + distancia.current)
-    else setAltura(null)
-  }, [preso])
+  // ── Posiciona a pilha ──────────────────────────────────────────────────────────────────────
+  const posicionar = useCallback(
+    (novo: number, opts: { sai?: number; entra?: number; dir?: number } = {}) => {
+      const reduzido = prefersReducedMotion()
+      const dir = opts.dir ?? -1
+      const w = largura.current
+      cards.current.forEach((el, i) => {
+        if (!el) return
+        const pos = posicao(i, novo)
+        const e = estilo(pos)
+        const sombra = el.querySelector('[data-sombra]')
+        gsap.to(sombra, {
+          opacity: SOMBRA[Math.min(pos, VISIVEIS_ATRAS)],
+          duration: reduzido ? 0 : 0.5,
+          overwrite: true,
+        })
 
-  // Posições guardadas ao montar, ao filtrar, ao redimensionar e em cada refresh do ScrollTrigger:
-  // nada de ler layout por quadro.
-  useLayoutEffect(() => {
-    medir()
-    const ro = new ResizeObserver(medir)
-    if (trilho.current) ro.observe(trilho.current)
-    ScrollTrigger.addEventListener('refreshInit', medir)
-    return () => {
-      ro.disconnect()
-      ScrollTrigger.removeEventListener('refreshInit', medir)
-    }
-  }, [medir, filtro])
+        if (reduzido) {
+          gsap.killTweensOf(el)
+          gsap.set(el, e)
+          if (pos === 0 && (opts.sai !== undefined || opts.entra !== undefined))
+            gsap.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 })
+          return
+        }
 
-  const maisPerto = (x: number) => {
-    const ps = posicoes.current
-    let melhor = 0
-    for (let i = 1; i < ps.length; i++)
-      if (Math.abs(ps[i] - x) < Math.abs(ps[melhor] - x)) melhor = i
-    return melhor
+        if (i === opts.sai) {
+          // Voa de lado e vai para o fim da pilha.
+          gsap.set(el, { zIndex: N + 1 })
+          gsap.to(el, {
+            x: dir * w * 1.25,
+            rotation: dir * 12,
+            duration: 0.45,
+            ease: 'power2.in',
+            overwrite: true,
+            onComplete: () => {
+              gsap.set(el, { ...e, autoAlpha: 0 })
+              if (e.autoAlpha) gsap.to(el, { autoAlpha: 1, duration: 0.3 })
+            },
+          })
+          return
+        }
+        if (i === opts.entra) {
+          // Volta do fim para o topo vindo de lado.
+          gsap.set(el, {
+            x: -w * 1.25,
+            y: 0,
+            scale: 1,
+            rotation: -12,
+            autoAlpha: 1,
+            zIndex: N + 1,
+          })
+          gsap.to(el, {
+            x: 0,
+            rotation: 0,
+            duration: 0.5,
+            ease: 'expo.out',
+            overwrite: true,
+            onComplete: () => gsap.set(el, { zIndex: e.zIndex }),
+          })
+          return
+        }
+        gsap.set(el, { zIndex: e.zIndex })
+        gsap.to(el, { ...e, duration: 0.5, ease: 'expo.out', overwrite: true })
+      })
+    },
+    [],
+  )
+
+  const mudar = useCallback(
+    (novo: number, opts: { sai?: number; entra?: number; dir?: number } = {}) => {
+      if (novo === topoRef.current) return
+      focarTopo.current = !!document.activeElement?.closest('[data-card]')
+      topoRef.current = novo
+      setTopoEstado(novo)
+      posicionar(novo, opts)
+    },
+    [posicionar],
+  )
+
+  const proximo = useCallback(
+    (dir = -1) => {
+      const atual = topoRef.current
+      mudar((atual + 1) % N, { sai: atual, dir })
+    },
+    [mudar],
+  )
+  const anterior = useCallback(() => {
+    const novo = (topoRef.current - 1 + N) % N
+    mudar(novo, { entra: novo })
+  }, [mudar])
+  const irPara = (i: number) => {
+    const atual = topoRef.current
+    if (i === (atual + 1) % N) proximo()
+    else if (i === (atual - 1 + N) % N) anterior()
+    else mudar(i)
   }
 
-  // ── Modo preso: rolagem → trilho (scrub, só translate3d) ────────────────
-  // A seção fica presa por `sticky` (não `pin`): mesmo resultado, sem pin-spacer nem troca para
-  // `fixed`, e estável com o Lenis (decisão de 08/12).
+  // ── Pausas do avanço automático ──────────────────────────────────────────────────────────────
+  const pausar = useCallback((motivo: string, sim: boolean) => {
+    const s = pausas.current
+    if (sim) s.add(motivo)
+    else s.delete(motivo)
+    const parado = s.size > 0
+    relogio.current?.paused(parado)
+    setPausado(parado)
+  }, [])
+
+  // Imagens além do topo e do próximo: no ocioso.
+  useEffect(() => {
+    const ocioso = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200))
+    const cancelar = window.cancelIdleCallback ?? window.clearTimeout
+    const id = ocioso(() => setCarregar(N))
+    return () => cancelar(id)
+  }, [])
+
+  // Relógio da barra atual: 5s e avança. Recomeça a cada troca.
+  useEffect(() => {
+    const fills = barras.current
+    if (!auto) {
+      gsap.set(fills, { scaleX: (i: number) => (i === topo ? 1 : 0) })
+      return
+    }
+    gsap.set(fills, { scaleX: 0 })
+    const tw = gsap.fromTo(
+      fills[topo],
+      { scaleX: 0 },
+      { scaleX: 1, duration: TEMPO, ease: 'none', onComplete: () => proximo() },
+    )
+    tw.paused(pausas.current.size > 0)
+    relogio.current = tw
+    return () => {
+      tw.kill()
+      relogio.current = null
+    }
+  }, [topo, auto, proximo])
+
+  // Foco acompanha o topo quando a troca veio do teclado com o foco num card.
+  useEffect(() => {
+    if (!focarTopo.current) return
+    focarTopo.current = false
+    cards.current[topo]?.focus({ preventScroll: true })
+  }, [topo])
+
+  // ── Montagem: largura, pilha inicial, arrasto, fora da tela ────────────────────────────────
   useGSAP(
     () => {
-      if (!preso || altura === null) return
-      const tr = trilho.current!
-      const tw = gsap.to(tr, {
-        x: () => -distancia.current,
-        ease: 'none',
-        force3D: true,
-        scrollTrigger: {
-          trigger: raiz.current,
-          start: 'top top',
-          end: () => `+=${distancia.current}`,
-          scrub: true,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => setAtual(maisPerto(self.progress * distancia.current)),
-          // `will-change` só enquanto o trilho está preso e se movendo.
-          onToggle: (self) => {
-            tr.style.willChange = self.isActive ? 'transform' : ''
-          },
-        },
+      const el = pilha.current!
+      const medir = () => (largura.current = el.offsetWidth)
+      medir()
+      const ro = new ResizeObserver(medir)
+      ro.observe(el)
+
+      cards.current.forEach((c, i) => {
+        if (!c) return
+        gsap.set(c, { ...estilo(posicao(i, 0)), transformOrigin: '50% 0%' })
       })
-      st.current = tw.scrollTrigger ?? null
-      ScrollTrigger.refresh()
+
+      const st = ScrollTrigger.create({
+        trigger: raiz.current,
+        start: 'top bottom',
+        end: 'bottom top',
+        onToggle: (self) => pausar('fora', !self.isActive),
+      })
+      pausar('fora', !st.isActive)
+
       return () => {
-        tw.scrollTrigger?.kill()
-        tw.kill()
-        st.current = null
-        tr.style.willChange = ''
-        gsap.set(tr, { clearProps: 'transform' })
+        ro.disconnect()
+        st.kill()
       }
     },
-    { dependencies: [preso, altura, filtro], scope: raiz },
+    { scope: raiz },
   )
 
-  // ── Modo nativo: posição do scroll do trilho → card atual ──────────────
+  // Draggable só no card do topo; recriado a cada troca. Em useEffect (e `kill`, não `revert`):
+  // reverter devolveria o transform do card que ainda está voando.
   useEffect(() => {
-    if (preso) return
-    const j = janela.current
-    if (!j) return
-    let raf = 0
-    const on = () => {
-      if (raf) return
-      raf = requestAnimationFrame(() => {
-        raf = 0
-        setAtual(maisPerto(j.scrollLeft))
-      })
-    }
-    j.addEventListener('scroll', on, { passive: true })
-    return () => {
-      cancelAnimationFrame(raf)
-      j.removeEventListener('scroll', on)
-    }
-  }, [preso, filtro, setAtual])
-
-  /** Leva ao card `i`: no modo preso rola a página até a posição dele; no nativo, o trilho. */
-  const irPara = useCallback(
-    (i: number, imediato = false) => {
-      const alvo = Math.max(0, Math.min(i, posicoes.current.length - 1))
-      const x = posicoes.current[alvo] ?? 0
-      if (preso && st.current && distancia.current > 0) {
-        const s = st.current
-        const y = s.start + (x / distancia.current) * (s.end - s.start)
-        const lenis = getLenis()
-        if (lenis)
-          lenis.scrollTo(y, { duration: imediato ? 0 : 0.9, immediate: imediato, force: true })
-        else window.scrollTo({ top: y, behavior: imediato ? 'auto' : 'smooth' })
-      } else {
-        janela.current?.scrollTo({ left: x, behavior: imediato ? 'auto' : 'smooth' })
-      }
-    },
-    [preso],
-  )
-
-  // Filtro novo: volta ao primeiro card.
-  const filtrar = (c: Categoria) => {
-    if (c === filtro) return
-    setFiltro(c)
-    setAtual(0)
-    requestAnimationFrame(() => {
-      if (preso && st.current) irPara(0, true)
-      else janela.current?.scrollTo({ left: 0 })
+    const el = cards.current[topo]
+    const area = pilha.current
+    if (!el || !area || N < 2) return
+    let amostras: { x: number; t: number }[] = []
+    const [d] = Draggable.create(el, {
+      type: 'x',
+      dragClickables: true,
+      minimumMovement: 6,
+      zIndexBoost: false,
+      onPress() {
+        gsap.killTweensOf(el, 'x,rotation')
+      },
+      onDragStart() {
+        area.setAttribute('data-arrastando', '')
+        pausar('arrasto', true)
+        amostras = []
+      },
+      onDrag() {
+        const agora = performance.now()
+        amostras.push({ x: this.x, t: agora })
+        if (amostras.length > 6) amostras.shift()
+        gsap.set(el, { rotation: gsap.utils.clamp(-12, 12, this.x * 0.05) })
+      },
+      onDragEnd() {
+        const a = amostras[0]
+        const b = amostras[amostras.length - 1]
+        const v = a && b && b.t > a.t ? (b.x - a.x) / (b.t - a.t) : 0
+        const passou = Math.abs(this.x) > LIMITE || Math.abs(v) > VEL_LIMITE
+        // O clique que encerra o arrasto não abre o case.
+        setTimeout(() => area.removeAttribute('data-arrastando'), 0)
+        pausar('arrasto', false)
+        if (passou) {
+          const dir = Math.sign(this.x || v) || -1
+          proximo(dir)
+        } else {
+          gsap.to(el, { x: 0, rotation: 0, duration: 0.6, ease: 'elastic.out(1, 0.6)' })
+        }
+      },
     })
-  }
+    return () => {
+      d.kill()
+    }
+  }, [topo, pausar, proximo])
 
-  // ← → do teclado quando o carrossel está na tela.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-      const alvo = e.target instanceof Element ? e.target : null
-      if (
-        alvo?.closest('input, textarea, select, [role="tablist"], [contenteditable="true"], dialog')
-      )
+  // Texto troca com fade + y 12px (0.35s).
+  useGSAP(
+    () => {
+      if (primeira.current) {
+        primeira.current = false
         return
-      const r = palco.current?.getBoundingClientRect()
-      if (!r || r.bottom < window.innerHeight * 0.4 || r.top > window.innerHeight * 0.6) return
-      e.preventDefault()
-      irPara(atual + (e.key === 'ArrowRight' ? 1 : -1))
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [atual, irPara])
+      }
+      const reduzido = prefersReducedMotion()
+      gsap.fromTo(
+        '[data-texto]',
+        { autoAlpha: 0, y: reduzido ? 0 : 12 },
+        { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out', stagger: 0.03 },
+      )
+    },
+    { scope: raiz, dependencies: [topo] },
+  )
 
-  // ── Arraste com o mouse (modo preso): move a página; ao soltar, encaixa ─
-  const onPointerDown = (e: React.PointerEvent) => {
-    if (!preso || e.pointerType !== 'mouse' || e.button !== 0) return
-    arrasto.current = { x: e.clientX, scroll: window.scrollY, moveu: false, id: e.pointerId }
-  }
-  const onPointerMove = (e: React.PointerEvent) => {
-    moverBolha(e)
-    const a = arrasto.current
-    if (!a || !st.current) return
-    const dx = e.clientX - a.x
-    if (!a.moveu && Math.abs(dx) > LIMITE_ARRASTO) {
-      a.moveu = true
-      janela.current?.setPointerCapture(a.id)
-      janela.current?.setAttribute('data-arrastando', '')
-    }
-    if (!a.moveu) return
-    const s = st.current
-    const escala = (s.end - s.start) / Math.max(1, distancia.current)
-    const y = a.scroll - dx * escala
-    const lenis = getLenis()
-    if (lenis) lenis.scrollTo(y, { immediate: true, force: true })
-    else window.scrollTo(0, y)
-  }
-  const soltar = () => {
-    const a = arrasto.current
-    arrasto.current = null
-    if (!a?.moveu) return
-    setTimeout(() => janela.current?.removeAttribute('data-arrastando'), 0)
-    const s = st.current
-    if (!s) return
-    const x = s.progress * distancia.current
-    irPara(maisPerto(x))
-  }
-
-  // ── Cursor-bolha: gsap.quickTo em x/y, só anda com o ponteiro dentro do trilho ──
+  // ── Cursor-bolha (gsap.quickTo), só sobre a pilha e com ponteiro fino ───────────────────────
   const bolhaMov = useRef<{ x: gsap.QuickToFunc; y: gsap.QuickToFunc } | null>(null)
-  const bolhaViva = useRef(false)
-  // Retângulo da janela guardado; a rolagem só o invalida (sem ler layout no scroll).
-  const janelaRect = useRef<DOMRect | null>(null)
+  const caixa = useRef<DOMRect | null>(null)
   useEffect(() => {
     const el = bolha.current
     if (!comBolha || !el) return
@@ -278,7 +347,7 @@ export function Projetos() {
       x: gsap.quickTo(el, 'x', { duration: 0.3, ease: 'power3' }),
       y: gsap.quickTo(el, 'y', { duration: 0.3, ease: 'power3' }),
     }
-    const invalidar = () => (janelaRect.current = null)
+    const invalidar = () => (caixa.current = null)
     window.addEventListener('scroll', invalidar, { passive: true })
     window.addEventListener('resize', invalidar)
     return () => {
@@ -291,268 +360,274 @@ export function Projetos() {
 
   const moverBolha = (e: React.PointerEvent) => {
     const mov = bolhaMov.current
-    if (!comBolha || !mov || e.pointerType !== 'mouse' || !janela.current) return
-    const r = (janelaRect.current ??= janela.current.getBoundingClientRect())
+    if (!mov || e.pointerType !== 'mouse' || !pilha.current) return
+    const novo = !caixa.current
+    const r = (caixa.current ??= pilha.current.getBoundingClientRect())
     const x = e.clientX - r.left
     const y = e.clientY - r.top
-    if (!bolhaViva.current) {
-      // Começa na posição do mouse ao entrar, nunca no canto da tela.
+    if (novo && !bolha.current?.hasAttribute('data-viva')) {
       mov.x(x, x)
       mov.y(y, y)
-      bolhaViva.current = true
       bolha.current?.setAttribute('data-viva', '')
     } else {
       mov.x(x)
       mov.y(y)
     }
-    setSobreCard(!!(e.target as Element).closest('[data-card]'))
+    const sobre = !!(e.target as Element).closest('[data-topo]')
+    setSobreTopo((v) => (v === sobre ? v : sobre))
   }
   const esconderBolha = () => {
-    bolhaViva.current = false
-    janelaRect.current = null
+    caixa.current = null
     bolha.current?.removeAttribute('data-viva')
   }
-
-  useGSAP(
-    () => {
-      const q = gsap.utils.selector(raiz)
-      const mm = gsap.matchMedia()
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        scrambleAoEntrar(q('[data-scramble]'))
-      })
-      return () => mm.revert()
-    },
-    { scope: raiz },
-  )
 
   const seta =
     'btn-fill btn-secondary grid size-12 place-items-center rounded-sm disabled:pointer-events-none disabled:opacity-30'
 
   return (
+    // Teclas ← → e pausas valem na seção inteira (setas, barras, botões e card do topo).
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <section
       ref={raiz}
       id="projetos"
       data-theme="escuro"
       aria-roledescription="carrossel"
-      aria-label={projetosHome.ariaCarrossel}
-      className="relative z-10 -mt-7 rounded-t-[28px] bg-fundo text-texto md:-mt-12 md:rounded-t-section"
-      style={altura !== null ? { height: altura } : undefined}
+      aria-label={t.ariaCarrossel}
+      className="fundo-pontos relative z-10 -mt-12 rounded-t-section bg-fundo text-texto"
+      onPointerEnter={(e) => e.pointerType === 'mouse' && pausar('mouse', true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && pausar('mouse', false)}
+      onFocus={() => pausar('foco', true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) pausar('foco', false)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault()
+          proximo()
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault()
+          anterior()
+        }
+      }}
     >
-      <div
-        ref={palco}
-        className={clsx(
-          'relative flex flex-col overflow-clip rounded-t-[inherit]',
-          preso ? 'sticky top-0 h-[max(720px,100svh)] pb-10' : 'pt-[clamp(64px,7vw,104px)] pb-14',
-        )}
-      >
-        {/* Grade de 12 colunas em #16191f */}
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="container-site grid h-full grid-cols-12 gap-4 md:gap-6">
-            {Array.from({ length: 12 }, (_, i) => (
-              <span
-                key={i}
-                className={clsx(
-                  'h-full border-l border-[#16191f]',
-                  i % 3 !== 0 && 'max-md:border-transparent',
-                )}
-              />
-            ))}
-          </div>
-        </div>
+      <div className="container-site grid grid-cols-12 gap-x-4 gap-y-10 py-[clamp(72px,8vw,128px)] md:gap-x-6 lg:items-center lg:gap-y-8">
+        {/* Rótulo + H2 */}
+        <header className="col-span-12 lg:col-span-5 lg:row-start-1 lg:self-end">
+          <SectionLabel rotulo={t.rotulo} />
+          <h2
+            id="projetos-titulo"
+            className="mt-6 font-display text-[clamp(3rem,6.4vw,6.5rem)] leading-[0.86] font-extrabold uppercase [font-stretch:62%]"
+          >
+            {t.h2}
+          </h2>
+        </header>
 
-        <div className={clsx('relative container-site', preso && 'pt-[104px]')}>
-          <SectionLabel rotulo={projetosHome.rotulo} indice={projetosHome.indiceCarrossel} />
-
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-            <h2 className="font-display text-[clamp(3.5rem,8vw,8rem)] leading-[0.85] font-extrabold uppercase [font-stretch:62%]">
-              {projetosHome.h2}
-              <sup className="mt-[0.4em] ml-2 inline-block align-top font-mono text-[clamp(14px,1.4vw,20px)] font-normal tracking-normal text-azul-claro normal-case [font-stretch:100%]">
-                ({total})
-              </sup>
-            </h2>
-            <div className="flex items-center gap-4">
-              <p
-                aria-live="polite"
-                className="flex items-center gap-1 font-mono text-[13px] text-nevoa tabular-nums"
-              >
-                <span className="inline-block h-[1.3em] overflow-clip">
+        {/* Pilha */}
+        <div className="col-span-12 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
+          <div
+            ref={pilha}
+            data-cursor-oculto={comBolha ? '' : undefined}
+            onPointerMove={comBolha ? moverBolha : undefined}
+            onPointerLeave={comBolha ? esconderBolha : undefined}
+            onClickCapture={(e) => {
+              if (pilha.current?.hasAttribute('data-arrastando')) {
+                e.preventDefault()
+                e.stopPropagation()
+              }
+            }}
+            className="relative mx-auto mt-12 aspect-4/5 w-full max-w-[640px] lg:aspect-4/3"
+          >
+            {destaques.map((q, i) => {
+              const pos = posicao(i, topo)
+              const ehTopo = pos === 0
+              return (
+                <Link
+                  key={q.slug}
+                  ref={(el) => {
+                    cards.current[i] = el
+                  }}
+                  to={`/projetos/${q.slug}`}
+                  draggable={false}
+                  data-card
+                  data-topo={ehTopo ? '' : undefined}
+                  aria-hidden={ehTopo ? undefined : true}
+                  inert={!ehTopo || undefined}
+                  tabIndex={ehTopo ? 0 : -1}
+                  aria-label={`${t.verProjeto}: ${q.nome}`}
+                  style={estiloInicial(posicao(i, 0))}
+                  className="group absolute inset-0 block touch-pan-y overflow-clip rounded-[24px] outline-offset-4 [will-change:transform] select-none"
+                >
+                  <Card projeto={q} ativo={ehTopo} carregar={pos < carregar} />
                   <span
-                    key={atual}
-                    className="block animate-[contador_0.5s_cubic-bezier(.7,0,.3,1)] text-branco motion-reduce:animate-none"
-                  >
-                    {nn(Math.min(atual, total - 1) + 1)}
-                  </span>
-                </span>
-                <span>/ {nn(total)}</span>
-              </p>
-              <button
-                type="button"
-                aria-label={projetosHome.setas.anterior}
-                disabled={atual <= 0}
-                onClick={() => irPara(atual - 1)}
-                className={seta}
-              >
-                <ArrowLeft aria-hidden className="size-5" />
-              </button>
-              <button
-                type="button"
-                aria-label={projetosHome.setas.proximo}
-                disabled={atual >= total - 1}
-                onClick={() => irPara(atual + 1)}
-                className={seta}
-              >
-                <ArrowRight aria-hidden className="size-5" />
-              </button>
-            </div>
-          </div>
+                    data-sombra
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 bg-preto"
+                    style={{ opacity: SOMBRA[Math.min(posicao(i, 0), VISIVEIS_ATRAS)] }}
+                  />
+                </Link>
+              )
+            })}
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-            <div
-              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-              role="group"
-              aria-label="Filtrar projetos"
-              className="flex flex-wrap gap-1"
-            >
-              {CATEGORIAS.map((c) => {
-                const on = c === filtro
-                return (
-                  <button
-                    key={c}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => filtrar(c)}
-                    className={clsx(
-                      'inline-flex min-h-9 items-center rounded-lg px-3 py-2 font-mono text-[13px] transition-colors duration-250',
-                      on ? 'bg-[#16191f] text-branco' : 'text-nevoa hover:text-branco',
-                    )}
-                  >
-                    {on && <span className="mr-1 text-azul-claro">--</span>}
-                    {ROTULO[c]}
-                    <i className="ml-1.5 text-[#7a808a] not-italic">{CONTAGEM[c]}</i>
-                  </button>
-                )
-              })}
-            </div>
-            {cardAtual && (
-              <p className="hidden truncate font-mono text-[13px] text-nevoa md:block">
-                <b className="font-normal text-azul-claro">$</b>
-                {projetosHome
-                  .comandoAtual(nn(numeroDe(cardAtual.slug)), cardAtual.slug)
-                  .replace(/^\$/, '')}
-              </p>
+            {comBolha && (
+              <div
+                ref={bolha}
+                aria-hidden
+                className="pointer-events-none absolute top-0 left-0 z-20 size-[88px]"
+              >
+                <span
+                  className={clsx(
+                    'grid size-full scale-0 place-items-center rounded-full text-sm font-medium transition-[scale,background-color,color] duration-[350ms,250ms,250ms] ease-[cubic-bezier(.16,1,.3,1)] [[data-viva]>&]:scale-100',
+                    sobreTopo ? 'bg-branco text-preto' : 'bg-azul text-branco',
+                  )}
+                >
+                  {sobreTopo ? t.bolha.ver : t.bolha.arraste}
+                </span>
+              </div>
             )}
           </div>
-        </div>
 
-        {/* Trilho */}
-        {/* O arraste é atalho do mouse; com teclado, Tab passa pelos cards e as setas navegam. */}
-        {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions */}
-        <div
-          ref={janela}
-          data-cursor-oculto={comBolha || undefined}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={soltar}
-          onPointerCancel={soltar}
-          onPointerLeave={esconderBolha}
-          onClickCapture={(e) => {
-            if (janela.current?.hasAttribute('data-arrastando')) {
-              e.preventDefault()
-              e.stopPropagation()
-            }
-          }}
-          className={clsx(
-            'relative mt-8 select-none',
-            preso
-              ? 'min-h-0 flex-1 overflow-clip data-arrastando:cursor-grabbing'
-              : 'snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden',
-          )}
-        >
-          <div
-            ref={trilho}
-            className="flex w-max gap-4 px-[max(var(--gutter),calc((100vw-var(--container))/2))]"
-          >
-            {visiveis.map((p, i) => (
-              <div
-                key={p.slug}
-                className={clsx(
-                  'shrink-0 snap-start [scroll-margin-inline-start:max(var(--gutter),calc((100vw-var(--container))/2))]',
-                  preso
-                    ? 'w-[clamp(280px,calc((max(720px,100svh)-650px)*1.4545),520px)]'
-                    : 'w-[84vw] md:w-[min(60vw,520px)]',
-                )}
-                data-slot
-              >
-                <ProjetoCard
-                  projeto={p}
-                  numero={numeroDe(p.slug)}
-                  atual={i === atual}
-                  apagar={largo}
-                  preso={preso}
-                  prioridade={i < 2}
-                  onFocus={() => {
-                    if (i !== atual) irPara(i)
-                  }}
-                />
-              </div>
-            ))}
-          </div>
-
-          {comBolha && (
-            <div
-              ref={bolha}
-              aria-hidden
-              className={clsx('pointer-events-none absolute top-0 left-0 z-10 size-[88px]')}
-            >
-              <span
-                className={clsx(
-                  'grid size-full scale-0 place-items-center rounded-full font-mono text-xs transition-[scale,background-color,color] duration-[350ms,250ms,250ms] ease-[cubic-bezier(.16,1,.3,1)] [[data-viva]>&]:scale-100',
-                  sobreCard ? 'bg-branco text-preto' : 'bg-azul text-branco',
-                )}
-              >
-                {sobreCard ? projetosHome.bolha.ver : projetosHome.bolha.arraste}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Régua + dica */}
-        <div className="relative container-site mt-7 flex items-end gap-4">
-          <ol
-            aria-hidden
-            className="relative flex h-[22px] flex-1 items-end justify-between after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-[#1b1f27]"
-          >
-            {visiveis.map((p, i) => (
-              <li
-                key={p.slug}
-                className={clsx(
-                  'w-px transition-[height,background-color] duration-300',
-                  i === atual
-                    ? 'h-[22px] bg-azul-claro'
-                    : i < atual
-                      ? 'h-2 bg-[#4a5060]'
-                      : 'h-2 bg-[#2a2f3a]',
-                )}
-              />
+          {/* Barras: a atual enche em 5s; clicar vai ao projeto. */}
+          <ol className="mx-auto mt-6 flex w-full max-w-[640px] gap-2">
+            {destaques.map((q, i) => (
+              <li key={q.slug} className="flex-1">
+                <button
+                  type="button"
+                  aria-label={t.irPara(i + 1, q.nome)}
+                  aria-current={i === topo ? 'true' : undefined}
+                  onClick={() => irPara(i)}
+                  className="group/barra flex h-11 w-full items-center"
+                >
+                  <span
+                    className={clsx(
+                      'relative h-0.5 w-full overflow-clip rounded-full transition-colors group-hover/barra:bg-[#4a5060]',
+                      i === topo ? 'bg-[#3a404c]' : 'bg-[#22262f]',
+                    )}
+                  >
+                    <span
+                      ref={(el) => {
+                        barras.current[i] = el
+                      }}
+                      className="absolute inset-0 origin-left scale-x-0 bg-azul-claro"
+                      style={i === 0 ? { transform: 'scaleX(1)' } : undefined}
+                    />
+                  </span>
+                </button>
+              </li>
             ))}
           </ol>
-          <p className="hidden font-mono text-xs whitespace-nowrap text-nevoa md:block">
-            {projetosHome.dica}
-          </p>
         </div>
 
-        {/* Rodapé da seção */}
-        <div
-          className={clsx(
-            'relative container-site mt-[22px] flex flex-col gap-4 md:flex-row md:items-center md:justify-between',
-          )}
-        >
-          <p className="font-mono text-xs text-texto-2">{projetosHome.rodape}</p>
-          <Button href="/projetos" variant="secondary" className="max-md:w-full">
-            {projetosHome.verTodos}
-          </Button>
+        {/* Projeto atual */}
+        <div className="col-span-12 lg:col-span-5 lg:row-start-2 lg:self-start">
+          <p className="text-[15px] text-texto-2 tabular-nums">{t.contador(topo + 1, N)}</p>
+          <div className="mt-5 min-h-[216px]">
+            <h3 data-texto className="h3">
+              {p.nome}
+            </h3>
+            <p data-texto className="mt-2 label text-texto-2">
+              {p.tipo} · {p.categoria}
+            </p>
+            <p data-texto className="mt-4 line-clamp-2 body max-w-[46ch] text-texto-2">
+              {p.resumo}
+            </p>
+            <ul data-texto className="mt-5 flex flex-wrap gap-2">
+              {p.status === 'em-desenvolvimento' && (
+                <li className="inline-flex h-7 items-center rounded-lg border border-azul/60 px-2 tag text-azul-claro">
+                  {t.selo}
+                </li>
+              )}
+              {p.stack.slice(0, 4).map((s) => (
+                <li
+                  key={s}
+                  className="inline-flex h-7 items-center rounded-lg border border-linha px-2 tag text-texto-2"
+                >
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Button href={`/projetos/${p.slug}`}>{t.verProjeto}</Button>
+            <Button href="/projetos" variant="secondary">
+              {t.verTodos}
+            </Button>
+          </div>
+
+          <div className="mt-8 flex items-center gap-3">
+            <button type="button" className={seta} aria-label={t.setas.anterior} onClick={anterior}>
+              <ArrowLeft aria-hidden className="relative size-5" />
+            </button>
+            <button
+              type="button"
+              className={seta}
+              aria-label={t.setas.proximo}
+              onClick={() => proximo()}
+            >
+              <ArrowRight aria-hidden className="relative size-5" />
+            </button>
+          </div>
         </div>
       </div>
+
+      <p className="sr-only" aria-live={auto && !pausado ? 'off' : 'polite'} aria-atomic>
+        {t.anuncio(topo + 1, N, p.nome)}
+      </p>
     </section>
+  )
+}
+
+/** Conteúdo do card: cor do projeto com pontos, mídia e rodapé com nome e categoria. */
+function Card({
+  projeto: p,
+  ativo,
+  carregar,
+}: {
+  projeto: Projeto
+  ativo: boolean
+  carregar: boolean
+}) {
+  const base = `/images/projetos/${p.slug}/capa`
+  return (
+    <span
+      className="fundo-pontos absolute inset-0 block"
+      style={{ backgroundColor: p.cor ?? '#121419', ['--ponto' as string]: 'rgb(0 0 0 / 0.16)' }}
+    >
+      {p.tipo === 'App' ? (
+        <span className="absolute inset-x-0 top-0 bottom-[18%] grid place-items-center">
+          <TelaExplodida projeto={p} ativo={ativo} className="w-[40%] lg:w-[27%]" />
+        </span>
+      ) : (
+        carregar && (
+          <span className="absolute inset-x-[6%] top-[7%] bottom-0 overflow-clip rounded-t-[14px] bg-preto">
+            <picture>
+              <source
+                type="image/avif"
+                srcSet={`${base}-640.avif 640w, ${base}-1280.avif 1280w`}
+                sizes="(min-width: 1024px) 560px, 88vw"
+              />
+              <img
+                src={`${base}-640.webp`}
+                srcSet={`${base}-640.webp 640w, ${base}-1280.webp 1280w`}
+                sizes="(min-width: 1024px) 560px, 88vw"
+                alt=""
+                width={640}
+                height={480}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                className="size-full object-cover object-top transition-transform duration-[600ms] ease-out-expo group-hover:scale-[1.03]"
+              />
+            </picture>
+          </span>
+        )
+      )}
+      <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-linear-to-t from-preto/85 via-preto/50 to-transparent px-6 pt-16 pb-6 text-branco">
+        <span className="h3">{p.nome}</span>
+        <span className="text-sm text-branco/70">
+          {p.tipo} · {p.categoria}
+        </span>
+      </span>
+    </span>
   )
 }
