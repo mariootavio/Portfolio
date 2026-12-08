@@ -3,7 +3,11 @@ import { Bracketed } from '~/components/ui/Bracketed'
 import { projetosHome } from '~/content/copy'
 import type { Projeto } from '~/content/projetos'
 
-type Props = { projeto: Projeto; numero: number }
+type Props = {
+  projeto: Projeto
+  numero: number
+  /** 1ª linha da grade (acima da dobra). */ eager?: boolean
+}
 
 /**
  * ProjectTile (DESIGN §6.7): capa 3:2 em `Bracketed`, `03 /` + "Tipo · Categoria", título, resumo
@@ -11,7 +15,7 @@ type Props = { projeto: Projeto; numero: number }
  * e cobre o card pelo `::after` (um único link por card para o leitor de tela).
  * Os apps não têm capa de site: usam o card da roda (celular sobre preto, `contain`).
  */
-export function ProjectTile({ projeto: p, numero }: Props) {
+export function ProjectTile({ projeto: p, numero, eager }: Props) {
   const app = p.tipo === 'App'
   const base = `/images/projetos/${p.slug}/${app ? 'roda' : 'capa'}`
   return (
@@ -19,13 +23,20 @@ export function ProjectTile({ projeto: p, numero }: Props) {
       <Bracketed>
         <div className="aspect-3/2 overflow-hidden rounded-media bg-preto">
           <picture>
-            <source type="image/avif" srcSet={`${base}.avif`} />
+            <source
+              type="image/avif"
+              srcSet={app ? `${base}.avif` : `${base}-900.avif 900w, ${base}.avif 1800w`}
+              sizes="(min-width: 1280px) 30vw, (min-width: 768px) 46vw, 92vw"
+            />
             <img
-              src={`${base}.webp`}
+              src={`${base}${app ? '' : '-900'}.webp`}
+              srcSet={app ? undefined : `${base}-900.webp 900w, ${base}.webp 1800w`}
+              sizes="(min-width: 1280px) 30vw, (min-width: 768px) 46vw, 92vw"
               alt=""
               width={app ? 600 : 1800}
               height={app ? 800 : 1200}
-              loading="lazy"
+              loading={eager ? 'eager' : 'lazy'}
+              fetchPriority={eager ? 'high' : undefined}
               className={`size-full transition-transform duration-700 ease-out-expo group-hover:scale-[1.03] ${app ? 'object-contain' : 'object-cover object-top'}`}
             />
           </picture>

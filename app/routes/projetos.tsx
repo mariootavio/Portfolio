@@ -129,15 +129,10 @@ export default function Projetos() {
           rotulo={paginaProjetos.rotulo}
           indice={paginaProjetos.indice(projetos.length)}
         />
-        <h1 data-lines className="mt-10 display-xl">
-          {paginaProjetos.h1}
-        </h1>
-        <p data-appear className="mt-8 lead text-texto-2">
-          {paginaProjetos.intro}
-        </p>
+        <h1 className="mt-10 display-xl">{paginaProjetos.h1}</h1>
+        <p className="mt-8 lead text-texto-2">{paginaProjetos.intro}</p>
 
         <div
-          data-appear
           className="mt-14 flex flex-wrap gap-2 md:mt-20"
           // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
           role="group"
@@ -159,7 +154,7 @@ export default function Projetos() {
           <ul className="mt-12 grid grid-cols-1 gap-x-6 gap-y-16 md:grid-cols-2 xl:grid-cols-3">
             {projetos.map((p, i) => (
               <li key={p.slug} data-tile hidden={!visiveis.includes(p)} className="px-2">
-                <ProjectTile projeto={p} numero={i + 1} />
+                <ProjectTile projeto={p} numero={i + 1} eager={i < 3} />
               </li>
             ))}
           </ul>

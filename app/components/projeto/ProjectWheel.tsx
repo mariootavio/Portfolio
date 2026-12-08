@@ -223,7 +223,10 @@ export function ProjectWheel() {
                     )}
                     style={{ background: q.cor ?? 'var(--color-grafite)' }}
                   >
-                    <span className="absolute inset-x-2.5 top-2.5 z-[2] flex h-6 items-center gap-[5px] rounded-t-lg bg-grafite px-2.5 max-md:inset-x-2 max-md:top-2 max-md:h-5">
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-2.5 top-2.5 z-[2] flex h-6 items-center gap-[5px] rounded-t-lg bg-grafite px-2.5 max-md:inset-x-2 max-md:top-2 max-md:h-5"
+                    >
                       <i className="size-1.5 rounded-full bg-linha-escura" />
                       <i className="size-1.5 rounded-full bg-linha-escura" />
                       <i className="size-1.5 rounded-full bg-linha-escura" />

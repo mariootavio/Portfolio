@@ -43,7 +43,7 @@ export function Sobre() {
 
         // Bio letra por letra, presa ao scroll.
         const bio = q('[data-bio]')[0]
-        const split = SplitText.create(bio, { type: 'words,chars' })
+        const split = SplitText.create(bio, { type: 'words,chars', aria: 'none' })
         gsap.fromTo(
           split.chars,
           { opacity: 0.15 },
@@ -92,10 +92,13 @@ export function Sobre() {
         <div className="col-span-12 lg:col-span-7">
           <p
             data-bio
+            aria-hidden
             className="font-sans text-[clamp(1.375rem,2.1vw,2rem)] leading-[1.35] font-normal text-pretty"
           >
             {sobre.bio}
           </p>
+          {/* O texto animado letra por letra fica escondido do leitor de tela; ele lê esta cópia. */}
+          <p className="sr-only">{sobre.bio}</p>
           <p data-appear className="mt-10 body text-texto-2">
             {destaqueAntes}
             <span className="text-azul-claro">{GRUPO}</span>

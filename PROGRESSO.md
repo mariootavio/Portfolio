@@ -5,9 +5,7 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Prompt 13 pronto: case de app com a Jornada (celular grudado + etapas + progresso) e as Telas por fluxo com lightbox, para o Amparo (app) e o Lava Jato Carlinhos.
-**Pendente do Mario:** os textos dos cases (COPY §4.3).
-Próximo passo: **prompt 14 (404, SEO, performance e deploy)**.
+Prompt 14 quase completo: 404 final, SEO (sitemap, robots, llms.txt, manifest, JSON-LD `Person`/`ItemList`/`CreativeWork`), acessibilidade e performance revisadas. **Falta o deploy** (precisa do seu login na Netlify) e, depois dele, medir o Lighthouse no endereço real.
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -33,7 +31,7 @@ Próximo passo: **prompt 14 (404, SEO, performance e deploy)**.
 | 11 | Página /projetos | lista + filtros | ✅ |
 | 12 | Case de site | `/projetos/:slug` + SiteViewer | ✅ |
 | 13 | Case de app | PhoneJourney + FlowGallery + Lightbox | ✅ |
-| 14 | 404, SEO, performance e deploy | auditoria final | ⬜ |
+| 14 | 404, SEO, performance e deploy | auditoria final | 🟨 (falta deploy) |
 
 Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardando revisão do Mario
 
@@ -216,6 +214,46 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **Amparo (app):** selo `EM DESENVOLVIMENTO · TCC 2026` e "Acessar site ↗" leva para a landing (`lp.amparo-sos.com.br`), o único link externo. Nada de link para o app ou para o Figma.
 - **Vídeo do protótipo:** não há `video.mp4` nos apps, então o bloco não aparece.
 - Moldura do celular própria (`PhoneFrame`: raio 44, borda 10px `grafite`).
+
+### Prompt 14 (08/12)
+- **404:** `404_` em `display-hero` com o cursor azul, comando `$ cd <rota>` com a rota digitada, botões e a dica; `noindex`. A Netlify serve `404.html` com status 404 de verdade (sem redirect de SPA).
+- **SEO:** `sitemap.xml` (15 rotas, sem `/kit` e `/404`), `llms.txt` (bio + 13 cases) e a linha `Sitemap:` no `robots.txt` são gerados no `postbuild` a partir de `projetos.ts`; `manifest.webmanifest`; JSON-LD `Person` na home (cargo, cidade, UNIRP, Prime2B, LinkedIn e GitHub).
+- **Acessibilidade (Lighthouse 100 em todas as páginas):** a bio animada letra por letra deixou de ter `aria-label` num `<p>` (o leitor de tela lê uma cópia `sr-only`); o "navegador" dos cards da roda ficou `aria-hidden` (o nome do link agora bate com o que é lido).
+- **Performance:**
+  - o three.js (DitherField) só carrega no **desktop com mouse, depois do primeiro movimento**; no toque e no mobile fica o PNG. Isso derrubou o TBT da home no mobile de 7,4s para 0,15s;
+  - capas em 900px (`npm run capas`) com `srcset` nos cards, no "Próximo projeto" e na prévia do índice; as 3 primeiras capas de `/projetos` sem lazy;
+  - o topo de `/projetos` e dos cases não tem mais animação de entrada (ela re-renderizava o texto e atrasava o LCP).
+- **Lighthouse local** (build de produção, servidor com gzip):
+
+  | Página | Mobile (perf · a11y · BP · SEO) | Desktop |
+  |---|---|---|
+  | `/` | 80 · 100 · 100 · 100 | 98 · 100 · 100 · 100 |
+  | `/projetos` | 82 · 100 · 100 · 100 | 99 · 100 · 100 · 100 |
+  | case de site (Vision2B) | 76 · 100 · 100 · 100 | 99 · 100 · 100 · 100 |
+  | case de app (Lava Jato) | 85 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+
+  CLS ≤ 0,016 em tudo. **Performance mobile abaixo de 90:** no 4G lento simulado, a fonte Archivo (88 KB) e o JavaScript (React + GSAP, ~190 KB comprimidos) disputam banda com o CSS e a primeira pintura fica em ~2,9s. Medir de novo no endereço da Netlify (HTTP/2 + brotli + CDN). Se continuar abaixo de 90, os próximos passos são: recortar a fonte só com os caracteres usados (~40 KB) e carregar os plugins do GSAP por seção.
+- **`vite preview`** entrega o HTML da home para URLs sem barra no fim (`/projetos`), o que gerava um falso erro de hidratação e "canonical duplicado" no Lighthouse. A Netlify serve a página certa. Para testar o build localmente, use URLs com barra no fim ou `npx serve build/client`.
+- **check-grid:** os únicos itens fora do container são intencionais (texto `sr-only`, cards da roda que sangram a borda e a folga de 16px do hover nas linhas do índice).
+
+## Pendências finais (Mario)
+- [ ] **Deploy na Netlify** (passos abaixo) e testar o `*.netlify.app` num celular real.
+- [ ] Textos dos cases (COPY §4.3): hoje nenhum case tem Visão geral, Desafio, O que eu fiz, Ferramentas ou Resultado.
+- [ ] Conferir as cores de marca extraídas no prompt 01 (o COPY §4.2 ainda marca `[PREENCHER]`).
+- [ ] `[CONFIRMAR]` do texto "sem case" das tecnologias com 0 projeto (COPY §2.6).
+- [ ] Foto do Sobre (`public/images/eu/sobre.webp` + `TEM_FOTO = true`).
+- [ ] Domínio (abaixo) e trocar `SITE_URL` em `app/lib/config.ts`.
+- [ ] Textos que escrevi e não estavam no COPY: "Filtrar projetos", "Seções do projeto", "Fechar", "Tela anterior", "Próxima tela" (rótulos para leitor de tela).
+- [ ] Botão de pausa do hero (saiu a pedido; WCAG 2.2.2) e o vídeo dos protótipos dos apps (opcional).
+
+### Como publicar na Netlify
+1. Entrar em app.netlify.com (com o GitHub `mariootavio`) → **Add new site → Import an existing project → GitHub** → escolher `mariootavio/Portfolio`.
+2. Build: a Netlify lê o `netlify.toml` (`npm run build`, publish `build/client`, Node 22). Só confirmar e clicar em **Deploy**.
+3. Em **Site configuration → Change site name**, usar `mariootavio` para o endereço ficar `mariootavio.netlify.app` (é o `SITE_URL` atual). Se o nome estiver ocupado, trocar o `SITE_URL` e rodar `npm run og`.
+4. Cada push na `main` publica sozinho.
+
+### Domínio (quando comprar)
+Netlify → **Domain management → Add a domain** → seguir o assistente: ou trocar os nameservers do registro (Registro.br etc.) para os da Netlify, ou criar um `CNAME www → mariootavio.netlify.app` e o registro `A`/`ALIAS` do domínio raiz que a Netlify indicar. O HTTPS (Let's Encrypt) sai sozinho. Depois trocar `SITE_URL` em `app/lib/config.ts`, rodar `npm run og` e fazer push.
 
 ## Plano da seção atual
 **Prompt 13 · case de app**

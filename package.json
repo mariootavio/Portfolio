@@ -18,7 +18,8 @@
     "icons": "node scripts/build-icons.mjs",
     "campo": "node scripts/build-campo.mjs",
     "check:stack": "node scripts/check-stack.mjs",
-    "og": "node scripts/build-og.mjs"
+    "og": "node scripts/build-og.mjs",
+    "capas": "node scripts/build-capas.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

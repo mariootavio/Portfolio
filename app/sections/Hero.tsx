@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ProjectWheel } from '~/components/projeto/ProjectWheel'
 import { Button } from '~/components/ui/Button'
 import { CampoEstatico } from '~/components/three/campo'
-import { podeTer3D } from '~/lib/tres'
+import { quandoPuder3D } from '~/lib/tres'
 import { GridLines } from '~/components/ui/GridLines'
 import { NomeRolante } from '~/components/ui/NomeRolante'
 import { Papeis } from '~/components/ui/Papeis'
@@ -57,13 +57,15 @@ export function Hero() {
   // DitherField depois da abertura (fora do caminho crítico).
   useEffect(() => {
     let vivo = true
+    const espera = quandoPuder3D()
     void introStart.then(() => {
       if (!vivo) return
       setPng(true)
-      if (podeTer3D()) setTres(true)
+      void espera.promessa.then(() => vivo && setTres(true))
     })
     return () => {
       vivo = false
+      espera.cancelar()
     }
   }, [])
 

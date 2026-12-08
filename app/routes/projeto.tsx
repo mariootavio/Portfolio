@@ -154,22 +154,15 @@ export default function Projeto({ params }: Route.ComponentProps) {
         <p className="mt-12 label text-rotulo">
           {numeroProjeto(p.slug)} / {p.tipo} · {p.categoria}
         </p>
-        <h1 data-lines className="mt-4 display-xl break-words">
-          {p.nome}
-        </h1>
+        <h1 className="mt-4 display-xl break-words">{p.nome}</h1>
         {p.status === 'em-desenvolvimento' && (
           <p className="mt-6 inline-flex rounded-md border border-linha px-2 py-1 font-mono text-[11px] text-nevoa">
             {caseRotulos.selo}
           </p>
         )}
-        <p data-appear className="mt-6 lead text-texto-2">
-          {p.resumo}
-        </p>
+        <p className="mt-6 lead text-texto-2">{p.resumo}</p>
 
-        <dl
-          data-appear-stagger
-          className="mt-12 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-linha pt-6 md:grid-cols-4"
-        >
+        <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-linha pt-6 md:grid-cols-4">
           {(
             [
               [m.tipo, p.tipo],
@@ -185,7 +178,7 @@ export default function Projeto({ params }: Route.ComponentProps) {
           ))}
         </dl>
 
-        <div data-appear className="mt-10 flex flex-wrap gap-3">
+        <div className="mt-10 flex flex-wrap gap-3">
           {manifest && (
             <Button href="#visualizacao" icon={null}>
               {caseRotulos.botoes.verCompleto}
@@ -212,9 +205,18 @@ export default function Projeto({ params }: Route.ComponentProps) {
         >
           <Bracketed>
             <picture>
-              <source type="image/avif" srcSet={`${capa}.avif`} />
+              <source
+                type="image/avif"
+                srcSet={
+                  p.tipo === 'App' ? `${capa}.avif` : `${capa}-900.avif 900w, ${capa}.avif 1800w`
+                }
+                sizes="(min-width: 1500px) 1150px, 80vw"
+              />
               <img
                 src={`${capa}.webp`}
+                srcSet={p.tipo === 'App' ? undefined : `${capa}-900.webp 900w, ${capa}.webp 1800w`}
+                sizes="(min-width: 1500px) 1150px, 80vw"
+                fetchPriority="high"
                 alt={p.tipo === 'App' ? '' : altDaCaptura(p)}
                 width={p.tipo === 'App' ? 600 : 1800}
                 height={p.tipo === 'App' ? 800 : 1200}

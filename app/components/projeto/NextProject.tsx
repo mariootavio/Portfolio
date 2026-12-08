@@ -14,7 +14,7 @@ export function NextProject({ projeto: p }: { projeto: Projeto }) {
   const nome = useRef<HTMLSpanElement>(null)
   const cor = p.cor ?? '#121419'
   const claro = textoSobre(cor) === 'preto'
-  const imagem = `/images/projetos/${p.slug}/${p.tipo === 'App' ? 'roda' : 'capa'}.webp`
+  const imagem = `/images/projetos/${p.slug}/${p.tipo === 'App' ? 'roda' : 'capa-900'}.webp`
 
   const embaralhar = () => {
     if (!nome.current || prefersReducedMotion()) return
@@ -54,8 +54,8 @@ export function NextProject({ projeto: p }: { projeto: Projeto }) {
           <img
             src={imagem}
             alt=""
-            width={p.tipo === 'App' ? 600 : 1800}
-            height={p.tipo === 'App' ? 800 : 1200}
+            width={p.tipo === 'App' ? 600 : 900}
+            height={p.tipo === 'App' ? 800 : 600}
             loading="lazy"
             className="w-full translate-y-6 rounded-card object-cover object-top shadow-[0_24px_50px_rgb(0_0_0/0.35)] transition-transform duration-700 ease-out-expo group-hover:translate-y-0 md:absolute md:inset-x-0 md:top-6 md:h-[calc(100%+40px)]"
           />

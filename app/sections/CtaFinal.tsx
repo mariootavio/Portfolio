@@ -8,7 +8,7 @@ import { EMAIL, GITHUB, LINKEDIN, MSG, wa } from '~/lib/config'
 import { initAppear } from '~/lib/appear'
 import { gsap, MQ, SCRAMBLE, useGSAP } from '~/lib/gsap'
 import { mostrarToast } from '~/lib/navegacao'
-import { podeTer3D } from '~/lib/tres'
+import { quandoPuder3D } from '~/lib/tres'
 
 const DitherField = lazy(() => import('~/components/three/DitherField'))
 
@@ -30,17 +30,23 @@ export function CtaFinal() {
   useEffect(() => {
     const el = raiz.current
     if (!el) return
+    let vivo = true
+    const espera = quandoPuder3D()
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return
         setPerto(true)
-        if (podeTer3D()) setTres(true)
+        void espera.promessa.then(() => vivo && setTres(true))
         io.disconnect()
       },
       { rootMargin: '100% 0px' },
     )
     io.observe(el)
-    return () => io.disconnect()
+    return () => {
+      vivo = false
+      espera.cancelar()
+      io.disconnect()
+    }
   }, [])
 
   useGSAP(

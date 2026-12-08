@@ -14,7 +14,7 @@ const PREVIA_H = 220
 const imagemPrevia = (p: Projeto) =>
   p.tipo === 'App'
     ? { src: `/images/projetos/${p.slug}/roda.webp`, contain: true }
-    : { src: `/images/projetos/${p.slug}/capa.webp`, contain: false }
+    : { src: `/images/projetos/${p.slug}/capa-900.webp`, contain: false }
 
 type Props = {
   projetos: Projeto[]
