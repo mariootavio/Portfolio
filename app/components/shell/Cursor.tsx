@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from '~/lib/gsap'
 
-const QUERY = '(pointer: fine) and (prefers-reduced-motion: no-preference)'
+const QUERY = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 const INTERATIVO = 'a[href], button:not([disabled]), [role="option"], summary, label[for]'
 const CAMPO = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
 
@@ -44,28 +44,48 @@ export function Cursor() {
       el.dataset.estado = novo
     }
 
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return
-      if (primeiro) {
-        gsap.set(alvos, { x: e.clientX, y: e.clientY })
-        primeiro = false
-      }
-      x(e.clientX)
-      y(e.clientY)
-      const alvo = e.target as Element | null
+    let ultimo: { x: number; y: number } | null = null
+    const classificar = (alvo: Element | null) => {
       const comEtiqueta = alvo?.closest<HTMLElement>('[data-cursor]')
       if (comEtiqueta) aplicar('etiqueta', comEtiqueta.dataset.cursor)
       else if (alvo?.closest(CAMPO)) aplicar('oculto')
       else if (alvo?.closest(INTERATIVO)) aplicar('alvo')
       else aplicar('ponto')
     }
-    const sair = () => aplicar('oculto')
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      if (primeiro) {
+        gsap.set(alvos, { x: e.clientX, y: e.clientY })
+        primeiro = false
+      }
+      ultimo = { x: e.clientX, y: e.clientY }
+      x(e.clientX)
+      y(e.clientY)
+      classificar(e.target as Element | null)
+    }
+    // A página rola por baixo de um mouse parado: sem isso a etiqueta "ver projeto" ficava presa
+    // nas seções seguintes. No scroll, reclassifica o que está sob o ponteiro.
+    let raf = 0
+    const onScroll = () => {
+      if (raf || !ultimo) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        if (ultimo) classificar(document.elementFromPoint(ultimo.x, ultimo.y))
+      })
+    }
+    const sair = () => {
+      ultimo = null
+      aplicar('oculto')
+    }
 
     window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
     document.documentElement.addEventListener('pointerleave', sair)
     window.addEventListener('blur', sair)
     return () => {
       window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(raf)
       document.documentElement.removeEventListener('pointerleave', sair)
       window.removeEventListener('blur', sair)
       gsap.killTweensOf(alvos)
@@ -81,7 +101,7 @@ export function Cursor() {
       />
       <span
         ref={etiqueta}
-        className="pointer-events-none fixed top-3 left-3 z-[130] block origin-top-left scale-75 rounded-sm bg-azul px-2.5 py-1.5 font-mono text-xs whitespace-nowrap text-branco opacity-0 transition-[opacity,scale] duration-300 ease-out-expo group-data-[estado=etiqueta]/cursor:scale-100 group-data-[estado=etiqueta]/cursor:opacity-100"
+        className="pointer-events-none fixed top-3 left-3 z-[130] block origin-top-left scale-75 rounded-sm bg-azul px-2.5 py-1.5 font-mono text-xs whitespace-nowrap text-branco opacity-0 transition-[opacity,scale] duration-150 ease-out-expo group-data-[estado=etiqueta]/cursor:scale-100 group-data-[estado=etiqueta]/cursor:opacity-100"
       />
     </div>
   )

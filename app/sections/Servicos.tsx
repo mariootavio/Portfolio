@@ -4,7 +4,7 @@ import { SectionLabel } from '~/components/ui/SectionLabel'
 import { ThemeSection } from '~/components/ui/ThemeSection'
 import { servicos } from '~/content/copy'
 import { initAppear } from '~/lib/appear'
-import { gsap, SCRAMBLE, useGSAP } from '~/lib/gsap'
+import { gsap, scrambleAoEntrar, useGSAP } from '~/lib/gsap'
 
 const nn = (i: number) => String(i).padStart(2, '0')
 
@@ -23,14 +23,7 @@ export function Servicos() {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         initAppear(raiz.current!)
 
-        q('[data-scramble]').forEach((el) => {
-          const texto = el.textContent ?? ''
-          gsap.to(el, {
-            duration: 0.6,
-            scrambleText: { text: texto, chars: SCRAMBLE.rotulo, revealDelay: 0.1 },
-            scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-          })
-        })
+        scrambleAoEntrar(q('[data-scramble]'))
 
         q<HTMLElement>('[data-servico]').forEach((linha) => {
           const st = { trigger: linha, start: 'top 85%', once: true }
@@ -41,17 +34,12 @@ export function Servicos() {
             ease: 'expo.out',
             scrollTrigger: st,
           })
-          // Número conta de 00.
-          const num = linha.querySelector<HTMLElement>('[data-numero]')!
-          const fim = Number(num.dataset.numero)
-          const n = { v: 0 }
-          num.textContent = nn(0)
-          gsap.to(n, {
-            v: fim,
-            duration: 0.6,
-            ease: 'power2.out',
+          // Número entra por máscara, já com o valor final (sem contagem nem scramble).
+          gsap.from(linha.querySelector('[data-numero]'), {
+            yPercent: 105,
+            duration: 0.8,
+            ease: 'expo.out',
             scrollTrigger: st,
-            onUpdate: () => (num.textContent = nn(Math.round(n.v))),
           })
           // Título, descrição e tags.
           gsap.from(linha.querySelectorAll('[data-entra]'), {
@@ -91,12 +79,13 @@ export function Servicos() {
             {/* Fundo branco no hover: sai um pouco do container para o texto não encostar na borda. */}
             <div className="relative -mx-3 grid grid-cols-12 gap-x-4 gap-y-4 rounded-card px-3 py-8 transition-colors duration-300 ease-out-expo md:-mx-4 md:gap-x-6 md:px-4 md:py-10 lg:hover:bg-branco">
               <p className="col-span-12 flex items-baseline gap-4 md:contents">
-                <span
-                  aria-hidden
-                  data-numero={i + 1}
-                  className="numero text-[clamp(3rem,6vw,6.5rem)] text-chumbo transition-colors duration-300 md:col-span-2 lg:group-hover:text-azul"
-                >
-                  {nn(i + 1)}
+                <span aria-hidden className="block overflow-clip md:col-span-2">
+                  <span
+                    data-numero
+                    className="block numero text-[clamp(3rem,6vw,6.5rem)] text-chumbo transition-colors duration-300 lg:group-hover:text-azul"
+                  >
+                    {nn(i + 1)}
+                  </span>
                 </span>
                 <span data-entra className="h3 md:col-span-4 md:col-start-3 md:self-start md:pt-2">
                   {s.titulo}

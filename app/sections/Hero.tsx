@@ -9,7 +9,7 @@ import { Papeis } from '~/components/ui/Papeis'
 import { TechMarquee } from '~/components/ui/TechMarquee'
 import { hero } from '~/content/copy'
 import { MSG, wa } from '~/lib/config'
-import { gsap, MQ, SCRAMBLE, ScrollTrigger, useGSAP } from '~/lib/gsap'
+import { gsap, MQ, ScrollTrigger, useGSAP } from '~/lib/gsap'
 import { bootRodouNesteCarregamento, introStart } from '~/lib/intro'
 
 const DitherField = lazy(() => import('~/components/three/DitherField'))
@@ -85,7 +85,6 @@ export function Hero() {
         const linhaNome = q('[data-nome-linha]')
         const rots = q('[data-rot]')
         const itens = q('[data-hero-item]')
-        const rotulos = q('[data-scramble]')
 
         if (entrada) {
           gsap.set(campo.current, { opacity: 0 })
@@ -139,17 +138,6 @@ export function Hero() {
               )
               .to(q('[data-hero-faixa]'), { yPercent: 0, duration: 0.8, ease: 'expo.out' }, 0.5)
               .to(campo.current, { opacity: CAMPO_OPACIDADE, duration: 1.2, ease: 'power1.out' }, 0)
-            rotulos.forEach((el) => {
-              const texto = el.textContent ?? ''
-              tl.to(
-                el,
-                {
-                  duration: 0.6,
-                  scrambleText: { text: texto, chars: SCRAMBLE.rotulo, revealDelay: 0.1 },
-                },
-                0.1,
-              )
-            })
             tl.play()
           }
           gsap.delayedCall(entrada ? 1.2 : 0.6, () => {
@@ -203,19 +191,8 @@ export function Hero() {
       <GridLines className="-z-10" />
 
       <div className="relative flex min-h-[inherit] flex-col md:h-full">
-        <div className="container-site flex items-start justify-end gap-4 pt-[88px] md:pt-[92px]">
-          <p className="flex items-center gap-2 font-mono text-xs font-medium text-texto-2">
-            <span
-              aria-hidden
-              className="size-[7px] rounded-full bg-[#3ddc84] shadow-[0_0_0_4px_rgb(61_220_132/0.15)]"
-            />
-            <span className="max-md:sr-only" data-scramble>
-              {hero.status}
-            </span>
-          </p>
-        </div>
-
-        <div className="relative container-site mt-4 md:mt-6">
+        {/* Sem status, hora local ou card "Agora/Antes" (ajuste de 08/12): o nome abre o hero. */}
+        <div className="relative container-site pt-[112px] md:pt-[128px]">
           {/* 5.36em = largura medida de MARIO OTAVIO em cilindros (com o espaço de 0.22em) / 0.995:
               o CSS já acerta e o ajuste por JS fica abaixo de 1% (sem CLS). */}
           <NomeRolante
@@ -229,7 +206,10 @@ export function Hero() {
 
           <div className="mt-10 flex flex-col gap-8 md:mt-14 md:flex-row md:items-end md:justify-between">
             <Papeis />
-            <div data-hero-item className="flex flex-wrap gap-2.5 max-md:[&>*]:flex-1">
+            <div
+              data-hero-item
+              className="flex flex-col gap-2.5 max-md:w-full md:flex-row md:flex-wrap max-md:[&>*]:w-full"
+            >
               <Button href={wa(MSG.padrao)} external>
                 {hero.botoes.whatsapp}
               </Button>

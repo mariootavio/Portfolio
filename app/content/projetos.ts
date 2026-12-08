@@ -56,6 +56,25 @@ export const projetos: Projeto[] = [
     cor: '#954B6E',
     resumo:
       'Landing do app de proteção para mulheres, com esfera de partículas em three.js e calculadora que desbloqueia o app.',
+    // Textos do case: escritos a partir dos fatos do COPY §4.3 (revisar).
+    visaoGeral:
+      'Landing do Amparo, o app de proteção para mulheres do meu TCC. A página apresenta o projeto e dá acesso ao app por uma calculadora que funciona de verdade, o mesmo disfarce usado dentro dele.',
+    // TODO(Mario): desafio
+    oQueFiz: [
+      'Esfera de partículas em three.js com React Three Fiber, carregada sob demanda para não pesar a abertura.',
+      'Calculadora funcional que desbloqueia o app com o código.',
+      'Rolagem suave com Lenis e animações com GSAP.',
+      'Publicação na Netlify, em lp.amparo-sos.com.br.',
+    ],
+    ferramentas: [
+      { nome: 'three.js + R3F', uso: 'esfera de partículas, carregada sob demanda' },
+      { nome: 'GSAP + Lenis', uso: 'animações e rolagem suave' },
+      { nome: 'React 19 + Vite', uso: 'base da página, em TypeScript' },
+      { nome: 'Tailwind CSS', uso: 'estilos' },
+      { nome: 'Netlify', uso: 'publicação' },
+    ],
+    resultado:
+      'No ar em lp.amparo-sos.com.br e apresentada no XXIII Congresso Científico da UNIRP.',
     paginas: [],
     link: 'https://lp.amparo-sos.com.br',
   },
@@ -65,9 +84,9 @@ export const projetos: Projeto[] = [
     tipo: 'App',
     categoria: 'Projeto próprio · TCC',
     papel: 'UX/UI + Full-stack',
+    // TODO(Mario): front-end do app a confirmar (React Native + Expo ou web app). Até lá, só o
+    // que é certo no repositório.
     stack: [
-      'React Native',
-      'Expo',
       'TypeScript',
       'TanStack Query',
       'Zustand',
@@ -82,6 +101,22 @@ export const projetos: Projeto[] = [
     resumo:
       'App de apoio a mulheres em situação de violência, com modo disfarce de calculadora, rede de guardiãs, SOS com localização e classificação de risco por IA.',
     status: 'em-desenvolvimento',
+    visaoGeral:
+      'App de apoio a mulheres em situação de violência, em desenvolvimento como TCC 2026: modo disfarce de calculadora, rede de guardiãs, SOS com localização e classificação de risco por IA.',
+    // TODO(Mario): desafio
+    oQueFiz: [
+      'Login disfarçado por uma calculadora funcional (código de 4 dígitos + "="); com o disfarce ligado, o ícone do app vira "Calc".',
+      'Evidências com hash SHA-256 e link de download que expira em 5 minutos.',
+      'SOS com uma emergência ativa por vez; acionamentos de até 30s são tratados como engano.',
+      'Classificação de risco em baixo, médio ou alto por um modelo Random Forest (scikit-learn) servido em FastAPI.',
+    ],
+    ferramentas: [
+      { nome: 'NestJS', uso: 'API com JWT, throttling, Helmet e bcrypt' },
+      { nome: 'Supabase', uso: 'PostgreSQL com RLS e Storage privado' },
+      { nome: 'Python + FastAPI', uso: 'serviço de IA que classifica o risco' },
+      { nome: 'scikit-learn', uso: 'modelo Random Forest' },
+      { nome: 'Figma', uso: 'telas e fluxos do app' },
+    ],
     paginas: [],
   },
   {
@@ -91,17 +126,32 @@ export const projetos: Projeto[] = [
     categoria: 'Evento empresarial',
     papel: 'UX/UI + Full-stack',
     stack: [
+      'three.js',
+      'Netlify Functions',
+      'Node.js',
       'React 19',
       'TypeScript',
       'Vite',
       'Tailwind CSS',
       'GSAP',
-      'three.js',
-      'Netlify Functions',
-      'Node.js',
     ],
     cor: '#FF3300', // extraída do CTA no Figma, conferir
     resumo: 'LP de evento com modelo 3D sob demanda e formulário de lead em Netlify Function.',
+    visaoGeral:
+      'Landing page do Vision2B, um evento empresarial. A página apresenta o evento com um modelo 3D e capta os interessados por um formulário de lead.',
+    // TODO(Mario): desafio
+    oQueFiz: [
+      'Modelo 3D em GLB (GLTFLoader + Meshopt) carregado sob demanda, e vídeo de intro.',
+      'Netlify Function em Node que envia o lead por e-mail (SMTP/Resend), com máscara de WhatsApp, UTMs e honeypot.',
+      'Imagens, vídeo e modelo 3D otimizados com sharp, ffmpeg e gltf-transform.',
+      'Direção de arte com IA generativa.',
+    ],
+    ferramentas: [
+      { nome: 'three.js', uso: 'modelo 3D carregado sob demanda' },
+      { nome: 'Netlify Functions + Node.js', uso: 'envio do lead por e-mail' },
+      { nome: 'sharp, ffmpeg, gltf-transform', uso: 'otimização de imagens, vídeo e 3D' },
+      { nome: 'React 19 + Vite', uso: 'base da página, em TypeScript' },
+    ],
     paginas: [],
   },
   {
@@ -110,10 +160,24 @@ export const projetos: Projeto[] = [
     tipo: 'Landing page',
     categoria: 'Franquia',
     papel: 'UX/UI + Front-end',
-    stack: ['HTML', 'CSS', 'JavaScript', 'jQuery', 'GTM', 'JSON-LD'],
+    stack: ['HTML', 'CSS', 'JavaScript', 'jQuery'],
     cor: '#FDD039', // extraída do CTA no Figma, conferir
     resumo:
       'LP de franquia com lead pelo WhatsApp, LGPD (Consent Mode v2) e SEO para buscadores de IA.',
+    visaoGeral:
+      'Landing page de franquia da Boi Delivery: apresenta o negócio e leva o interessado direto para o WhatsApp.',
+    // TODO(Mario): desafio
+    oQueFiz: [
+      'Site estático em HTML, CSS e jQuery, com entradas por IntersectionObserver.',
+      'Lead enviado pelo WhatsApp, com página de obrigado.',
+      'Consent Mode v2, banner de cookies (LGPD), GTM e páginas legais.',
+      'JSON-LD, sitemap, robots e llms.txt para buscadores de IA; styleguide próprio; hospedagem Apache.',
+    ],
+    ferramentas: [
+      { nome: 'jQuery', uso: 'interações e entradas no scroll' },
+      { nome: 'GTM', uso: 'tags e Consent Mode v2' },
+      { nome: 'JSON-LD', uso: 'dados estruturados para buscadores' },
+    ],
     paginas: [],
   },
   {

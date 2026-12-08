@@ -1,8 +1,8 @@
 import clsx from 'clsx'
 import { Maximize2, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Fatia, ManifestSite } from '~/content/capturas'
 import { caseRotulos } from '~/content/copy'
-import type { ManifestSite } from '~/content/capturas'
 import { getLenis, gsap, ScrollTrigger, useGSAP } from '~/lib/gsap'
 
 type Props = {
@@ -10,26 +10,61 @@ type Props = {
   manifest: ManifestSite
   /** `alt` da 1ª fatia (COPY §4.4); as outras são decorativas. */
   alt: string
-  /** Há abas do case grudadas acima (o chrome gruda logo abaixo delas). */
-  comAbas?: boolean
+}
+
+type Modo = 'desktop' | 'mobile'
+
+/** Nomes das páginas nas abas (o nome vem do arquivo: `desktop/sobre-01` → "Sobre"). */
+const NOME_PAGINA: Record<string, string> = { home: 'Home', sobre: 'Sobre', contato: 'Contato' }
+const nomePagina = (id: string) => NOME_PAGINA[id] ?? id.charAt(0).toUpperCase() + id.slice(1)
+
+/** `desktop/home-01` → modo `desktop`, página `home`. */
+function agrupar(fatias: Fatia[]) {
+  const grupos = new Map<Modo, Map<string, Fatia[]>>()
+  for (const f of fatias) {
+    const [modo, nome] = f.arquivo.split('/') as [Modo, string]
+    const pagina = nome.replace(/-\d+$/, '')
+    if (!grupos.has(modo)) grupos.set(modo, new Map())
+    const pgs = grupos.get(modo)!
+    if (!pgs.has(pagina)) pgs.set(pagina, [])
+    pgs.get(pagina)!.push(f)
+  }
+  return grupos
 }
 
 const base = (slug: string) => `/images/projetos/${slug}/`
 
 /**
- * SiteViewer (DESIGN §6.11): a página do cliente em fatias empilhadas sem espaço, na largura do
- * container, dentro de um navegador mínimo (barra `grafite`, 3 pontos e a URL falsa
- * `projeto/<slug>`, nunca o domínio real). Largura e altura de cada fatia vêm do manifest (sem CLS),
- * lazy a partir da 2ª. Barra de progresso própria. "Tela cheia" vira uma camada fixa rolável;
- * Esc sai. Abas por página e o toggle Desktop/Mobile só aparecem quando houver mais de uma
- * página / capturas mobile (hoje: só a home desktop).
+ * SiteViewer (DESIGN §6.11): a página do cliente em fatias empilhadas, dentro de um navegador
+ * mínimo (barra `grafite`, 3 pontos e a URL falsa `projeto/<slug>`, nunca o domínio real).
+ * - Toggle Desktop/Mobile só quando houver capturas mobile (o mobile fica num frame de 390px);
+ *   em tela de celular, abre no Mobile.
+ * - Abas por página só quando houver mais de uma (Home, Sobre, Contato…).
+ * - Tamanho de cada fatia vem do manifest (sem CLS); lazy a partir da 2ª.
+ * - A barra gruda logo abaixo do header (e das abas do case), nunca por cima deles.
+ * - "Tela cheia" vira uma camada fixa rolável; Esc sai.
  */
-export function SiteViewer({ slug, manifest, alt, comAbas }: Props) {
+export function SiteViewer({ slug, manifest, alt }: Props) {
   const raiz = useRef<HTMLDivElement>(null)
   const rolagem = useRef<HTMLDivElement>(null)
   const barra = useRef<HTMLSpanElement>(null)
   const botaoCheia = useRef<HTMLButtonElement>(null)
   const [cheia, setCheia] = useState(false)
+
+  const grupos = useMemo(() => agrupar(manifest.fatias), [manifest])
+  const temMobile = grupos.has('mobile')
+  const [modo, setModo] = useState<Modo>('desktop')
+  const paginasDe = (m: Modo) => [...(grupos.get(m)?.keys() ?? [])]
+  const paginas = paginasDe(modo)
+  const [pagina, setPagina] = useState(paginas[0] ?? 'home')
+  const fatias = grupos.get(modo)?.get(pagina) ?? grupos.get(modo)?.get(paginas[0]) ?? []
+
+  // No celular, abre no Mobile (quando existir), depois da hidratação.
+  useEffect(() => {
+    if (!temMobile || !window.matchMedia('(max-width: 767.98px)').matches) return
+    const t = window.setTimeout(() => setModo('mobile'), 0)
+    return () => clearTimeout(t)
+  }, [temMobile])
 
   // Progresso: na página, pelo scroll da janela; em tela cheia, pelo scroll da camada.
   useGSAP(
@@ -37,13 +72,13 @@ export function SiteViewer({ slug, manifest, alt, comAbas }: Props) {
       if (cheia) return
       const st = ScrollTrigger.create({
         trigger: rolagem.current,
-        start: 'top 150px',
+        start: 'top 160px',
         end: 'bottom bottom',
         onUpdate: (self) => gsap.set(barra.current, { scaleX: self.progress }),
       })
       return () => st.kill()
     },
-    { dependencies: [cheia], scope: raiz },
+    { dependencies: [cheia, modo, pagina], scope: raiz },
   )
 
   useEffect(() => {
@@ -77,6 +112,19 @@ export function SiteViewer({ slug, manifest, alt, comAbas }: Props) {
     }
   }, [cheia])
 
+  const trocarModo = (m: Modo) => {
+    setModo(m)
+    if (!paginasDe(m).includes(pagina)) setPagina(paginasDe(m)[0])
+    requestAnimationFrame(() => ScrollTrigger.refresh())
+  }
+  const trocarPagina = (pg: string) => {
+    setPagina(pg)
+    requestAnimationFrame(() => ScrollTrigger.refresh())
+  }
+
+  const segmento =
+    'inline-flex h-8 items-center rounded-md px-2.5 font-mono text-xs transition-colors'
+
   return (
     <div
       ref={raiz}
@@ -86,15 +134,11 @@ export function SiteViewer({ slug, manifest, alt, comAbas }: Props) {
           : 'relative overflow-clip rounded-media border border-linha',
       )}
     >
-      {/* Chrome do navegador (fica grudado no topo enquanto a página rola). */}
+      {/* Barra do navegador: gruda abaixo do header + abas (variáveis em index.css). */}
       <div
         className={clsx(
-          'z-10 flex h-11 items-center gap-3 border-b border-linha bg-grafite px-4',
-          cheia
-            ? 'relative shrink-0'
-            : comAbas
-              ? 'sticky top-[140px] md:top-[144px]'
-              : 'sticky top-[84px] md:top-[88px]',
+          'z-10 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2 border-b border-linha bg-grafite px-4 py-1.5',
+          cheia ? 'relative shrink-0' : 'sticky top-[calc(var(--topo-fixo)+var(--abas-h))]',
         )}
       >
         <span aria-hidden className="flex gap-1.5">
@@ -104,7 +148,49 @@ export function SiteViewer({ slug, manifest, alt, comAbas }: Props) {
         </span>
         <span className="min-w-0 flex-1 truncate rounded-md bg-preto px-3 py-1 font-mono text-xs text-nevoa">
           projeto/{slug}
+          {pagina !== 'home' ? `/${pagina}` : ''}
         </span>
+
+        {paginas.length > 1 && (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+          <div role="group" aria-label="Páginas" className="flex gap-1">
+            {paginas.map((pg) => (
+              <button
+                key={pg}
+                type="button"
+                aria-pressed={pg === pagina}
+                onClick={() => trocarPagina(pg)}
+                className={clsx(
+                  segmento,
+                  pg === pagina ? 'bg-preto text-texto' : 'text-texto-2 hover:text-texto',
+                )}
+              >
+                {nomePagina(pg)}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {temMobile && (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+          <div role="group" aria-label="Formato" className="flex gap-1 rounded-md bg-preto p-0.5">
+            {(['desktop', 'mobile'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={m === modo}
+                onClick={() => trocarModo(m)}
+                className={clsx(
+                  segmento,
+                  m === modo ? 'bg-grafite text-texto' : 'text-texto-2 hover:text-texto',
+                )}
+              >
+                {m === 'desktop' ? caseRotulos.viewer.desktop : caseRotulos.viewer.mobile}
+              </button>
+            ))}
+          </div>
+        )}
+
         <button
           ref={botaoCheia}
           type="button"
@@ -129,10 +215,20 @@ export function SiteViewer({ slug, manifest, alt, comAbas }: Props) {
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={cheia ? 0 : undefined}
         data-lenis-prevent={cheia || undefined}
-        className={clsx(cheia && 'flex-1 overflow-y-auto overscroll-contain focus:outline-none')}
+        className={clsx(
+          modo === 'mobile' && 'bg-preto py-10',
+          cheia && 'flex-1 overflow-y-auto overscroll-contain focus:outline-none',
+        )}
       >
-        <div className={clsx('mx-auto', cheia && 'max-w-[1440px]')}>
-          {manifest.fatias.map((f, i) => {
+        <div
+          className={clsx(
+            'mx-auto',
+            modo === 'mobile'
+              ? 'w-[min(390px,100%)] overflow-hidden rounded-[40px] border-[12px] border-grafite'
+              : cheia && 'max-w-[1440px]',
+          )}
+        >
+          {fatias.map((f, i) => {
             const variante = f.variantes?.[0]
             const srcset = (ext: string) =>
               [
@@ -141,17 +237,14 @@ export function SiteViewer({ slug, manifest, alt, comAbas }: Props) {
               ]
                 .filter(Boolean)
                 .join(', ')
+            const sizes = modo === 'mobile' ? '390px' : '(min-width: 1500px) 1440px, 100vw'
             return (
               <picture key={f.arquivo} className="block">
-                <source
-                  type="image/avif"
-                  srcSet={srcset('avif')}
-                  sizes="(min-width: 1500px) 1440px, 100vw"
-                />
+                <source type="image/avif" srcSet={srcset('avif')} sizes={sizes} />
                 <img
                   src={`${base(slug)}${f.arquivo}.webp`}
                   srcSet={srcset('webp')}
-                  sizes="(min-width: 1500px) 1440px, 100vw"
+                  sizes={sizes}
                   width={f.largura}
                   height={f.altura}
                   alt={i === 0 ? alt : ''}

@@ -69,7 +69,7 @@ Contador: `000` → `100`. `aria-hidden`; para leitor de tela, `aria-live`: "Car
 
 ### 2.1 Hero `#inicio` (aprovado em 07/12, `mockup/hero.html`)
 - Rótulo `[00] INÍCIO` e linha de terminal **saíram do hero** (pedido do Mario em 07/12). O rótulo continua como nome da seção na palette.
-- Status (direita): `disponível para projetos` (ponto verde)
+- Status: **saiu** (08/12). Não existe status, hora local nem card "Agora/Antes" no site.
 - H1: `MARIO OTAVIO`
 - Papéis (destaque):
   - legenda `// código · front + back` → `Desenvolvedor Full-stack` (ícone `</>`)
@@ -196,9 +196,9 @@ Campos: `slug, nome, tipo, categoria, papel, stack[], cor, resumo (1 linha), vis
 | # | slug | nome | tipo | categoria | papel | stack | cor | resumo |
 |---|---|---|---|---|---|---|---|---|
 | 01 | `amparo-landing` | Amparo | Landing page | Projeto próprio · TCC | UX/UI + Front-end | React 19, TypeScript, Vite, Tailwind CSS, GSAP, Lenis, three.js, React Three Fiber, Netlify | `#954B6E` | Landing do app de proteção para mulheres, com esfera de partículas em three.js e calculadora que desbloqueia o app. |
-| 02 | `amparo-app` | Amparo (app) | App | Projeto próprio · TCC | UX/UI + Full-stack | React Native, Expo, TypeScript, TanStack Query, Zustand, NestJS, Supabase (PostgreSQL), Python, FastAPI, scikit-learn, Figma | `#954B6E` | App de apoio a mulheres em situação de violência, com modo disfarce de calculadora, rede de guardiãs, SOS com localização e classificação de risco por IA. |
-| 03 | `vision2b` | Vision2B | Landing page | Evento empresarial | UX/UI + Full-stack | React 19, TypeScript, Vite, Tailwind CSS, GSAP, three.js, Netlify Functions, Node.js | [PREENCHER cor da marca] | LP de evento com modelo 3D sob demanda e formulário de lead em Netlify Function. |
-| 04 | `boi-delivery` | Boi Delivery | Landing page | Franquia | UX/UI + Front-end | HTML, CSS, JavaScript, jQuery, GTM, JSON-LD | [PREENCHER] | LP de franquia com lead pelo WhatsApp, LGPD (Consent Mode v2) e SEO para buscadores de IA. |
+| 02 | `amparo-app` | Amparo (app) | App | Projeto próprio · TCC | UX/UI + Full-stack | **[CONFIRMAR front-end: React Native + Expo ou web app]** · TypeScript, TanStack Query, Zustand, NestJS, Supabase (PostgreSQL), Python, FastAPI, scikit-learn, Figma | `#954B6E` | App de apoio a mulheres em situação de violência, com modo disfarce de calculadora, rede de guardiãs, SOS com localização e classificação de risco por IA. |
+| 03 | `vision2b` | Vision2B | Landing page | Evento empresarial | UX/UI + Full-stack | three.js, Netlify Functions, Node.js, React 19, TypeScript, Vite, Tailwind CSS, GSAP | [PREENCHER cor da marca] | LP de evento com modelo 3D sob demanda e formulário de lead em Netlify Function. |
+| 04 | `boi-delivery` | Boi Delivery | Landing page | Franquia | UX/UI + Front-end | HTML, CSS, JavaScript, jQuery (GTM e JSON-LD em Ferramentas) | [PREENCHER] | LP de franquia com lead pelo WhatsApp, LGPD (Consent Mode v2) e SEO para buscadores de IA. |
 | 05 | `cardio-dherma` | Cardio Dherma | Landing page | Saúde · Clínica médica | Desenvolvimento WordPress | WordPress, HTML, CSS, JavaScript, GSAP | [PREENCHER] | Site de uma clínica de família fundada por três irmãs médicas. |
 | 06 | `originare` | Originare | Institucional | Móveis planejados | Desenvolvimento WordPress | WordPress, HTML, CSS, JavaScript, GSAP | [PREENCHER] | Site de móveis planejados com portfólio de ambientes e processo em etapas. |
 | 07 | `polimetal` | Polimetal | Institucional | Indústria | Desenvolvimento WordPress | WordPress, HTML, CSS, JavaScript, GSAP | [PREENCHER] | Site institucional de uma empresa com 38 anos de projetos executados. |
@@ -229,6 +229,28 @@ Já dá para escrever agora (fatos conferidos no código pelo handoff):
 - **Amparo app** (conferido no repositório `ccriascco/projeto-amparo`, privado: **não linkar**): monorepo com app em React Native + Expo (expo-router, TanStack Query, Zustand, Reanimated), também publicado como web app na Netlify; backend em NestJS 12 com JWT, throttling, Helmet e bcrypt; Supabase (PostgreSQL com RLS e Storage privado); serviço de IA em Python com FastAPI e um modelo Random Forest (scikit-learn) que classifica o risco em baixo, médio ou alto. Decisões que valem o case: login disfarçado por uma calculadora funcional (código de 4 dígitos + "="), ícone do app que vira "Calc" com o disfarce ligado, evidências com hash SHA-256 e link de download de 5 minutos, SOS com uma emergência ativa por vez e acionamentos de até 30s tratados como engano, e-mails às guardiãs com o visual do Amparo. Status: em desenvolvimento (TCC 2026); WhatsApp e SMS ainda simulados, então não citar como funcionando.
 - **Vision2B:** modelo 3D GLB (GLTFLoader + Meshopt) carregado sob demanda; vídeo de intro; Netlify Function em Node que envia o lead por e-mail (SMTP/Resend), com máscara de WhatsApp, UTMs e honeypot; assets otimizados com sharp, ffmpeg e gltf-transform; direção de arte com IA generativa.
 - **Boi Delivery:** site estático em HTML, CSS e jQuery, com entradas por IntersectionObserver; lead enviado pelo WhatsApp + página de obrigado; Consent Mode v2 e banner de cookies (LGPD); GTM; páginas legais; JSON-LD, sitemap, robots e `llms.txt` para buscadores de IA; styleguide próprio; hospedagem Apache.
+
+#### 4.3.1 Textos já no site (08/12, escritos só com os fatos acima; **revisar**)
+Desafio: **TODO** nos quatro (não há fato no handoff para o problema de cada um).
+
+- **Amparo landing**
+  - Visão geral: Landing do Amparo, o app de proteção para mulheres do meu TCC. A página apresenta o projeto e dá acesso ao app por uma calculadora que funciona de verdade, o mesmo disfarce usado dentro dele.
+  - O que eu fiz: Esfera de partículas em three.js com React Three Fiber, carregada sob demanda para não pesar a abertura. · Calculadora funcional que desbloqueia o app com o código. · Rolagem suave com Lenis e animações com GSAP. · Publicação na Netlify, em lp.amparo-sos.com.br.
+  - Ferramentas: three.js + R3F — esfera de partículas, carregada sob demanda · GSAP + Lenis — animações e rolagem suave · React 19 + Vite — base da página, em TypeScript · Tailwind CSS — estilos · Netlify — publicação
+  - Resultado: No ar em lp.amparo-sos.com.br e apresentada no XXIII Congresso Científico da UNIRP.
+- **Amparo app**
+  - Visão geral: App de apoio a mulheres em situação de violência, em desenvolvimento como TCC 2026: modo disfarce de calculadora, rede de guardiãs, SOS com localização e classificação de risco por IA.
+  - O que eu fiz: Login disfarçado por uma calculadora funcional (código de 4 dígitos + "="); com o disfarce ligado, o ícone do app vira "Calc". · Evidências com hash SHA-256 e link de download que expira em 5 minutos. · SOS com uma emergência ativa por vez; acionamentos de até 30s são tratados como engano. · Classificação de risco em baixo, médio ou alto por um modelo Random Forest (scikit-learn) servido em FastAPI.
+  - Ferramentas: NestJS — API com JWT, throttling, Helmet e bcrypt · Supabase — PostgreSQL com RLS e Storage privado · Python + FastAPI — serviço de IA que classifica o risco · scikit-learn — modelo Random Forest · Figma — telas e fluxos do app
+- **Vision2B**
+  - Visão geral: Landing page do Vision2B, um evento empresarial. A página apresenta o evento com um modelo 3D e capta os interessados por um formulário de lead.
+  - O que eu fiz: Modelo 3D em GLB (GLTFLoader + Meshopt) carregado sob demanda, e vídeo de intro. · Netlify Function em Node que envia o lead por e-mail (SMTP/Resend), com máscara de WhatsApp, UTMs e honeypot. · Imagens, vídeo e modelo 3D otimizados com sharp, ffmpeg e gltf-transform. · Direção de arte com IA generativa.
+  - Ferramentas: three.js — modelo 3D carregado sob demanda · Netlify Functions + Node.js — envio do lead por e-mail · sharp, ffmpeg, gltf-transform — otimização de imagens, vídeo e 3D · React 19 + Vite — base da página, em TypeScript
+- **Boi Delivery**
+  - Visão geral: Landing page de franquia da Boi Delivery: apresenta o negócio e leva o interessado direto para o WhatsApp.
+  - O que eu fiz: Site estático em HTML, CSS e jQuery, com entradas por IntersectionObserver. · Lead enviado pelo WhatsApp, com página de obrigado. · Consent Mode v2, banner de cookies (LGPD), GTM e páginas legais. · JSON-LD, sitemap, robots e llms.txt para buscadores de IA; styleguide próprio; hospedagem Apache.
+  - Ferramentas: jQuery — interações e entradas no scroll · GTM — tags e Consent Mode v2 · JSON-LD — dados estruturados para buscadores
+- **Demais 9 projetos:** **TODO** em todas as seções (sem fatos no handoff).
 
 ### 4.4 Alt das capturas
 `Página <inicial|Sobre|…> do site <nome>, <categoria em minúscula>` na primeira fatia; demais fatias `alt=""`.

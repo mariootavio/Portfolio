@@ -8,7 +8,7 @@ import { ThemeSection } from '~/components/ui/ThemeSection'
 import { stack } from '~/content/copy'
 import { AREAS, projetosQueUsam, tecnologias, tecnologiasDaArea, type Area } from '~/content/stack'
 import { initAppear } from '~/lib/appear'
-import { gsap, prefersReducedMotion, SCRAMBLE, useGSAP } from '~/lib/gsap'
+import { gsap, prefersReducedMotion, SCRAMBLE, scrambleAoEntrar, useGSAP } from '~/lib/gsap'
 
 const INICIAL = 'React'
 
@@ -78,14 +78,7 @@ export function Stack() {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         initAppear(raiz.current!)
-        q('[data-scramble]').forEach((el) => {
-          const texto = el.textContent ?? ''
-          gsap.to(el, {
-            duration: 0.6,
-            scrambleText: { text: texto, chars: SCRAMBLE.rotulo, revealDelay: 0.1 },
-            scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-          })
-        })
+        scrambleAoEntrar(q('[data-scramble]'))
       })
       return () => mm.revert()
     },

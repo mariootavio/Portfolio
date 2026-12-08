@@ -19,7 +19,7 @@ export function NextProject({ projeto: p }: { projeto: Projeto }) {
   const embaralhar = () => {
     if (!nome.current || prefersReducedMotion()) return
     gsap.to(nome.current, {
-      duration: 0.5,
+      duration: 0.4,
       overwrite: true,
       scrambleText: { text: p.nome.toUpperCase(), chars: SCRAMBLE.nome, revealDelay: 0.1 },
     })

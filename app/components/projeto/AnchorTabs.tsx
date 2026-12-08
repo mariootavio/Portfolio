@@ -14,6 +14,14 @@ export function AnchorTabs({ abas }: { abas: Aba[] }) {
   const lista = useRef<HTMLUListElement>(null)
   const indicador = useRef<HTMLSpanElement>(null)
 
+  // Altura das abas: a barra do visualizador gruda logo abaixo delas.
+  useEffect(() => {
+    document.documentElement.style.setProperty('--abas-h', '57px')
+    return () => {
+      document.documentElement.style.removeProperty('--abas-h')
+    }
+  }, [])
+
   useEffect(() => {
     const sts = abas.map((a) => {
       const el = document.getElementById(a.id)
@@ -39,7 +47,7 @@ export function AnchorTabs({ abas }: { abas: Aba[] }) {
   return (
     <nav
       aria-label="Seções do projeto"
-      className="sticky top-[84px] z-20 border-b border-linha bg-preto/92 backdrop-blur-[8px] md:top-[88px]"
+      className="sticky top-(--topo-fixo) z-20 h-[57px] border-b border-linha bg-preto/92 backdrop-blur-[8px]"
     >
       <div className="container-site">
         <ul ref={lista} className="relative flex [scrollbar-width:none] gap-1 overflow-x-auto">

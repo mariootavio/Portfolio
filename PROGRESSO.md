@@ -5,7 +5,7 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Prompt 14 quase completo: 404 final, SEO (sitemap, robots, llms.txt, manifest, JSON-LD `Person`/`ItemList`/`CreativeWork`), acessibilidade e performance revisadas. **Falta o deploy** (precisa do seu login na Netlify) e, depois dele, medir o Lighthouse no endereço real.
+Ajustes da revisão de 08/12 feitos (hero, cursor e prévia, números e scramble, página do case, dados dos projetos e mobile). **Falta de você:** os TODO dos textos dos cases e a stack do front-end do Amparo (app). Deploy segue pendente (precisa do seu login na Netlify).
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -242,7 +242,9 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 
 ## Pendências finais (Mario)
 - [ ] **Deploy na Netlify** (passos abaixo) e testar o `*.netlify.app` num celular real.
-- [ ] Textos dos cases (COPY §4.3): hoje nenhum case tem Visão geral, Desafio, O que eu fiz, Ferramentas ou Resultado.
+- [ ] Textos dos cases: **Desafio** de todos; todas as seções dos 9 projetos sem fatos (Cardio Dherma, Originare, Polimetal, Maestralle, Mportes, Allentare, DIH Studio, Play Arte, Lava Jato). Revisar os textos já escritos (COPY §4.3.1).
+- [ ] Amparo (app): confirmar o front-end (React Native + Expo ou web app) para fechar a stack.
+- [ ] (Opcional) capturas mobile 390px e páginas internas dos sites: o visualizador já tem o toggle Desktop/Mobile e as abas por página prontos, só aparecem quando existirem.
 - [ ] Conferir as cores de marca extraídas no prompt 01 (o COPY §4.2 ainda marca `[PREENCHER]`).
 - [ ] `[CONFIRMAR]` do texto "sem case" das tecnologias com 0 projeto (COPY §2.6).
 - [ ] Foto do Sobre (`public/images/eu/sobre.webp` + `TEM_FOTO = true`).
@@ -258,6 +260,37 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 
 ### Domínio (quando comprar)
 Netlify → **Domain management → Add a domain** → seguir o assistente: ou trocar os nameservers do registro (Registro.br etc.) para os da Netlify, ou criar um `CNAME www → mariootavio.netlify.app` e o registro `A`/`ALIAS` do domínio raiz que a Netlify indicar. O HTTPS (Let's Encrypt) sai sozinho. Depois trocar `SITE_URL` em `app/lib/config.ts`, rodar `npm run og` e fazer push.
+
+### Ajustes da revisão (08/12)
+1. **Hero:** saiu o status "disponível para projetos" (o ponto verde também); o nome abre o hero. Não há status, hora local nem card "Agora/Antes" no site.
+2. **Cursor e prévia:**
+   - a etiqueta "ver projeto ↗" só aparece sobre a lista e os cards de projeto;
+   - a página pode rolar por baixo de um mouse parado (o `mouseleave` não dispara). Agora o cursor e a lista conferem no scroll o que está sob o ponteiro: ao sair, a etiqueta e a prévia (com a moldura) somem com fade de 150ms;
+   - as imagens da prévia só entram no 1º hover de cada linha;
+   - em toque (`hover: none`) não existem nem o cursor nem a prévia.
+3. **Números:** 2026 (Embaixador Google) estático; 4, 2 e o total de projetos (de `projetos.length`) contam de 0 uma vez ao entrar. Os números 01–04 dos serviços entram por máscara, já com o valor final.
+4. **Scramble:** `scrambleAoEntrar()` em `lib/gsap.ts`, usado por todas as seções: 400ms, uma vez por rótulo ao entrar, sempre termina no texto final (inclusive se interrompido); no hover dos links do menu e do rodapé (`LinkScramble`), no nome do "Próximo projeto" e nas linhas do índice, também 400ms. Com movimento reduzido nada embaralha.
+5. **Página do case:**
+   - sem imagem no hero (a captura ficava duplicada e não há capa própria);
+   - seções fixas 01 Visão geral · 02 O desafio · 03 O que eu fiz · 04 Visualização · 05 Ferramentas (· 06 Resultado só se existir). Nos apps, a Visualização tem a Jornada e as Telas por fluxo;
+   - seção sem texto não vai ao ar; **em `npm run dev` aparece um bloco "TODO(Mario)"** no lugar;
+   - abas sticky só com as seções que existem;
+   - visualizador com abas por página e toggle Desktop/Mobile (frame de 390px, abre no Mobile em tela de celular). **Os dois só aparecem quando houver capturas**: hoje cada site tem só a home desktop, então nenhum dos dois aparece ainda;
+   - header, abas e barra do visualizador usam `--topo-fixo` (altura do header + 8px) e `--abas-h`: header termina em 80px, abas de 88 a 145px, barra do visualizador em 145px. Nunca se sobrepõem;
+   - fim: "Próximo projeto" + "Voltar para todos os projetos" + "Quero algo parecido";
+   - "Acessar site ↗" só na landing do Amparo (saiu do case do app).
+6. **Dados:**
+   - Amparo (app): saíram React Native e Expo da stack (TODO até você confirmar o front-end), e ficou o que é certo no repositório;
+   - Vision2B: three.js, Netlify Functions e Node.js são as primeiras tags;
+   - Boi Delivery: tags HTML, CSS, JavaScript e jQuery (GTM e JSON-LD foram para Ferramentas);
+   - o índice da home agora mostra até 4 tags;
+   - textos de Amparo (site e app), Vision2B e Boi Delivery escritos só com os fatos do COPY §4.3 (registrados no COPY §4.3.1).
+7. **Mobile (390):**
+   - o nome cabe (370px de 390);
+   - os papéis quebram limpos e os CTAs ficam em largura total, empilhados;
+   - a lista de projetos vira cards (nome + tipo, stack embaixo, sem prévia);
+   - o header tem menu em tela cheia + busca;
+   - a grade vira 4 colunas a 50%.
 
 ## Plano da seção atual
 **Prompt 13 · case de app**

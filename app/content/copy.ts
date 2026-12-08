@@ -63,7 +63,6 @@ export const preloader = {
 export const hero = {
   rotulo: '[00] INÍCIO',
   terminal: (total: number) => `~/mario-otavio $ ls projetos/ → ${total} itens`,
-  status: 'disponível para projetos',
   h1: 'MARIO OTAVIO',
   papeis: {
     ariaLabel: 'Desenvolvedor Full-stack e UX/UI Designer',

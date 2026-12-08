@@ -6,7 +6,7 @@ import { ThemeSection } from '~/components/ui/ThemeSection'
 import { experiencia } from '~/content/copy'
 import { initAppear } from '~/lib/appear'
 import { CV } from '~/lib/config'
-import { gsap, SCRAMBLE, useGSAP } from '~/lib/gsap'
+import { gsap, scrambleAoEntrar, useGSAP } from '~/lib/gsap'
 
 /** Altura da tela em que a linha "passa" (a ponta da linha e o acender dos pontos usam a mesma). */
 const MARCA = 'top 70%'
@@ -25,14 +25,7 @@ export function Experiencia() {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         initAppear(raiz.current!)
-        q('[data-scramble]').forEach((el) => {
-          const texto = el.textContent ?? ''
-          gsap.to(el, {
-            duration: 0.6,
-            scrambleText: { text: texto, chars: SCRAMBLE.rotulo, revealDelay: 0.1 },
-            scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-          })
-        })
+        scrambleAoEntrar(q('[data-scramble]'))
 
         const lista = q('[data-timeline]')[0]
         gsap.fromTo(

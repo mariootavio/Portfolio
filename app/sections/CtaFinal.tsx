@@ -6,7 +6,7 @@ import { ThemeSection } from '~/components/ui/ThemeSection'
 import { contato } from '~/content/copy'
 import { EMAIL, GITHUB, LINKEDIN, MSG, wa } from '~/lib/config'
 import { initAppear } from '~/lib/appear'
-import { gsap, MQ, SCRAMBLE, useGSAP } from '~/lib/gsap'
+import { gsap, MQ, scrambleAoEntrar, useGSAP } from '~/lib/gsap'
 import { mostrarToast } from '~/lib/navegacao'
 import { quandoPuder3D } from '~/lib/tres'
 
@@ -55,14 +55,7 @@ export function CtaFinal() {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         initAppear(raiz.current!)
-        q('[data-scramble]').forEach((el) => {
-          const texto = el.textContent ?? ''
-          gsap.to(el, {
-            duration: 0.6,
-            scrambleText: { text: texto, chars: SCRAMBLE.rotulo, revealDelay: 0.1 },
-            scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-          })
-        })
+        scrambleAoEntrar(q('[data-scramble]'))
       })
       // Botão magnético só no desktop com movimento.
       mm.add(`${MQ.desktop} and (pointer: fine)`, () => {

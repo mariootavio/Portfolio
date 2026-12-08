@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef } from 'react'
+import { useRef } from 'react'
 import { Link } from 'react-router'
 import { NaoEncontrada } from '~/components/shell/NaoEncontrada'
 import { AnchorTabs, type Aba } from '~/components/projeto/AnchorTabs'
@@ -6,7 +6,6 @@ import { FlowGallery } from '~/components/projeto/FlowGallery'
 import { PhoneJourney } from '~/components/projeto/PhoneJourney'
 import { NextProject } from '~/components/projeto/NextProject'
 import { SiteViewer } from '~/components/projeto/SiteViewer'
-import { Bracketed } from '~/components/ui/Bracketed'
 import { Button } from '~/components/ui/Button'
 import { ThemeSection } from '~/components/ui/ThemeSection'
 import { jornada, manifestApp, manifestSite } from '~/content/capturas'
@@ -50,7 +49,15 @@ export const meta = ({ params }: Route.MetaArgs) => {
 const altDaCaptura = (p: Projeto) =>
   `Página inicial do site ${p.nome}, ${p.categoria.toLowerCase()}`
 
-type Secao = { id: string; aba: string; titulo: string; conteudo: React.ReactNode }
+type Secao = {
+  id: string
+  aba: string
+  titulo: string
+  conteudo: React.ReactNode
+  largo?: boolean
+  /** Seção que só existe quando há conteúdo (Resultado): nem o TODO aparece. */
+  opcional?: boolean
+}
 
 /**
  * Case `/projetos/:slug` (prompt 12; DESIGN §6.11, §6.15; COPY §4). Seções sem texto não
@@ -70,71 +77,113 @@ export default function Projeto({ params }: Route.ComponentProps) {
     { scope: raiz, dependencies: [params.slug], revertOnUpdate: true },
   )
 
-  const secoes = useMemo<Secao[]>(() => {
-    if (!p) return []
-    const r = caseRotulos
-    const out: Secao[] = []
-    const texto = (t: string) => <p className="body text-texto-2">{t}</p>
-    if (p.visaoGeral)
-      out.push({
-        id: 'visao-geral',
-        aba: r.abas[0],
-        titulo: r.secoes[0],
-        conteudo: texto(p.visaoGeral),
-      })
-    if (p.desafio)
-      out.push({ id: 'desafio', aba: r.abas[1], titulo: r.secoes[1], conteudo: texto(p.desafio) })
-    if (p.oQueFiz?.length)
-      out.push({
-        id: 'o-que-eu-fiz',
-        aba: r.abas[2],
-        titulo: r.secoes[2],
-        conteudo: (
-          <ul className="flex flex-col gap-4">
-            {p.oQueFiz.map((t) => (
-              <li key={t} className="flex body gap-3 text-texto-2">
-                <span aria-hidden className="text-azul-claro">
-                  →
-                </span>
-                {t}
-              </li>
-            ))}
-          </ul>
-        ),
-      })
-    return out
-  }, [p])
-
   if (!p) return <NaoEncontrada />
 
   const manifest = manifestSite(p.slug)
   const app = manifestApp(p.slug)
   const etapas = app ? jornada(app) : []
-  const temFerramentas = !!p.ferramentas?.length
-  // Único link externo: a landing do Amparo (também no case do app, que leva para ela).
-  const linkExterno =
-    p.link ?? (p.slug === 'amparo-app' ? getProjeto('amparo-landing')?.link : undefined)
-  const abas: Aba[] = [
-    ...secoes.map((s) => ({ id: s.id, rotulo: s.aba })),
-    ...(manifest ? [{ id: 'visualizacao', rotulo: caseRotulos.abas[3] }] : []),
-    ...(etapas.length ? [{ id: 'jornada', rotulo: caseRotulos.app.jornada }] : []),
-    ...(app ? [{ id: 'telas', rotulo: caseRotulos.app.telas }] : []),
-    ...(temFerramentas ? [{ id: 'ferramentas', rotulo: caseRotulos.abas[4] }] : []),
-    ...(p.resultado ? [{ id: 'resultado', rotulo: caseRotulos.abas[5] }] : []),
+  const r = caseRotulos
+  const temVisualizacao = !!manifest || !!app
+
+  // Seções fixas e numeradas (COPY §4.1): 01 Visão geral · 02 O desafio · 03 O que eu fiz ·
+  // 04 Visualização · 05 Ferramentas · 06 Resultado. Sem texto, a seção não vai ao ar (em dev
+  // aparece um TODO para lembrar o que falta).
+  const secoes: Secao[] = [
+    {
+      id: 'visao-geral',
+      aba: r.abas[0],
+      titulo: r.secoes[0],
+      conteudo: p.visaoGeral && <p className="body text-texto-2">{p.visaoGeral}</p>,
+    },
+    {
+      id: 'desafio',
+      aba: r.abas[1],
+      titulo: r.secoes[1],
+      conteudo: p.desafio && <p className="body text-texto-2">{p.desafio}</p>,
+    },
+    {
+      id: 'o-que-eu-fiz',
+      aba: r.abas[2],
+      titulo: r.secoes[2],
+      conteudo: !!p.oQueFiz?.length && (
+        <ul className="flex flex-col gap-4">
+          {p.oQueFiz.map((t) => (
+            <li key={t} className="flex body gap-3 text-texto-2">
+              <span aria-hidden className="text-azul-claro">
+                →
+              </span>
+              {t}
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      id: 'visualizacao',
+      aba: r.abas[3],
+      titulo: r.secoes[3],
+      largo: true,
+      conteudo: temVisualizacao && (
+        <>
+          {manifest && <SiteViewer slug={p.slug} manifest={manifest} alt={altDaCaptura(p)} />}
+          {etapas.length > 0 && (
+            <div id="jornada" className="scroll-mt-[150px]">
+              <h3 className="label text-rotulo">{r.app.jornada}</h3>
+              <div className="mt-8">
+                <PhoneJourney slug={p.slug} etapas={etapas} />
+              </div>
+            </div>
+          )}
+          {app && (
+            <div id="telas" className="mt-24 scroll-mt-[150px]">
+              <h3 className="label text-rotulo">{r.app.telas}</h3>
+              <div className="mt-8">
+                <FlowGallery slug={p.slug} fluxos={app.fluxos} />
+              </div>
+            </div>
+          )}
+        </>
+      ),
+    },
+    {
+      id: 'ferramentas',
+      aba: r.abas[4],
+      titulo: r.secoes[4],
+      conteudo: !!p.ferramentas?.length && (
+        <ul className="flex flex-col">
+          {p.ferramentas.map((f) => (
+            <li
+              key={f.nome}
+              className="flex flex-col gap-1 border-t border-linha py-4 md:flex-row md:gap-6"
+            >
+              <span className="tag text-texto md:w-56 md:shrink-0">{f.nome}</span>
+              <span className="small text-texto-2">{f.uso}</span>
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      id: 'resultado',
+      aba: r.abas[5],
+      titulo: r.secoes[5],
+      opcional: true,
+      conteudo: p.resultado && <p className="body text-texto-2">{p.resultado}</p>,
+    },
   ]
-  const m = caseRotulos.meta
+  const visiveis = secoes.filter((s) => s.conteudo || (import.meta.env.DEV && !s.opcional))
+  const abas: Aba[] = secoes.filter((s) => s.conteudo).map((s) => ({ id: s.id, rotulo: s.aba }))
+  const m = r.meta
   const proximo = proximoProjeto(p.slug)
-  // As seções são numeradas na ordem em que aparecem (as vazias não contam) = ordem das abas.
-  const numero = (id: string) => String(abas.findIndex((a) => a.id === id) + 1).padStart(2, '0')
-  const capa = `/images/projetos/${p.slug}/${p.tipo === 'App' ? 'roda' : 'capa'}`
 
   return (
     <main id="conteudo" ref={raiz}>
-      {/* Hero do case */}
+      {/* Hero do case: título, resumo e metadados. Sem imagem: a captura fica só na visualização
+          (não há capa própria tipo mockup desktop + celular). */}
       <ThemeSection tema="escuro" containerClassName="pt-32 md:pt-36 pb-12 md:pb-16">
         <nav aria-label="Breadcrumb" className="label text-texto-2">
           <ol className="flex flex-wrap gap-2">
-            {caseRotulos.breadcrumb(p.nome).map((b, i, arr) => (
+            {r.breadcrumb(p.nome).map((b, i, arr) => (
               <li key={b} className="flex gap-2">
                 {i > 0 && <span aria-hidden>/</span>}
                 {i === arr.length - 1 ? (
@@ -157,7 +206,7 @@ export default function Projeto({ params }: Route.ComponentProps) {
         <h1 className="mt-4 display-xl break-words">{p.nome}</h1>
         {p.status === 'em-desenvolvimento' && (
           <p className="mt-6 inline-flex rounded-md border border-linha px-2 py-1 font-mono text-[11px] text-nevoa">
-            {caseRotulos.selo}
+            {r.selo}
           </p>
         )}
         <p className="mt-6 lead text-texto-2">{p.resumo}</p>
@@ -179,132 +228,42 @@ export default function Projeto({ params }: Route.ComponentProps) {
         </dl>
 
         <div className="mt-10 flex flex-wrap gap-3">
-          {manifest && (
+          {temVisualizacao && (
             <Button href="#visualizacao" icon={null}>
-              {caseRotulos.botoes.verCompleto}
+              {r.botoes.verCompleto}
             </Button>
           )}
-          {(etapas.length > 0 || app) && (
-            <Button href={etapas.length ? '#jornada' : '#telas'} icon={null}>
-              {caseRotulos.botoes.verCompleto}
-            </Button>
-          )}
-          {linkExterno && (
-            <Button href={linkExterno} variant="secondary" external>
-              {caseRotulos.botoes.acessar.replace(' ↗', '')}
+          {/* "Acessar site ↗" só na landing do Amparo (o único link externo do site). */}
+          {p.link && (
+            <Button href={p.link} variant="secondary" external>
+              {r.botoes.acessar.replace(' ↗', '')}
             </Button>
           )}
         </div>
       </ThemeSection>
 
-      {/* Capa sobre o bloco na cor do cliente */}
-      <div className="container-site pb-16 md:pb-24">
-        <div
-          className="rounded-media px-[6%] pt-[6%] md:px-[10%] md:pt-[7%]"
-          style={{ background: p.cor ?? 'var(--color-grafite)' }}
-        >
-          <Bracketed>
-            <picture>
-              <source
-                type="image/avif"
-                srcSet={
-                  p.tipo === 'App' ? `${capa}.avif` : `${capa}-900.avif 900w, ${capa}.avif 1800w`
-                }
-                sizes="(min-width: 1500px) 1150px, 80vw"
-              />
-              <img
-                src={`${capa}.webp`}
-                srcSet={p.tipo === 'App' ? undefined : `${capa}-900.webp 900w, ${capa}.webp 1800w`}
-                sizes="(min-width: 1500px) 1150px, 80vw"
-                fetchPriority="high"
-                alt={p.tipo === 'App' ? '' : altDaCaptura(p)}
-                width={p.tipo === 'App' ? 600 : 1800}
-                height={p.tipo === 'App' ? 800 : 1200}
-                className={
-                  p.tipo === 'App'
-                    ? 'mx-auto block max-h-[560px] w-auto'
-                    : 'block aspect-3/2 w-full rounded-t-card object-cover object-top'
-                }
-              />
-            </picture>
-          </Bracketed>
-        </div>
-      </div>
-
       {abas.length > 1 && <AnchorTabs abas={abas} />}
 
       <ThemeSection tema="escuro" grade containerClassName="pt-16 md:pt-24">
-        {secoes.map((s) => (
-          <Fragment key={s.id}>
-            <SecaoCase id={s.id} numero={numero(s.id)} titulo={s.titulo}>
-              {s.conteudo}
-            </SecaoCase>
-          </Fragment>
+        {visiveis.map((s) => (
+          <SecaoCase key={s.id} id={s.id} titulo={s.titulo} largo={s.largo}>
+            {s.conteudo || (
+              <p className="rounded-card border border-dashed border-linha p-4 code text-texto-2">
+                TODO(Mario): texto de “{s.aba}” deste case (COPY §4.3). Só aparece em dev.
+              </p>
+            )}
+          </SecaoCase>
         ))}
-
-        {manifest && (
-          <section id="visualizacao" className="scroll-mt-[150px] pb-20 md:pb-28">
-            <TituloSecao numero={numero('visualizacao')} titulo={caseRotulos.secoes[3]} />
-            <div className="mt-10">
-              <SiteViewer
-                slug={p.slug}
-                manifest={manifest}
-                alt={altDaCaptura(p)}
-                comAbas={abas.length > 1}
-              />
-            </div>
-          </section>
-        )}
-
-        {etapas.length > 0 && (
-          <section id="jornada" className="scroll-mt-[150px] pb-20 md:pb-28">
-            <TituloSecao numero={numero('jornada')} titulo={caseRotulos.app.jornada} />
-            <div className="mt-10">
-              <PhoneJourney slug={p.slug} etapas={etapas} />
-            </div>
-          </section>
-        )}
-
-        {app && (
-          <section id="telas" className="scroll-mt-[150px] pb-20 md:pb-28">
-            <TituloSecao numero={numero('telas')} titulo={caseRotulos.app.telas} />
-            <div className="mt-10">
-              <FlowGallery slug={p.slug} fluxos={app.fluxos} />
-            </div>
-          </section>
-        )}
-
-        {temFerramentas && (
-          <SecaoCase id="ferramentas" numero={numero('ferramentas')} titulo={caseRotulos.secoes[4]}>
-            <ul className="flex flex-col">
-              {p.ferramentas!.map((f) => (
-                <li
-                  key={f.nome}
-                  className="flex flex-col gap-1 border-t border-linha py-4 md:flex-row md:gap-6"
-                >
-                  <span className="tag text-texto md:w-48 md:shrink-0">{f.nome}</span>
-                  <span className="small text-texto-2">{f.uso}</span>
-                </li>
-              ))}
-            </ul>
-          </SecaoCase>
-        )}
-
-        {p.resultado && (
-          <SecaoCase id="resultado" numero={numero('resultado')} titulo={caseRotulos.secoes[5]}>
-            <p className="body text-texto-2">{p.resultado}</p>
-          </SecaoCase>
-        )}
 
         {/* Fim: próximo projeto, voltar e CTA */}
         <div data-appear className="pb-8">
           <NextProject projeto={proximo} />
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Button href={wa(MSG.case(p.nome))} external>
-              {caseRotulos.cta}
+            <Button href="/projetos" variant="secondary" icon={null}>
+              {r.voltar}
             </Button>
-            <Button href="/projetos" variant="ghost-mono">
-              {caseRotulos.voltar}
+            <Button href={wa(MSG.case(p.nome))} external>
+              {r.cta}
             </Button>
           </div>
         </div>
@@ -314,10 +273,11 @@ export default function Projeto({ params }: Route.ComponentProps) {
 }
 
 /** Título da seção + número gigante (`01 Visão geral` vira "Visão geral" + `01`). */
-function TituloSecao({ numero: num, titulo }: { numero: string; titulo: string }) {
+function TituloSecao({ titulo }: { titulo: string }) {
+  const [num, ...resto] = titulo.split(' ')
   return (
     <div className="grid grid-cols-12 items-end gap-x-4 md:gap-x-6">
-      <h2 className="col-span-9 display-l md:col-span-7">{titulo.replace(/^\d+\s/, '')}</h2>
+      <h2 className="col-span-9 display-l md:col-span-7">{resto.join(' ')}</h2>
       <span
         aria-hidden
         className="col-span-3 justify-self-end numero text-texto-2 md:col-span-3 md:col-start-10"
@@ -330,21 +290,26 @@ function TituloSecao({ numero: num, titulo }: { numero: string; titulo: string }
 
 function SecaoCase({
   id,
-  numero: num,
   titulo,
+  largo,
   children,
 }: {
   id: string
-  numero: string
   titulo: string
+  /** Ocupa a largura toda (visualização); as de texto ficam nas col 1–7. */
+  largo?: boolean
   children: React.ReactNode
 }) {
   return (
     <section id={id} className="scroll-mt-[150px] pb-20 md:pb-28">
-      <TituloSecao numero={num} titulo={titulo} />
-      <div data-appear className="mt-8 grid grid-cols-12 gap-x-4 md:gap-x-6">
-        <div className="col-span-12 md:col-span-7">{children}</div>
-      </div>
+      <TituloSecao titulo={titulo} />
+      {largo ? (
+        <div className="mt-10">{children}</div>
+      ) : (
+        <div data-appear className="mt-8 grid grid-cols-12 gap-x-4 md:gap-x-6">
+          <div className="col-span-12 md:col-span-7">{children}</div>
+        </div>
+      )}
     </section>
   )
 }

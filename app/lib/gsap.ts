@@ -73,4 +73,25 @@ export function scrollToHash(hash: string) {
   return true
 }
 
+/**
+ * Rótulos mono que embaralham ao entrar na tela (DESIGN §7): no máximo 400ms, uma vez por
+ * elemento, sempre terminando no texto final. Chamar dentro de um `matchMedia` sem movimento
+ * reduzido (com movimento reduzido o texto já está no lugar e nada roda).
+ */
+export function scrambleAoEntrar(els: Element[], chars = SCRAMBLE.rotulo) {
+  els.forEach((el) => {
+    const texto = el.textContent ?? ''
+    gsap.to(el, {
+      duration: 0.4,
+      overwrite: true,
+      scrambleText: { text: texto, chars, revealDelay: 0.05, speed: 0.8 },
+      scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+      // Garante o texto final mesmo se a animação for interrompida.
+      onInterrupt: () => {
+        el.textContent = texto
+      },
+    })
+  })
+}
+
 export { Flip, gsap, ScrambleTextPlugin, ScrollTrigger, SplitText, useGSAP }

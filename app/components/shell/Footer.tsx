@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Link } from 'react-router'
+import { LinkScramble } from '~/components/ui/LinkScramble'
 import { Monogram } from '~/components/ui/Monogram'
 import { contato, rodape } from '~/content/copy'
 import { projetos } from '~/content/projetos'
@@ -68,9 +68,9 @@ export function Footer() {
           <Coluna titulo={rodape.colunas.navegacao}>
             {rodape.navegacao.map((l) => (
               <li key={l.href}>
-                <Link to={l.href} className={linkCls}>
+                <LinkScramble to={l.href} className={linkCls}>
                   {l.rotulo}
-                </Link>
+                </LinkScramble>
               </li>
             ))}
           </Coluna>
@@ -79,15 +79,15 @@ export function Footer() {
           <Coluna titulo={rodape.colunas.projetos}>
             {projetos.slice(0, 5).map((p) => (
               <li key={p.slug}>
-                <Link to={`/projetos/${p.slug}`} className={linkCls}>
+                <LinkScramble to={`/projetos/${p.slug}`} className={linkCls}>
                   {p.nome}
-                </Link>
+                </LinkScramble>
               </li>
             ))}
             <li>
-              <Link to="/projetos" className={linkCls}>
+              <LinkScramble to="/projetos" className={linkCls}>
                 {rodape.projetosTodos}
-              </Link>
+              </LinkScramble>
             </li>
           </Coluna>
         </div>

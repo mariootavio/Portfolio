@@ -386,3 +386,15 @@ html[data-boot='1'] [data-preloader] :is([data-linha], [data-ok], [data-cursor-b
     --R: calc(var(--cw) * var(--fr-d, 2.7));
   }
 }
+
+/* Faixa grudada logo abaixo do header (pílula: top 12/16px + 64px de altura) + 8px de folga.
+   Abas do case e a barra do visualizador usam esse valor: nunca se sobrepõem ao header. */
+:root {
+  --topo-fixo: 84px;
+  --abas-h: 0px;
+}
+@media (min-width: 768px) {
+  :root {
+    --topo-fixo: 88px;
+  }
+}

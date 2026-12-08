@@ -8,7 +8,7 @@ import { projetosHome } from '~/content/copy'
 import { projetos } from '~/content/projetos'
 import { contarPorCategoria, ROTULO_CATEGORIA, type Categoria } from '~/content/stack'
 import { initAppear } from '~/lib/appear'
-import { Flip, gsap, prefersReducedMotion, SCRAMBLE, useGSAP } from '~/lib/gsap'
+import { Flip, gsap, prefersReducedMotion, scrambleAoEntrar, useGSAP } from '~/lib/gsap'
 
 const CATEGORIAS: Categoria[] = ['Todos', 'Landing page', 'Institucional', 'App']
 const CONTAGEM = contarPorCategoria()
@@ -58,14 +58,7 @@ export function Projetos() {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         initAppear(raiz.current!)
-        q('[data-scramble]').forEach((el) => {
-          const texto = el.textContent ?? ''
-          gsap.to(el, {
-            duration: 0.6,
-            scrambleText: { text: texto, chars: SCRAMBLE.rotulo, revealDelay: 0.1 },
-            scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-          })
-        })
+        scrambleAoEntrar(q('[data-scramble]'))
       })
       return () => mm.revert()
     },

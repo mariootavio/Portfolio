@@ -5,7 +5,7 @@ import { ThemeSection } from '~/components/ui/ThemeSection'
 import { sobre } from '~/content/copy'
 import { projetos } from '~/content/projetos'
 import { initAppear } from '~/lib/appear'
-import { gsap, SCRAMBLE, SplitText, useGSAP } from '~/lib/gsap'
+import { gsap, scrambleAoEntrar, SplitText, useGSAP } from '~/lib/gsap'
 
 /** A foto do Sobre entra depois (COPY §2.3). Quando `public/images/eu/sobre.webp` existir, troque
  *  para `true`: ela aparece em `Bracketed` acima da ficha. */
@@ -32,14 +32,7 @@ export function Sobre() {
         initAppear(raiz.current!)
 
         // Rótulos embaralham ao entrar.
-        q('[data-scramble]').forEach((el) => {
-          const texto = el.textContent ?? ''
-          gsap.to(el, {
-            duration: 0.6,
-            scrambleText: { text: texto, chars: SCRAMBLE.rotulo, revealDelay: 0.1 },
-            scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-          })
-        })
+        scrambleAoEntrar(q('[data-scramble]'))
 
         // Bio letra por letra, presa ao scroll.
         const bio = q('[data-bio]')[0]
@@ -55,10 +48,11 @@ export function Sobre() {
           },
         )
 
-        // Números contam ao entrar (anos contam a partir de 2000, não de 0).
+        // Números contam de 0 ao entrar, uma vez. Anos (2026) não contam: ficam estáticos.
         q('[data-numero]').forEach((el) => {
           const fim = Number(el.dataset.numero)
-          const n = { v: fim > 1000 ? 2000 : 0 }
+          if (fim > 1000) return
+          const n = { v: 0 }
           el.textContent = String(n.v)
           gsap.to(n, {
             v: fim,
