@@ -60,9 +60,11 @@ export function startSmoothScroll(): () => void {
 export function scrollToHash(hash: string) {
   const el = document.querySelector<HTMLElement>(hash)
   if (!el) return false
-  if (lenis) lenis.scrollTo(el, { offset: -HEADER_OFFSET, duration: 1.4, force: true })
+  // `scroll-margin-top` da seção vale sobre o padrão (ex.: case com abas grudadas sob o header).
+  const offset = parseFloat(getComputedStyle(el).scrollMarginTop) || HEADER_OFFSET
+  if (lenis) lenis.scrollTo(el, { offset: -offset, duration: 1.4, force: true })
   else {
-    const y = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET
+    const y = el.getBoundingClientRect().top + window.scrollY - offset
     window.scrollTo({ top: y, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }
   // Foco para quem navega por teclado/leitor de tela, sem pular a página.

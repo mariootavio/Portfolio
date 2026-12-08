@@ -5,8 +5,9 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Prompt 11 pronto: página `/projetos` com grade de `ProjectTile`, filtro por tipo na URL (`?tipo=apps`), Flip, anúncio da contagem, CTA no fim e JSON-LD `ItemList`.
-Próximo passo: **prompt 12 (case de site, `/projetos/:slug` + SiteViewer)**.
+Prompt 12 pronto: página do case (`/projetos/:slug`) com hero na cor do cliente, abas sticky, seções 01–06 (só as que têm texto), `SiteViewer` com o site inteiro, "Próximo projeto", CTA, OG por case e JSON-LD `CreativeWork`.
+**Pendente do Mario:** os textos dos cases (COPY §4.3). Enquanto não existirem, cada case mostra hero, capa, visualização e próximo projeto.
+Próximo passo: **prompt 13 (case de app: PhoneJourney + FlowGallery + Lightbox)**.
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -30,7 +31,7 @@ Próximo passo: **prompt 12 (case de site, `/projetos/:slug` + SiteViewer)**.
 | 09 | Experiência | `#experiencia` (claro) | ✅ |
 | 10 | CTA final + rodapé + DitherField | `#contato` | ✅ |
 | 11 | Página /projetos | lista + filtros | ✅ |
-| 12 | Case de site | `/projetos/:slug` + SiteViewer | ⬜ |
+| 12 | Case de site | `/projetos/:slug` + SiteViewer | ✅ |
 | 13 | Case de app | PhoneJourney + FlowGallery + Lightbox | ⬜ |
 | 14 | 404, SEO, performance e deploy | auditoria final | ⬜ |
 
@@ -195,13 +196,23 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **SEO:** o `seo()` ganhou `jsonLd` (vira `<script type="application/ld+json">`); a página tem `ItemList` com os 13 cases e um único `h1` (PROJETOS). Os títulos dos cards são `h2`.
 - CTA final da home reaproveitado no fim (com o mesmo campo de pontos, carregado só na aproximação).
 
+### Prompt 12 (07/12)
+- **Textos dos cases não existem ainda** (`visaoGeral`, `desafio`, `oQueFiz`, `ferramentas`, `resultado` vazios em todos). As seções 01, 02, 03, 05 e 06 e as abas delas não aparecem; com uma aba só, a barra de abas também some. Não escrevi texto: o COPY §4.3 diz para preencher um por vez com você. Para Amparo landing, Amparo app, Vision2B e Boi Delivery o COPY já lista os fatos; dá para eu rascunhar esses quatro.
+- **Manifests lidos no build** (`app/content/capturas.ts`, `import.meta.glob`): o SiteViewer sabe o tamanho de cada fatia antes de carregar (sem CLS) e o HTML pré-renderizado já traz a 1ª fatia. Fatias em 1440 (`1440w`) e 1920 (`1920w`), AVIF + WebP, lazy a partir da 2ª.
+- **SiteViewer:** chrome do navegador gruda logo abaixo do header (ou das abas), URL falsa `projeto/<slug>`, barra de progresso própria. "Tela cheia" vira uma camada fixa rolável (Esc sai, o foco volta ao botão, o Lenis para enquanto ela está aberta). Abas por página e Desktop/Mobile só aparecem quando existirem (hoje só há a home desktop de cada site).
+- **Âncoras:** `scrollToHash` passou a respeitar o `scroll-margin-top` da seção (as seções do case usam 150px, por causa do header + abas).
+- **Links externos:** só o "Acessar site" da landing do Amparo (e o WhatsApp). Nenhum case cita a empresa.
+- **OG:** `npm run og` (`scripts/build-og.mjs`) renderiza com o Chrome instalado: `public/og/og-home.png` e `og-<slug>.png` (1200×630, ~220 KB cada, 3,1 MB no total).
+- **JSON-LD** `CreativeWork` por case (nome, resumo, URL, imagem OG, tipo, stack como `keywords`, autor).
+- Os 2 apps já abrem nessa mesma página (hero, capa do celular e próximo projeto); a parte de jornada e telas é o prompt 13.
+
 ## Plano da seção atual
-**Prompt 11 · página `/projetos`**
-1. Referência: vsmacedodev.com (filtros com contagem) e a lista do Nasck.
-2. Composição: breadcrumb, rótulo, PROJETOS em `display-xl` (h1), intro e chips; grade de `ProjectTile` iguais (3 colunas ≥ 1280, 2 no tablet, 1 no mobile), cada um com a capa em colchetes, `03 /`, tipo·categoria, título, resumo e tags; no fim, o CTA da home.
-3. Memorável: a grade se reorganiza com Flip ao filtrar e o filtro fica na URL (`?tipo=apps`), compartilhável.
-4. SEO: meta do COPY §6 + JSON-LD `ItemList` com os 13 cases; um único `h1`.
-5. Não vai ter: paginação, busca própria (a palette já faz), destaque de "projeto principal".
+**Prompt 12 · case de site**
+1. Referências: digitaldynamus (breadcrumb e seções numeradas), mourabuild (01–04 e "Próximo projeto"), moura-portfolio (visualização full width) e Nasck (abas sticky + progresso).
+2. Composição: hero do case (tipo · categoria, nome em `display-xl`, resumo, ficha mono TIPO · CATEGORIA · PAPEL · STACK, botões) e a capa em colchetes sobre um bloco na cor do cliente; abas sticky; seções 01–06 com texto nas col 1–7 e o número gigante nas col 10–12; o site inteiro no `SiteViewer`; "Próximo projeto" na cor do próximo cliente.
+3. Memorável: o `SiteViewer` mostra a página do cliente inteira em fatias dentro de um navegador mínimo (`projeto/<slug>`), com barra de progresso própria e modo tela cheia.
+4. Seções sem texto não renderizam e a aba some (hoje os textos dos cases ainda não existem: ficam hero, visualização e próximo projeto).
+5. Não vai ter: nome da empresa onde o projeto foi feito, links externos (só Amparo), métricas inventadas.
 
 ## Ajustes pendentes
 (o Mario escreve aqui o que quer mudar)
