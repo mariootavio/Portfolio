@@ -72,7 +72,6 @@ export function Servicos() {
       aria-labelledby="servicos-titulo"
       className="fundo-pontos relative z-10 -mt-7 overflow-clip rounded-t-[28px] bg-fundo pt-[clamp(64px,8vw,112px)] pb-[clamp(72px,8vw,120px)] text-texto md:-mt-12 md:rounded-t-section"
     >
-
       <div className="relative z-[1] container-site">
         <SectionLabel rotulo={servicos.rotulo} />
 
@@ -118,6 +117,24 @@ export function Servicos() {
               const painel = `${base}-painel-${i}`
               return (
                 <li key={s.titulo} className="group relative border-b border-linha">
+                  {/* Painel azul-50: entra da esquerda no hover (0.5s); fixo no ativo, com a barra
+                      azul de 4px na borda esquerda. Com movimento reduzido, sem deslizar. */}
+                  <span
+                    aria-hidden
+                    className={clsx(
+                      'pointer-events-none absolute inset-x-0 inset-y-1.5 overflow-clip rounded-[20px] bg-azul-50 transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none',
+                      on
+                        ? 'origin-left scale-x-100'
+                        : 'origin-left scale-x-0 group-hover:scale-x-100',
+                    )}
+                  >
+                    <span
+                      className={clsx(
+                        'absolute inset-y-0 left-0 w-1 bg-azul transition-opacity duration-300',
+                        on ? 'opacity-100' : 'opacity-0',
+                      )}
+                    />
+                  </span>
                   <button
                     type="button"
                     aria-expanded={on}
@@ -125,32 +142,48 @@ export function Servicos() {
                     onClick={() => setAtivo(i)}
                     onFocus={() => setAtivo(i)}
                     onMouseEnter={() => comMouse && setAtivo(i)}
-                    className="grid w-full grid-cols-[44px_1fr_auto] items-center gap-4 py-5 text-left md:grid-cols-[64px_1fr_auto] md:py-[26px]"
+                    className="relative grid w-full grid-cols-[40px_1fr_40px] items-center gap-4 px-4 py-5 text-left md:gap-5 md:px-6 md:py-[26px]"
                   >
                     <span
                       className={clsx(
-                        'text-[13px] font-medium transition-colors duration-300',
-                        on ? 'text-azul' : 'text-chumbo',
+                        'grid size-10 place-items-center rounded-[12px] border text-sm font-semibold tabular-nums transition-colors duration-300',
+                        on ? 'border-azul bg-azul text-branco' : 'border-azul-200 text-azul-700',
                       )}
                     >
                       {nn(i)}
                     </span>
                     <span
                       className={clsx(
-                        'font-sans text-[clamp(24px,2.4vw,38px)] leading-[1.05] font-bold transition-[color,translate] duration-[400ms,500ms] ease-[cubic-bezier(.7,0,.3,1),cubic-bezier(.16,1,.3,1)]',
-                        on ? 'translate-x-1.5 text-preto' : 'text-[#7a808a] group-hover:text-preto',
+                        'font-sans text-[clamp(22px,2.4vw,38px)] leading-[1.05] font-bold transition-[color,translate] duration-[400ms,500ms] ease-[cubic-bezier(.7,0,.3,1),cubic-bezier(.16,1,.3,1)] motion-reduce:transition-colors',
+                        on ? 'translate-x-1.5 text-preto' : 'text-chumbo group-hover:text-preto',
                       )}
                     >
                       {s.titulo}
                     </span>
+                    {/* + que gira 90° e vira −: a haste que ficaria em pé depois do giro some. */}
                     <span
                       aria-hidden
                       className={clsx(
-                        'grid h-8 w-11 place-items-center rounded-lg border text-[13px] font-medium transition-colors duration-300',
-                        on ? 'border-preto bg-preto text-branco' : 'border-[#cfd3da] text-chumbo',
+                        'relative grid size-10 place-items-center rounded-full transition-colors duration-300',
+                        on ? 'bg-azul text-branco' : 'bg-azul-50 text-azul',
                       )}
                     >
-                      {on ? '−' : '+'}
+                      <span
+                        className={clsx(
+                          'relative block size-3.5 transition-transform duration-[400ms] ease-[cubic-bezier(.7,0,.3,1)] motion-reduce:transition-none',
+                          on && 'rotate-90',
+                        )}
+                      >
+                        {/* Haste deitada: some no ativo (depois do giro ela ficaria em pé). */}
+                        <i
+                          className={clsx(
+                            'absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-current transition-[scale] duration-[400ms] motion-reduce:transition-none',
+                            on && 'scale-x-0',
+                          )}
+                        />
+                        {/* Haste em pé: com o giro de 90° vira o traço do −. */}
+                        <i className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rotate-90 rounded-full bg-current" />
+                      </span>
                     </span>
                   </button>
 
@@ -158,17 +191,20 @@ export function Servicos() {
                   <div
                     id={painel}
                     className={clsx(
-                      'grid transition-[grid-template-rows] duration-[550ms] ease-[cubic-bezier(.7,0,.3,1)] motion-reduce:transition-none',
+                      'relative grid transition-[grid-template-rows] duration-[550ms] ease-[cubic-bezier(.7,0,.3,1)] motion-reduce:transition-none',
                       on ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
                     )}
                   >
-                    <div className="overflow-hidden pl-[60px] md:pl-20" inert={!on || undefined}>
+                    <div
+                      className="overflow-hidden pr-4 pl-[72px] md:pr-6 md:pl-[84px]"
+                      inert={!on || undefined}
+                    >
                       <p className="mb-3.5 max-w-[48ch] text-chumbo">{s.texto}</p>
                       <ul className="flex flex-wrap gap-2 pb-5 md:pb-[26px]">
                         {s.tags.map((t) => (
                           <li
                             key={t}
-                            className="inline-flex h-[30px] items-center rounded-lg border border-[#cfd3da] bg-branco px-2.5 text-xs text-preto"
+                            className="inline-flex h-[30px] items-center rounded-lg bg-azul-100 px-2.5 text-xs font-medium text-azul-700"
                           >
                             {t}
                           </li>

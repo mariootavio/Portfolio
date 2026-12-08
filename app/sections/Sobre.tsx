@@ -78,7 +78,7 @@ export function Sobre() {
   )
 
   return (
-    <ThemeSection ref={raiz} tema="escuro" fundo="pontos" id="sobre" aria-labelledby="sobre-titulo">
+    <ThemeSection ref={raiz} tema="escuro" fundo="linhas" id="sobre" aria-labelledby="sobre-titulo">
       <SectionLabel rotulo={sobre.rotulo} />
 
       <div className="mt-12 grid grid-cols-12 gap-4 md:mt-16 md:gap-6">

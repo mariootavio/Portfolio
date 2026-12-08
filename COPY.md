@@ -115,6 +115,7 @@ Conversa direta: https://wa.me/5517988160500
 
 ### 2.5 Projetos `#projetos` (pilha de destaques, 08/12)
 - Rótulo: `Projetos` · H2: `PROJETOS EM DESTAQUE`
+- Intro (à direita do título, 08/12): `Landing pages, sites institucionais e apps. Cada um com a captura completa, a stack e o que eu fiz.` (o texto do antigo índice, §2.5.1; nada novo)
 - Contador: `01 / 06` (total = destaques, calculado de `projetos.ts`)
 - Projeto atual: nome (h3), `Tipo · Categoria`, resumo (2 linhas), tags; app em andamento com `Em desenvolvimento`
 - Botões: `Ver projeto` · `Ver todos os projetos`; setas (aria-label): `Projeto anterior` · `Próximo projeto`

@@ -17,7 +17,11 @@
   --color-linha-clara: #e2e5ea;
   --color-nevoa: #8a909a;
   --color-chumbo: #5b616b;
+  --color-azul-50: #eef2ff;
+  --color-azul-100: #dfe6ff;
+  --color-azul-200: #c2d0ff;
   --color-azul: #2b59ff;
+  --color-azul-700: #1f3fd1;
   --color-azul-claro: #8fb0ff;
   --color-azul-profundo: #0b1b4d;
 
@@ -489,5 +493,32 @@ html[data-boot='1'] [data-preloader] [data-nome] {
   }
   to {
     transform: translateY(0);
+  }
+}
+
+/* Linhas da grade que descem ao entrar (Sobre, 08/12): CSS puro, uma vez (`data-visto`). */
+.grade-desenha {
+  --grade-cor: var(--color-linha-clara);
+}
+[data-theme='escuro'] .grade-desenha {
+  --grade-cor: #16191f;
+}
+.grade-desenha span {
+  border-left-color: var(--grade-cor);
+}
+@media (max-width: 767.98px) {
+  .grade-desenha span:nth-child(3n + 2),
+  .grade-desenha span:nth-child(3n + 3) {
+    border-left-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grade-desenha span {
+    transform-origin: top;
+    transition: transform 1.2s var(--ease-out-expo);
+    transition-delay: calc(var(--i) * 40ms);
+  }
+  .grade-desenha:not([data-visto]) span {
+    transform: scaleY(0);
   }
 }

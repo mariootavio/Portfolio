@@ -141,6 +141,9 @@ export const servicos = {
 export const projetosHome = {
   rotulo: 'Projetos',
   h2: 'PROJETOS EM DESTAQUE',
+  /** COPY §2.5 (texto do antigo índice, §2.5.1). */
+  intro:
+    'Landing pages, sites institucionais e apps. Cada um com a captura completa, a stack e o que eu fiz.',
   contador: (n: number, total: number) =>
     `${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`,
   setas: { anterior: 'Projeto anterior', proximo: 'Próximo projeto' },

@@ -22,17 +22,21 @@ const TEMPO = 5 // s por projeto no avanço automático
 const LIMITE = 120 // px de arrasto para descartar o card
 const VEL_LIMITE = 0.6 // px/ms: arremesso rápido descarta mesmo com menos de 120px
 const VISIVEIS_ATRAS = 3
-const ROT = [0, -3, 2, -1.5]
 const SOMBRA = [0, 0.28, 0.46, 0.6]
 
 /** Estado visual de um card pela posição na pilha (0 = topo). */
+// Leque: os de trás alternam para a esquerda e a direita (x ±28px por nível no desktop, ±14px
+// abaixo de 1024px; giro ±3°; escala −4% por nível). Atualizado pela largura na montagem.
+let PASSO_X = 28
+const MQ_DESKTOP = '(min-width: 1024px)'
 function estilo(pos: number) {
   const p = Math.min(pos, VISIVEIS_ATRAS)
+  const lado = p === 0 ? 0 : p % 2 ? -1 : 1
   return {
-    x: 0,
-    y: -16 * p,
+    x: lado * PASSO_X * p,
+    y: 0,
     scale: 1 - 0.04 * p,
-    rotation: ROT[p],
+    rotation: lado * 3,
     autoAlpha: pos <= VISIVEIS_ATRAS ? 1 : 0,
     zIndex: N - pos,
   }
@@ -45,7 +49,8 @@ const posicao = (i: number, topo: number) => (i - topo + N) % N
 function estiloInicial(pos: number): CSSProperties {
   const e = estilo(pos)
   return {
-    transform: `translateY(${e.y}px) scale(${e.scale}) rotate(${e.rotation}deg)`,
+    transform: `translateX(${e.x}px) scale(${e.scale}) rotate(${e.rotation}deg)`,
+    transformOrigin: '50% 100%',
     zIndex: e.zIndex,
     opacity: e.autoAlpha,
     visibility: e.autoAlpha ? 'visible' : 'hidden',
@@ -55,9 +60,12 @@ function estiloInicial(pos: number): CSSProperties {
 /**
  * Projetos `#projetos` (refeito em 08/12): pilha de cards com até 6 destaques (`destaque` em
  * `projetos.ts`). Sem pin: altura normal.
- * - Desktop (≥ 1024): texto nas col 1–5 (rótulo, H2, contador, nome, tipo, resumo, tags, botões e
- *   setas) e a pilha nas col 6–12 (card 4:3 de até 640px). Abaixo: pilha em cima (4:5), texto embaixo.
- * - Cards de trás: −16px e −4% por nível, giros −3°/+2°/−1.5°, sombra preta crescente; só 3 atrás.
+ * - Cabeçalho em largura total (rótulo + H2 nas col 1–8; intro e "Ver todos" nas col 9–12, pela
+ *   base do título). Abaixo, a pilha centralizada (col 3–10, card 16:10 de até 760px; 4:5 abaixo
+ *   de 1024px) e, na largura dela, a barra do projeto atual (contador, nome, tipo, resumo, setas,
+ *   "Ver projeto") com as 6 barrinhas embaixo (ajuste de 08/12).
+ * - Cards de trás em leque: alternam x ±28px (±14px no mobile) por nível, giro ±3°, −4% de escala
+ *   por nível, sombra preta crescente; só 3 atrás.
  * - Arrastar o card do topo (Draggable): passou de 120px ou foi arremessado → voa de lado (±12°,
  *   0.45s) e vai para o fim; os outros sobem (0.5s expo). Senão volta com mola.
  * - Seta/→ avança; seta/← traz o último de volta ao topo. Clique no topo abre o case (arrasto não
@@ -251,10 +259,16 @@ export function Projetos() {
       const ro = new ResizeObserver(medir)
       ro.observe(el)
 
-      cards.current.forEach((c, i) => {
-        if (!c) return
-        gsap.set(c, { ...estilo(posicao(i, 0)), transformOrigin: '50% 0%' })
-      })
+      const mq = window.matchMedia(MQ_DESKTOP)
+      const aplicar = () => {
+        PASSO_X = mq.matches ? 28 : 14
+        cards.current.forEach((c, i) => {
+          if (!c) return
+          gsap.set(c, { ...estilo(posicao(i, topoRef.current)), transformOrigin: '50% 100%' })
+        })
+      }
+      aplicar()
+      mq.addEventListener('change', aplicar)
 
       const st = ScrollTrigger.create({
         trigger: raiz.current,
@@ -267,6 +281,7 @@ export function Projetos() {
       return () => {
         ro.disconnect()
         st.kill()
+        mq.removeEventListener('change', aplicar)
       }
     },
     { scope: raiz },
@@ -383,6 +398,16 @@ export function Projetos() {
 
   const seta =
     'btn-fill btn-secondary grid size-12 place-items-center rounded-sm disabled:pointer-events-none disabled:opacity-30'
+  const setas = (
+    <>
+      <button type="button" className={seta} aria-label={t.setas.anterior} onClick={anterior}>
+        <ArrowLeft aria-hidden className="relative size-5" />
+      </button>
+      <button type="button" className={seta} aria-label={t.setas.proximo} onClick={() => proximo()}>
+        <ArrowRight aria-hidden className="relative size-5" />
+      </button>
+    </>
+  )
 
   return (
     // Teclas ← → e pausas valem na seção inteira (setas, barras, botões e card do topo).
@@ -393,7 +418,7 @@ export function Projetos() {
       data-theme="escuro"
       aria-roledescription="carrossel"
       aria-label={t.ariaCarrossel}
-      className="fundo-pontos relative z-10 -mt-12 rounded-t-section bg-fundo text-texto"
+      className="fundo-pontos relative z-10 -mt-12 overflow-clip rounded-t-section bg-fundo text-texto"
       onPointerEnter={(e) => e.pointerType === 'mouse' && pausar('mouse', true)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && pausar('mouse', false)}
       onFocus={() => pausar('foco', true)}
@@ -410,20 +435,28 @@ export function Projetos() {
         }
       }}
     >
-      <div className="container-site grid grid-cols-12 gap-x-4 gap-y-10 py-[clamp(72px,8vw,128px)] md:gap-x-6 lg:items-center lg:gap-y-8">
-        {/* Rótulo + H2 */}
-        <header className="col-span-12 lg:col-span-5 lg:row-start-1 lg:self-end">
-          <SectionLabel rotulo={t.rotulo} />
-          <h2
-            id="projetos-titulo"
-            className="mt-6 font-display text-[clamp(3rem,6.4vw,6.5rem)] leading-[0.86] font-extrabold uppercase [font-stretch:62%]"
-          >
-            {t.h2}
-          </h2>
+      <div className="container-site py-[clamp(72px,8vw,128px)]">
+        {/* Cabeçalho */}
+        <header className="grid grid-cols-12 gap-x-4 gap-y-6 md:gap-x-6 lg:items-end">
+          <div className="col-span-12 lg:col-span-8">
+            <SectionLabel rotulo={t.rotulo} />
+            <h2
+              id="projetos-titulo"
+              className="mt-6 font-display text-[clamp(3.25rem,8.6vw,8.5rem)] leading-[0.84] font-extrabold uppercase [font-stretch:62%]"
+            >
+              {t.h2}
+            </h2>
+          </div>
+          <div className="col-span-12 flex flex-col items-start gap-4 lg:col-span-4 lg:pb-2">
+            <p className="body max-w-[40ch] text-nevoa">{t.intro}</p>
+            <Button href="/projetos" variant="secondary">
+              {t.verTodos}
+            </Button>
+          </div>
         </header>
 
-        {/* Pilha */}
-        <div className="col-span-12 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
+        {/* Pilha + barra do projeto atual (col 3–10) */}
+        <div className="mx-auto mt-[clamp(56px,6vw,96px)] w-full max-w-[760px]">
           <div
             ref={pilha}
             data-cursor-oculto={comBolha ? '' : undefined}
@@ -435,7 +468,7 @@ export function Projetos() {
                 e.stopPropagation()
               }
             }}
-            className="relative mx-auto mt-12 aspect-4/5 w-full max-w-[640px] lg:aspect-4/3"
+            className="relative aspect-4/5 w-full lg:aspect-16/10"
           >
             {destaques.map((q, i) => {
               const pos = posicao(i, topo)
@@ -486,8 +519,33 @@ export function Projetos() {
             )}
           </div>
 
+          {/* Barra do projeto atual */}
+          <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-4">
+                <p className="text-[15px] text-texto-2 tabular-nums">{t.contador(topo + 1, N)}</p>
+                <div className="flex items-center gap-3 lg:hidden">{setas}</div>
+              </div>
+              <h3 data-texto className="mt-3 truncate h3">
+                {p.nome}
+              </h3>
+              <p data-texto className="mt-1.5 label text-texto-2">
+                {p.tipo} · {p.categoria}
+              </p>
+              <p data-texto className="mt-3 body truncate text-texto-2">
+                {p.resumo}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-3">
+              <div className="hidden items-center gap-3 lg:flex">{setas}</div>
+              <Button href={`/projetos/${p.slug}`} className="max-lg:w-full">
+                {t.verProjeto}
+              </Button>
+            </div>
+          </div>
+
           {/* Barras: a atual enche em 5s; clicar vai ao projeto. */}
-          <ol className="mx-auto mt-6 flex w-full max-w-[640px] gap-2">
+          <ol className="mt-4 flex w-full gap-2">
             {destaques.map((q, i) => (
               <li key={q.slug} className="flex-1">
                 <button
@@ -516,58 +574,6 @@ export function Projetos() {
             ))}
           </ol>
         </div>
-
-        {/* Projeto atual */}
-        <div className="col-span-12 lg:col-span-5 lg:row-start-2 lg:self-start">
-          <p className="text-[15px] text-texto-2 tabular-nums">{t.contador(topo + 1, N)}</p>
-          <div className="mt-5 min-h-[216px]">
-            <h3 data-texto className="h3">
-              {p.nome}
-            </h3>
-            <p data-texto className="mt-2 label text-texto-2">
-              {p.tipo} · {p.categoria}
-            </p>
-            <p data-texto className="mt-4 line-clamp-2 body max-w-[46ch] text-texto-2">
-              {p.resumo}
-            </p>
-            <ul data-texto className="mt-5 flex flex-wrap gap-2">
-              {p.status === 'em-desenvolvimento' && (
-                <li className="inline-flex h-7 items-center rounded-lg border border-azul/60 px-2 tag text-azul-claro">
-                  {t.selo}
-                </li>
-              )}
-              {p.stack.slice(0, 4).map((s) => (
-                <li
-                  key={s}
-                  className="inline-flex h-7 items-center rounded-lg border border-linha px-2 tag text-texto-2"
-                >
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button href={`/projetos/${p.slug}`}>{t.verProjeto}</Button>
-            <Button href="/projetos" variant="secondary">
-              {t.verTodos}
-            </Button>
-          </div>
-
-          <div className="mt-8 flex items-center gap-3">
-            <button type="button" className={seta} aria-label={t.setas.anterior} onClick={anterior}>
-              <ArrowLeft aria-hidden className="relative size-5" />
-            </button>
-            <button
-              type="button"
-              className={seta}
-              aria-label={t.setas.proximo}
-              onClick={() => proximo()}
-            >
-              <ArrowRight aria-hidden className="relative size-5" />
-            </button>
-          </div>
-        </div>
       </div>
 
       <p className="sr-only" aria-live={auto && !pausado ? 'off' : 'polite'} aria-atomic>
@@ -595,7 +601,7 @@ function Card({
     >
       {p.tipo === 'App' ? (
         <span className="absolute inset-x-0 top-0 bottom-[18%] grid place-items-center">
-          <TelaExplodida projeto={p} ativo={ativo} className="w-[40%] lg:w-[27%]" />
+          <TelaExplodida projeto={p} ativo={ativo} className="w-[40%] lg:w-[17%]" />
         </span>
       ) : (
         carregar && (
@@ -604,12 +610,12 @@ function Card({
               <source
                 type="image/avif"
                 srcSet={`${base}-640.avif 640w, ${base}-1280.avif 1280w`}
-                sizes="(min-width: 1024px) 560px, 88vw"
+                sizes="(min-width: 1024px) 680px, 88vw"
               />
               <img
                 src={`${base}-640.webp`}
                 srcSet={`${base}-640.webp 640w, ${base}-1280.webp 1280w`}
-                sizes="(min-width: 1024px) 560px, 88vw"
+                sizes="(min-width: 1024px) 680px, 88vw"
                 alt=""
                 width={640}
                 height={480}

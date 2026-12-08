@@ -43,7 +43,11 @@ Abra no navegador (Claude in Chrome, se o Pinterest bloquear) e observe **estrut
 | `linha-clara` | `#E2E5EA` | grade, bordas no claro |
 | `nevoa` | `#8A909A` | texto secundário no escuro (6,1:1) |
 | `chumbo` | `#5B616B` | texto secundário no claro (5,7:1) |
+| `azul-50` | `#EEF2FF` | painel do tópico ativo/hover em #servicos, fundo do ícone +/− (08/12) |
+| `azul-100` | `#DFE6FF` | chips do tópico ativo (08/12) |
+| `azul-200` | `#C2D0FF` | borda do selo de número inativo (08/12) |
 | `azul` | `#2B59FF` | ação, foco, cursor, progresso, seleção |
+| `azul-700` | `#1F3FD1` | número do selo inativo e texto dos chips (6,3–7:1 sobre azul-50/100) (08/12) |
 | `azul-claro` | `#8FB0FF` | rótulos mono e realces de texto no escuro (9,2:1) |
 | `azul-profundo` | `#0B1B4D` | brilho radial atrás do hero e do CTA |
 

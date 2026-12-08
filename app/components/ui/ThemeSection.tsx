@@ -9,9 +9,10 @@ type Props = {
   children: ReactNode
   /**
    * Fundo: `grade` (12 colunas visíveis, padrão nas páginas internas), `pontos` (malha de pontos em
-   * CSS, usada na home desde 08/12) ou `liso`.
+   * CSS, usada na home desde 08/12), `linhas` (a grade que desce ao entrar, no tom próprio: Sobre)
+   * ou `liso`.
    */
-  fundo?: 'grade' | 'pontos' | 'liso'
+  fundo?: 'grade' | 'pontos' | 'linhas' | 'liso'
   /** Seção que sobe 48px sobre a anterior com topo arredondado (claras e #projetos). */
   sobe?: boolean
   /** Classe do container interno (`container-site`). */
@@ -44,6 +45,7 @@ export function ThemeSection({
       {...rest}
     >
       {fundo === 'grade' && <GridLines />}
+      {fundo === 'linhas' && <GridLines desenhar />}
       <div className={clsx('relative container-site py-20 md:py-28', containerClassName)}>
         {children}
       </div>
