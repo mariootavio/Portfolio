@@ -21,7 +21,7 @@ const NUMEROS = sobre.numeros(projetos.length)
  * Sobre `#sobre` (prompt 05; DESIGN §7 Letra por letra, Contagem, Scramble; COPY §2.3).
  * Sem JS ou com movimento reduzido, tudo aparece pronto: os estados iniciais vêm do GSAP.
  */
-export function Sobre() {
+export function Sobre({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
 
   useGSAP(
@@ -77,7 +77,14 @@ export function Sobre() {
   )
 
   return (
-    <ThemeSection ref={raiz} tema="escuro" fundo="linhas" id="sobre" aria-labelledby="sobre-titulo">
+    <ThemeSection
+      ref={raiz}
+      tema="escuro"
+      fundo="linhas"
+      virada={virada}
+      id="sobre"
+      aria-labelledby="sobre-titulo"
+    >
       <SectionLabel rotulo={sobre.rotulo} />
 
       <div className="mt-12 grid grid-cols-12 gap-4 md:mt-16 md:gap-6">

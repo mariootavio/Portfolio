@@ -1,3 +1,4 @@
+import clsx from 'clsx'
 import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { contato, fraseResumo, rodape } from '~/content/copy'
@@ -5,6 +6,7 @@ import { destaques } from '~/content/projetos'
 import { EMAIL, GITHUB, LINKEDIN, MSG, wa } from '~/lib/config'
 import { getLenis, gsap, MQ, ScrollTrigger, useGSAP } from '~/lib/gsap'
 import { registrarLoop } from '~/lib/loop'
+import { VIRADA } from '~/lib/viradas'
 import { mostrarToast } from '~/lib/navegacao'
 
 const QUADRO = 20 // px de cada quadrado do xadrez
@@ -63,7 +65,7 @@ function Coluna({ titulo, children }: { titulo: string; children: ReactNode }) {
  * Xadrez e colunas rodam no loop único (`lib/loop.ts`), parados fora da tela e com a aba oculta.
  * Movimento reduzido: tudo estático.
  */
-export function Footer() {
+export function Footer({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
 
   useGSAP(
@@ -216,7 +218,8 @@ export function Footer() {
     <footer
       ref={raiz}
       data-theme="escuro"
-      className="relative z-10 -mt-12 overflow-clip rounded-t-[28px] bg-preto text-texto md:rounded-t-section"
+      data-tema="escuro"
+      className={clsx(virada ? VIRADA : 'relative', 'overflow-clip bg-preto text-texto')}
     >
       {/* 1. Xadrez */}
       <div aria-hidden className="h-10 overflow-clip">
@@ -278,10 +281,10 @@ export function Footer() {
         <p
           data-nome
           aria-label={rodape.nome}
-          className="flex items-end overflow-clip font-display text-[13vw] leading-[0.8] font-extrabold whitespace-nowrap text-branco uppercase [font-stretch:62%]"
+          className="relative z-10 flex items-end overflow-clip font-display text-[13vw] leading-[0.82] font-extrabold whitespace-nowrap text-branco uppercase [font-stretch:62%]"
         >
           {rodape.nome.split('').map((l, i) => (
-            <span key={i} aria-hidden className="inline-block overflow-clip pb-[0.02em]">
+            <span key={i} aria-hidden className="inline-block overflow-clip">
               <span data-letra className="inline-block">
                 {l === ' ' ? ' ' : l}
               </span>
@@ -295,7 +298,7 @@ export function Footer() {
       </div>
 
       {/* 4. Colunas de luz */}
-      <div data-area-luz className="relative mt-5 h-[clamp(160px,22vw,300px)] md:mt-8">
+      <div data-area-luz className="relative mt-1.5 h-[clamp(160px,22vw,300px)] md:mt-2">
         <div aria-hidden className="absolute inset-0 flex">
           {ALTURAS.map((h, i) => (
             <div key={i} className="relative h-full flex-1">

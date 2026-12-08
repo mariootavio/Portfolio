@@ -1,3 +1,4 @@
+import clsx from 'clsx'
 import { Fragment, useRef, type CSSProperties } from 'react'
 import { Button } from '~/components/ui/Button'
 import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
@@ -5,6 +6,7 @@ import { fechamento } from '~/content/copy'
 import { MSG, wa } from '~/lib/config'
 import { gsap, useGSAP } from '~/lib/gsap'
 import { registrarLoop } from '~/lib/loop'
+import { VIRADA } from '~/lib/viradas'
 import { FechamentoFundo } from './FechamentoFundo'
 
 /** Cada palavra em duas camadas: névoa embaixo e branco por cima (acende só com opacity). */
@@ -61,7 +63,7 @@ function relativo(el: HTMLElement, raiz: HTMLElement) {
   return { x, y, w: el.offsetWidth, h: el.offsetHeight }
 }
 
-export function Fechamento() {
+export function Fechamento({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
 
   useGSAP(
@@ -244,8 +246,9 @@ export function Fechamento() {
       ref={raiz}
       id="contato"
       data-theme="escuro"
+      data-tema="escuro"
       aria-labelledby="contato-titulo"
-      className="relative bg-preto text-branco"
+      className={clsx(virada && VIRADA, 'relative bg-preto text-branco')}
     >
       <div
         data-palco

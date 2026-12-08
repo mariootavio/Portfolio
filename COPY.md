@@ -159,6 +159,17 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 - Certificações (título `Certificações`, lista compacta): `Fundamentos de Programação Web · Rocketseat` · `Intuitive Pixel · UX/UI Design` · `UX/UI na Área Z · imersão presencial` · `Do Figma ao Framer · workshop` · `DevArt · workshop` · `AI Experience Brasil 2026 · participação`
 - Link: `Baixar CV completo (PDF)`
 
+### 2.7.1 Perguntas frequentes `#perguntas` (escuro, rodada 8)
+- Rótulo: `Perguntas frequentes` · H2: `Antes da gente conversar` · texto: `Se a sua dúvida não estiver aqui, é só me chamar.` · botão: `Chamar no WhatsApp` (MSG.padrao)
+- Itens (trechos [CONFIRMAR] aparecem com o selo `a confirmar` e ficam fora do JSON-LD):
+  1. **Que tipos de projeto você faz?** — Landing pages, sites institucionais, apps, sistemas com API e banco de dados e automações com IA. Do design no Figma até o projeto no ar.
+  2. **Quanto tempo leva um projeto?** — Depende do tamanho: uma landing page leva menos tempo que um site institucional, e um app ou sistema leva mais. O prazo é combinado no início, depois que eu entendo o escopo. [CONFIRMAR: prazos médios por tipo]
+  3. **Como funciona o orçamento?** — Você me conta a ideia pelo WhatsApp, eu faço algumas perguntas e envio uma proposta com escopo, prazo e valor. [CONFIRMAR: forma de pagamento e entrada]
+  4. **Você faz só o design ou só o desenvolvimento?** — Dá para contratar só o UX/UI no Figma ou só o desenvolvimento a partir de um layout pronto. O resultado costuma ser melhor quando faço os dois. [CONFIRMAR]
+  5. **O site fica pronto para aparecer no Google?** — Sim. HTML semântico, dados estruturados, velocidade e configuração de domínio e SSL fazem parte do trabalho.
+  6. **E depois que o projeto vai ao ar?** — Eu continuo por perto para ajustes. [CONFIRMAR: suporte incluído e plano de manutenção]
+  7. **Consigo atualizar o conteúdo sozinho?** — [CONFIRMAR: como funciona em cada tipo de projeto]
+
 ### 2.8 Frases + banner CTA `#contato` (rodada 4, 08/12) — RASCUNHO, o Mario aprova
 - Frase 1: `Tem um projeto em mente?`
 - Frase 2 (H2): `Vamos tirar ele do papel.`

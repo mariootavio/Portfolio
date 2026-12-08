@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { VIRADA } from '~/lib/viradas'
 import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { GridLines } from './GridLines'
 
@@ -14,10 +15,10 @@ type Props = {
    */
   fundo?: 'grade' | 'pontos' | 'linhas' | 'liso'
   /**
-   * Virada arredondada: sobe 48px sobre a anterior com topo de raio 48 (28 no mobile). Só nas 3
-   * seções-âncora (O que eu faço, Como eu trabalho e Footer; rodada 5).
+   * Virada arredondada (rodada 8): decidida por `temVirada` (`lib/viradas.ts`) na lista de seções da
+   * página, só onde a cor muda. Sobe 48px (28 no mobile) com topo de raio 48 (28).
    */
-  sobe?: boolean
+  virada?: boolean
   /** Classe do container interno (`container-site`). */
   containerClassName?: string
   className?: string
@@ -31,7 +32,7 @@ export function ThemeSection({
   tema,
   children,
   fundo = 'grade',
-  sobe,
+  virada,
   containerClassName,
   className,
   ...rest
@@ -39,10 +40,11 @@ export function ThemeSection({
   return (
     <section
       data-theme={tema}
+      data-tema={tema}
       className={clsx(
         'relative overflow-clip bg-fundo text-texto',
         fundo === 'pontos' && 'fundo-pontos',
-        sobe && 'relative z-10 -mt-12 rounded-t-[28px] md:rounded-t-section',
+        virada && VIRADA,
         className,
       )}
       {...rest}

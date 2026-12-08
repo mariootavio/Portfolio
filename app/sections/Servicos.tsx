@@ -6,6 +6,7 @@ import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
 import { SectionLabel } from '~/components/ui/SectionLabel'
 import { servicos } from '~/content/copy'
 import { MSG, wa } from '~/lib/config'
+import { VIRADA } from '~/lib/viradas'
 import { initAppear } from '~/lib/appear'
 import { gsap, useGSAP } from '~/lib/gsap'
 
@@ -19,7 +20,7 @@ const TEMPO = 6 // s por frente
  * A frente troca sozinha a cada 6s (barra azul na base),
  * pausa com o mouse sobre a lista; hover (mouse), clique e foco selecionam.
  */
-export function Servicos() {
+export function Servicos({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
   const base = useId()
   const [ativo, setAtivo] = useState(0)
@@ -73,7 +74,11 @@ export function Servicos() {
       id="servicos"
       data-theme="claro"
       aria-labelledby="servicos-titulo"
-      className="fundo-pontos relative z-10 -mt-12 rounded-t-[28px] md:rounded-t-section overflow-clip bg-fundo pt-[clamp(64px,8vw,112px)] pb-[clamp(72px,8vw,120px)] text-texto"
+      data-tema="claro"
+      className={clsx(
+        virada && VIRADA,
+        'fundo-pontos relative overflow-clip bg-fundo pt-[clamp(64px,8vw,112px)] pb-[clamp(72px,8vw,120px)] text-texto',
+      )}
     >
       <div className="relative z-[1] container-site">
         <SectionLabel rotulo={servicos.rotulo} />

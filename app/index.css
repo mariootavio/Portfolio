@@ -784,17 +784,16 @@ html[data-boot] header [data-logo] {
   }
 }
 
-/* Roda do hero (rodada 7): o card sob o mouse/foco acende (.aceso) e o central apaga
-   (.tem-hover na roda). Destaque = cor cheia + escala; brilho azul num pseudo-elemento com
-   box-shadow fixo (só a opacidade anima). 0.35s nas duas direções. */
+/* Roda do hero (rodada 8: hover simples). O card sob o mouse/foco (.aceso) só acende: cor cheia,
+   sem escurecimento. Com .tem-hover na roda, o central volta ao estado apagado (sem escala). Sem
+   sombra nem brilho; só opacidade das camadas que já existiam (e a escala do central). 0.35s. */
 .roda-card .roda-realce {
   transition: transform 0.35s var(--ease-out-expo);
 }
 .roda-card .roda-apaga {
   transition: opacity 0.35s ease;
 }
-.roda-card[data-on] .roda-realce,
-.roda-card.aceso .roda-realce {
+.roda-card[data-on] .roda-realce {
   transform: translateY(-10px) scale(1.04);
 }
 .roda-card[data-on] .roda-apaga,
@@ -807,26 +806,9 @@ html[data-boot] header [data-logo] {
 .roda.tem-hover .roda-card[data-on]:not(.aceso) .roda-apaga {
   opacity: 1;
 }
-.roda-realce::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  border-radius: 16px;
-  box-shadow:
-    0 0 0 1px rgb(143 176 255 / 0.45),
-    0 0 48px 6px rgb(43 89 255 / 0.35);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.35s ease;
-}
-.roda-card.aceso .roda-realce::after {
-  opacity: 1;
-}
 @media (prefers-reduced-motion: reduce) {
   .roda-card .roda-realce,
-  .roda-card .roda-apaga,
-  .roda-realce::after {
+  .roda-card .roda-apaga {
     transition: none;
   }
 }

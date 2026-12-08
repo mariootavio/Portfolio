@@ -256,13 +256,9 @@ export function ProjectWheel() {
                   {/* Destaque só com transform e opacity: as duas sombras e o "apagado" (cinza +
                       45% de preto) já estão desenhados; a troca de card só cruza as opacidades. */}
                   <span className="roda-realce absolute inset-0 block rounded-[18px]">
-                    {/* Só a captura (rodada 5): raio 16, borda 1px branca a 8% e sombra escura
-                        estática. Sem barra de cima nem borda colorida. */}
-                    <span
-                      aria-hidden
-                      className="absolute inset-0 rounded-[16px] shadow-[0_24px_50px_rgb(0_0_0/0.45)]"
-                    />
-                    <span className="absolute inset-0 block overflow-hidden rounded-[16px] border border-branco/8 bg-grafite">
+                    {/* Só a captura com uma borda levinha (rodada 8): raio 16, 1px branca a 10%.
+                        Sem sombra nem brilho. */}
+                    <span className="absolute inset-0 block overflow-hidden rounded-[16px] border border-branco/10 bg-grafite">
                       <picture className="absolute inset-0 block overflow-hidden bg-preto">
                         <source
                           type="image/avif"

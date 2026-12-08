@@ -1,6 +1,8 @@
 import { useEffect, type ReactNode } from 'react'
+import { useMatches } from 'react-router'
 import { consoleEasterEgg } from '~/content/copy'
 import { startSmoothScroll } from '~/lib/gsap'
+import { temVirada, type HandleRota } from '~/lib/viradas'
 import { CommandPalette } from './CommandPalette'
 import { Cursor } from './Cursor'
 import { Footer } from './Footer'
@@ -29,6 +31,9 @@ function mostrarConsole() {
  * reduzido); a cada rota o PageTransition faz o `resize` dele e o `ScrollTrigger.refresh()`.
  */
 export function Shell({ children }: { children: ReactNode }) {
+  // O footer (preto) sobe com virada se a página termina noutra cor (`handle.temaFim` da rota).
+  const matches = useMatches()
+  const temaFim = (matches.at(-1)?.handle as HandleRota | undefined)?.temaFim ?? 'escuro'
   useEffect(() => {
     mostrarConsole()
     return startSmoothScroll()
@@ -39,7 +44,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <SkipLink />
       <Header />
       {children}
-      <Footer />
+      <Footer virada={temVirada({ entra: temaFim }, { entra: 'escuro' })} />
       <Cursor />
       <CommandPalette />
       <PageTransition />

@@ -93,7 +93,7 @@ function Ano({ valor, className }: { valor: string; className?: string }) {
  * - Mobile: sem sticky; cada bloco tem o seu ano grande, que preenche ao entrar (CSS).
  * - Movimento reduzido: o ano troca sem rolar, preenchido, e tudo fica a 100%.
  */
-export function Experiencia() {
+export function Experiencia({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
   const [ativo, setAtivo] = useState(0)
 
@@ -208,6 +208,7 @@ export function Experiencia() {
       ref={raiz}
       tema="claro"
       fundo="pontos"
+      virada={virada}
       id="experiencia"
       aria-labelledby="experiencia-titulo"
     >

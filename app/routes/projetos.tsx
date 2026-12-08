@@ -11,7 +11,11 @@ import { initAppear } from '~/lib/appear'
 import { SITE_URL } from '~/lib/config'
 import { Flip, gsap, prefersReducedMotion, useGSAP } from '~/lib/gsap'
 import { seo } from '~/lib/seo'
+import type { HandleRota } from '~/lib/viradas'
 import { Fechamento } from '~/sections/Fechamento'
+
+/** Termina no banner azul do CTA: o footer sobe com virada (rodada 8). */
+export const handle: HandleRota = { temaFim: 'azul' }
 
 export const meta = () =>
   seo({

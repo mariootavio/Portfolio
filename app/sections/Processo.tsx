@@ -17,7 +17,7 @@ const nn = (i: number) => String(i + 1).padStart(2, '0')
  * ajusta a escala (pelo próprio tween) e troca `data-atingida` quando o índice muda.
  * Movimento reduzido: linha cheia e todas as etapas acesas.
  */
-export function Processo() {
+export function Processo({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
 
   useGSAP(
@@ -91,7 +91,7 @@ export function Processo() {
       ref={raiz}
       tema="claro"
       fundo="pontos"
-      sobe
+      virada={virada}
       id="processo"
       aria-labelledby="processo-titulo"
     >

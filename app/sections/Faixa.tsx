@@ -1,7 +1,9 @@
 import { Fragment, useRef } from 'react'
 import { faixa } from '~/content/copy'
+import clsx from 'clsx'
 import { gsap, useGSAP } from '~/lib/gsap'
 import { registrarLoop } from '~/lib/loop'
+import { VIRADA } from '~/lib/viradas'
 
 const ROT_A = -3
 const ROT_B = 2.5
@@ -21,7 +23,7 @@ const REPETICOES = 4 // por metade (a outra metade é a cópia que fecha o loop)
  * - Texto acessível único (`sr-only`); as faixas são `aria-hidden`. Movimento reduzido: paradas,
  *   já giradas.
  */
-export function Faixa() {
+export function Faixa({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
 
   useGSAP(
@@ -90,7 +92,8 @@ export function Faixa() {
     <section
       ref={raiz}
       data-theme="claro"
-      className="fundo-pontos relative overflow-x-clip bg-fundo"
+      data-tema="claro"
+      className={clsx(virada && VIRADA, 'fundo-pontos relative overflow-x-clip bg-fundo')}
     >
       <p className="sr-only">{faixa.frase}</p>
       {/* Área das faixas: alta o bastante para as faixas giradas não cortarem. */}

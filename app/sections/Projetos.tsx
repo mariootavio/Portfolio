@@ -1,3 +1,4 @@
+import clsx from 'clsx'
 import { ArrowUpRight } from 'lucide-react'
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react'
 import { Link } from 'react-router'
@@ -7,6 +8,7 @@ import { SectionLabel } from '~/components/ui/SectionLabel'
 import { projetosHome as t } from '~/content/copy'
 import { destaques, type Projeto } from '~/content/projetos'
 import { gsap, MQ } from '~/lib/gsap'
+import { VIRADA } from '~/lib/viradas'
 
 const H_PAINEL = 92 // px que o painel ocupa abaixo do nome (resumo + linha de tags)
 
@@ -25,7 +27,7 @@ const H_PAINEL = 92 // px que o painel ocupa abaixo do nome (resumo + linha de t
  * - Mobile: o card do centro do carrossel fica com o painel aberto; os vizinhos a 55%.
  * - Movimento reduzido: sem pontos nem inclinação; o painel aparece no foco.
  */
-export function Projetos() {
+export function Projetos({ virada }: { virada?: boolean }) {
   const grade = useRef<HTMLUListElement>(null)
 
   // Entrada: uma vez, quando a grade chega na tela.
@@ -87,8 +89,9 @@ export function Projetos() {
     <section
       id="projetos"
       data-theme="escuro"
+      data-tema="escuro"
       aria-labelledby="projetos-titulo"
-      className="relative overflow-clip bg-fundo text-texto"
+      className={clsx(virada && VIRADA, 'relative overflow-clip bg-fundo text-texto')}
     >
       <div
         aria-hidden

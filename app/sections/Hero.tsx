@@ -167,6 +167,7 @@ export function Hero() {
       ref={raiz}
       id="inicio"
       data-theme="escuro"
+      data-tema="escuro"
       aria-labelledby="hero-nome"
       className="relative isolate overflow-clip bg-fundo text-texto max-md:min-h-[max(760px,110svh)] md:h-[max(900px,112svh)]"
     >

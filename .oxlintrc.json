@@ -8,7 +8,7 @@
       "warn",
       {
         "allowConstantExport": true,
-        "allowExportNames": ["meta", "links", "loader", "clientLoader", "ErrorBoundary", "Layout"]
+        "allowExportNames": ["meta", "links", "loader", "clientLoader", "ErrorBoundary", "Layout", "handle"]
       }
     ]
   }

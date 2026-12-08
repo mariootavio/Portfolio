@@ -4,7 +4,7 @@ import { simboloDataURL } from '~/components/ui/formasPontos'
 
 /**
  * Camadas decorativas do CTA final (rodada 5, 08/12), atrás das frases. Tudo `aria-hidden`.
- * a) grade de bolinhas em CSS (#1b1f27);
+ * a) fundo preto liso (rodada 8: a grade de bolinhas saiu; dentro do banner azul ela continua);
  * b) brilho azul radial (azul 18%, ~60vw) pulsando devagar (CSS, 1 ↔ 1.08, 5s); o contêiner cresce
  *    junto com o retângulo azul (timeline do Fechamento);
  * c) os 4 símbolos de pontos de "O que eu faço" como imagens estáticas (`simboloDataURL`, gerados
@@ -157,10 +157,6 @@ export function FechamentoFundo() {
 
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-clip">
-      <div
-        className="fundo-pontos absolute inset-0"
-        style={{ '--ponto': '#1b1f27' } as CSSProperties}
-      />
       <div
         data-brilho
         className="absolute top-1/2 left-1/2 size-[60vw] -translate-x-1/2 -translate-y-1/2 max-md:size-[110vw]"
