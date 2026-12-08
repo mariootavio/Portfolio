@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ProjectWheel } from '~/components/projeto/ProjectWheel'
 import { Button } from '~/components/ui/Button'
+import { CampoEstatico } from '~/components/three/campo'
+import { podeTer3D } from '~/lib/tres'
 import { GridLines } from '~/components/ui/GridLines'
 import { NomeRolante } from '~/components/ui/NomeRolante'
 import { Papeis } from '~/components/ui/Papeis'
@@ -16,59 +18,6 @@ const DitherField = lazy(() => import('~/components/three/DitherField'))
 let jaMontou = false
 
 const CAMPO_OPACIDADE = 0.55
-const CAMPO_PNG = '/images/hero/campo.png'
-
-/**
- * O PNG do campo desenhado num <canvas> em padrão repetido: imagem de fundo (`background-image`)
- * conta como candidata a LCP e roubava o lugar do H1 no mobile; canvas não conta.
- */
-function CampoEstatico({ oculto }: { oculto: boolean }) {
-  const cv = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    const c = cv.current
-    if (!c) return
-    const img = new Image()
-    let padrao: CanvasPattern | null = null
-    const desenhar = () => {
-      const ctx = c.getContext('2d')
-      if (!ctx || !padrao) return
-      c.width = c.clientWidth
-      c.height = c.clientHeight
-      ctx.fillStyle = padrao
-      ctx.fillRect(0, 0, c.width, c.height)
-    }
-    img.onload = () => {
-      padrao = c.getContext('2d')?.createPattern(img, 'repeat') ?? null
-      desenhar()
-    }
-    img.src = CAMPO_PNG
-    const ro = new ResizeObserver(desenhar)
-    ro.observe(c)
-    return () => ro.disconnect()
-  }, [])
-  return (
-    <canvas
-      ref={cv}
-      className="absolute inset-0 size-full transition-opacity duration-700"
-      style={{ opacity: oculto ? 0 : 1 }}
-    />
-  )
-}
-
-/** O three.js só entra com movimento, e no mobile só em aparelho com mais de 4 núcleos. */
-function podeTer3D() {
-  if (window.matchMedia(MQ.reduce).matches) return false
-  if (
-    window.matchMedia('(max-width: 767.98px)').matches &&
-    (navigator.hardwareConcurrency ?? 4) <= 4
-  )
-    return false
-  try {
-    return !!document.createElement('canvas').getContext('webgl')
-  } catch {
-    return false
-  }
-}
 
 /**
  * Hero `#inicio` (variação G, `mockup/hero.html`; DESIGN §6.6, §6.14, §6.16, §7; COPY §2.1).

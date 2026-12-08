@@ -5,8 +5,8 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Prompt 09 pronto: Experiência (`#experiencia`, clara) com timeline que se desenha no scroll, pontos que acendem, selo `atual`, certificações e o botão do CV.
-Próximo passo: **prompt 10 (CTA final + rodapé + DitherField)**.
+**Home completa.** Prompt 10 pronto: CTA final (`#contato`) com o campo de pontos ao fundo, botão magnético e links; rodapé definitivo com 3 colunas, crédito e o marquee vazado.
+Próximo passo: **prompt 11 (página `/projetos`)**.
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -28,7 +28,7 @@ Próximo passo: **prompt 10 (CTA final + rodapé + DitherField)**.
 | 07 | Projetos (home) | `#projetos` índice `ls -la` | ✅ |
 | 08 | Stack aplicada | `#stack` | ✅ |
 | 09 | Experiência | `#experiencia` (claro) | ✅ |
-| 10 | CTA final + rodapé + DitherField | `#contato` | ⬜ |
+| 10 | CTA final + rodapé + DitherField | `#contato` | ✅ |
 | 11 | Página /projetos | lista + filtros | ⬜ |
 | 12 | Case de site | `/projetos/:slug` + SiteViewer | ⬜ |
 | 13 | Case de app | PhoneJourney + FlowGallery + Lightbox | ⬜ |
@@ -179,13 +179,22 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **CV:** link para `/cv/mario-otavio-cv.pdf` com `download="mario-otavio-cv.pdf"` e ícone de download; a cortina de rota ignora links com `download`.
 - Certificações em 2 colunas mono (col 3–12) com divisórias, título em `label` azul na col 1–2.
 
+### Prompt 10 (07/12)
+- **DitherField reaproveitado:** novo `escala` (tamanho dos pontos): 1 no hero, 1.4 no CTA, opacidade cheia e máscara radial. Cada instância só redesenha enquanto a própria seção está na tela, então nunca rodam as duas juntas. O PNG estático (`CampoEstatico`, agora em `components/three/campo.tsx`) e a regra `podeTer3D` (`lib/tres.ts`) são compartilhados.
+- **Lazy:** o CTA só monta o campo quando a seção está a ~1 tela de distância (IntersectionObserver). Na home o chunk do three.js já veio do hero, então o CTA não baixa nada novo; em outra rota que use o CTA, ele baixaria só na aproximação.
+- **Botão magnético:** até 8px, só desktop com ponteiro fino e com movimento. Botão de 56px.
+- **E-mail** (CTA e rodapé) copia ao clicar e mostra o toast `e-mail copiado ✓`.
+- **Rodapé** vale para todas as rotas (está no Shell): `MO_` + Navegação · Projetos (5 primeiros + Todos) · Contato (WhatsApp, e-mail, LinkedIn, GitHub, Baixar CV). Sem borda entre o CTA e o rodapé (mesmo preto).
+- **Marquee:** `MARIO OTAVIO — ` em `display-xl` vazado com contorno 1px `linha-escura` (bem sutil, como pede o prompt), 30s, para fora da tela e com movimento reduzido.
+- 60fps não medido: o navegador de testes roda a 1fps quando não está em foco. **Conferir** no seu navegador.
+
 ## Plano da seção atual
-**Prompt 09 · Experiência (clara)**
-1. Referência: timeline com linha que se desenha no scroll (DESIGN §7 "Linha desenhando"), no tom de log do resto do site.
-2. Composição: clara, sobe 48px; período col 1–2, linha + ponto na col 3, empresa/cargo/texto col 4–10; certificações em 2 colunas mono com divisórias; botão do CV.
-3. Memorável: a linha de 1px se desenha presa ao scroll e cada ponto acende azul exatamente quando ela passa; o item atual ganha o selo `atual` com borda azul.
-4. Legível sem animação: sem JS, a linha está inteira e os pontos acesos.
-5. Não vai ter: logos de empresas, cards, ícones de maleta/capelo, datas inventadas.
+**Prompt 10 · CTA final + rodapé**
+1. Referência: o CTA gigante do Nasck e o padrão de 3D lazy do `AiSphere` do Amparo.
+2. Composição: CTA escuro em 90svh com o campo de pontos ao fundo (máscara radial), rótulo, VAMOS CONSTRUIR ALGO? em `display-xl`, texto, botão grande magnético e links mono; o rodapé continua no mesmo preto, sem corte: MO_ + 3 colunas de links, linha de crédito e o marquee vazado.
+3. Memorável: o mesmo campo de pontos do hero fecha a página (o mouse acende os pontos de novo) e o nome passa em contorno gigante no pé, como assinatura.
+4. Técnica: `DitherField` reaproveitado com opacidade 1 e pontos maiores, carregado só quando a seção se aproxima (IntersectionObserver); só a instância visível redesenha.
+5. Não vai ter: formulário de contato, mapa, ícones de redes sociais coloridos.
 
 ## Ajustes pendentes
 (o Mario escreve aqui o que quer mudar)
