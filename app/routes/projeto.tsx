@@ -2,12 +2,14 @@ import { Fragment, useMemo, useRef } from 'react'
 import { Link } from 'react-router'
 import { NaoEncontrada } from '~/components/shell/NaoEncontrada'
 import { AnchorTabs, type Aba } from '~/components/projeto/AnchorTabs'
+import { FlowGallery } from '~/components/projeto/FlowGallery'
+import { PhoneJourney } from '~/components/projeto/PhoneJourney'
 import { NextProject } from '~/components/projeto/NextProject'
 import { SiteViewer } from '~/components/projeto/SiteViewer'
 import { Bracketed } from '~/components/ui/Bracketed'
 import { Button } from '~/components/ui/Button'
 import { ThemeSection } from '~/components/ui/ThemeSection'
-import { manifestSite } from '~/content/capturas'
+import { jornada, manifestApp, manifestSite } from '~/content/capturas'
 import { caseRotulos, seoTextos } from '~/content/copy'
 import { getProjeto, numeroProjeto, proximoProjeto, type Projeto } from '~/content/projetos'
 import { initAppear } from '~/lib/appear'
@@ -106,15 +108,24 @@ export default function Projeto({ params }: Route.ComponentProps) {
   if (!p) return <NaoEncontrada />
 
   const manifest = manifestSite(p.slug)
+  const app = manifestApp(p.slug)
+  const etapas = app ? jornada(app) : []
   const temFerramentas = !!p.ferramentas?.length
+  // Único link externo: a landing do Amparo (também no case do app, que leva para ela).
+  const linkExterno =
+    p.link ?? (p.slug === 'amparo-app' ? getProjeto('amparo-landing')?.link : undefined)
   const abas: Aba[] = [
     ...secoes.map((s) => ({ id: s.id, rotulo: s.aba })),
     ...(manifest ? [{ id: 'visualizacao', rotulo: caseRotulos.abas[3] }] : []),
+    ...(etapas.length ? [{ id: 'jornada', rotulo: caseRotulos.app.jornada }] : []),
+    ...(app ? [{ id: 'telas', rotulo: caseRotulos.app.telas }] : []),
     ...(temFerramentas ? [{ id: 'ferramentas', rotulo: caseRotulos.abas[4] }] : []),
     ...(p.resultado ? [{ id: 'resultado', rotulo: caseRotulos.abas[5] }] : []),
   ]
   const m = caseRotulos.meta
   const proximo = proximoProjeto(p.slug)
+  // As seções são numeradas na ordem em que aparecem (as vazias não contam) = ordem das abas.
+  const numero = (id: string) => String(abas.findIndex((a) => a.id === id) + 1).padStart(2, '0')
   const capa = `/images/projetos/${p.slug}/${p.tipo === 'App' ? 'roda' : 'capa'}`
 
   return (
@@ -180,8 +191,13 @@ export default function Projeto({ params }: Route.ComponentProps) {
               {caseRotulos.botoes.verCompleto}
             </Button>
           )}
-          {p.link && (
-            <Button href={p.link} variant="secondary" external>
+          {(etapas.length > 0 || app) && (
+            <Button href={etapas.length ? '#jornada' : '#telas'} icon={null}>
+              {caseRotulos.botoes.verCompleto}
+            </Button>
+          )}
+          {linkExterno && (
+            <Button href={linkExterno} variant="secondary" external>
               {caseRotulos.botoes.acessar.replace(' ↗', '')}
             </Button>
           )}
@@ -218,7 +234,7 @@ export default function Projeto({ params }: Route.ComponentProps) {
       <ThemeSection tema="escuro" grade containerClassName="pt-16 md:pt-24">
         {secoes.map((s) => (
           <Fragment key={s.id}>
-            <SecaoCase id={s.id} titulo={s.titulo}>
+            <SecaoCase id={s.id} numero={numero(s.id)} titulo={s.titulo}>
               {s.conteudo}
             </SecaoCase>
           </Fragment>
@@ -226,7 +242,7 @@ export default function Projeto({ params }: Route.ComponentProps) {
 
         {manifest && (
           <section id="visualizacao" className="scroll-mt-[150px] pb-20 md:pb-28">
-            <TituloSecao titulo={caseRotulos.secoes[3]} />
+            <TituloSecao numero={numero('visualizacao')} titulo={caseRotulos.secoes[3]} />
             <div className="mt-10">
               <SiteViewer
                 slug={p.slug}
@@ -238,8 +254,26 @@ export default function Projeto({ params }: Route.ComponentProps) {
           </section>
         )}
 
+        {etapas.length > 0 && (
+          <section id="jornada" className="scroll-mt-[150px] pb-20 md:pb-28">
+            <TituloSecao numero={numero('jornada')} titulo={caseRotulos.app.jornada} />
+            <div className="mt-10">
+              <PhoneJourney slug={p.slug} etapas={etapas} />
+            </div>
+          </section>
+        )}
+
+        {app && (
+          <section id="telas" className="scroll-mt-[150px] pb-20 md:pb-28">
+            <TituloSecao numero={numero('telas')} titulo={caseRotulos.app.telas} />
+            <div className="mt-10">
+              <FlowGallery slug={p.slug} fluxos={app.fluxos} />
+            </div>
+          </section>
+        )}
+
         {temFerramentas && (
-          <SecaoCase id="ferramentas" titulo={caseRotulos.secoes[4]}>
+          <SecaoCase id="ferramentas" numero={numero('ferramentas')} titulo={caseRotulos.secoes[4]}>
             <ul className="flex flex-col">
               {p.ferramentas!.map((f) => (
                 <li
@@ -255,7 +289,7 @@ export default function Projeto({ params }: Route.ComponentProps) {
         )}
 
         {p.resultado && (
-          <SecaoCase id="resultado" titulo={caseRotulos.secoes[5]}>
+          <SecaoCase id="resultado" numero={numero('resultado')} titulo={caseRotulos.secoes[5]}>
             <p className="body text-texto-2">{p.resultado}</p>
           </SecaoCase>
         )}
@@ -277,12 +311,11 @@ export default function Projeto({ params }: Route.ComponentProps) {
   )
 }
 
-/** `01 Visão geral` → número gigante + título. */
-function TituloSecao({ titulo }: { titulo: string }) {
-  const [num, ...resto] = titulo.split(' ')
+/** Título da seção + número gigante (`01 Visão geral` vira "Visão geral" + `01`). */
+function TituloSecao({ numero: num, titulo }: { numero: string; titulo: string }) {
   return (
     <div className="grid grid-cols-12 items-end gap-x-4 md:gap-x-6">
-      <h2 className="col-span-9 display-l md:col-span-7">{resto.join(' ')}</h2>
+      <h2 className="col-span-9 display-l md:col-span-7">{titulo.replace(/^\d+\s/, '')}</h2>
       <span
         aria-hidden
         className="col-span-3 justify-self-end numero text-texto-2 md:col-span-3 md:col-start-10"
@@ -295,16 +328,18 @@ function TituloSecao({ titulo }: { titulo: string }) {
 
 function SecaoCase({
   id,
+  numero: num,
   titulo,
   children,
 }: {
   id: string
+  numero: string
   titulo: string
   children: React.ReactNode
 }) {
   return (
     <section id={id} className="scroll-mt-[150px] pb-20 md:pb-28">
-      <TituloSecao titulo={titulo} />
+      <TituloSecao numero={num} titulo={titulo} />
       <div data-appear className="mt-8 grid grid-cols-12 gap-x-4 md:gap-x-6">
         <div className="col-span-12 md:col-span-7">{children}</div>
       </div>

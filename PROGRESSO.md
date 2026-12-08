@@ -5,9 +5,9 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Prompt 12 pronto: página do case (`/projetos/:slug`) com hero na cor do cliente, abas sticky, seções 01–06 (só as que têm texto), `SiteViewer` com o site inteiro, "Próximo projeto", CTA, OG por case e JSON-LD `CreativeWork`.
-**Pendente do Mario:** os textos dos cases (COPY §4.3). Enquanto não existirem, cada case mostra hero, capa, visualização e próximo projeto.
-Próximo passo: **prompt 13 (case de app: PhoneJourney + FlowGallery + Lightbox)**.
+Prompt 13 pronto: case de app com a Jornada (celular grudado + etapas + progresso) e as Telas por fluxo com lightbox, para o Amparo (app) e o Lava Jato Carlinhos.
+**Pendente do Mario:** os textos dos cases (COPY §4.3).
+Próximo passo: **prompt 14 (404, SEO, performance e deploy)**.
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -32,7 +32,7 @@ Próximo passo: **prompt 13 (case de app: PhoneJourney + FlowGallery + Lightbox)
 | 10 | CTA final + rodapé + DitherField | `#contato` | ✅ |
 | 11 | Página /projetos | lista + filtros | ✅ |
 | 12 | Case de site | `/projetos/:slug` + SiteViewer | ✅ |
-| 13 | Case de app | PhoneJourney + FlowGallery + Lightbox | ⬜ |
+| 13 | Case de app | PhoneJourney + FlowGallery + Lightbox | ✅ |
 | 14 | 404, SEO, performance e deploy | auditoria final | ⬜ |
 
 Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardando revisão do Mario
@@ -206,13 +206,24 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **JSON-LD** `CreativeWork` por case (nome, resumo, URL, imagem OG, tipo, stack como `keywords`, autor).
 - Os 2 apps já abrem nessa mesma página (hero, capa do celular e próximo projeto); a parte de jornada e telas é o prompt 13.
 
+### Prompt 13 (07/12)
+- **Etapas da jornada** (`JORNADAS` em `app/content/capturas.ts`): 7 telas por app na ordem sugerida no COPY §4.2.1; o texto de cada etapa é a legenda da própria tela e o rótulo é o fluxo (`03 · Home`). **Conferir** a escolha das telas.
+  - Amparo: Abertura · Login · Dados pessoais · Permissão de localização · Home (SOS) · Guardiãs · Modo disfarce.
+  - Lava Jato: Tela inicial · Login (claro) · Home com agendamento · Agendamento 1–3 · Histórico.
+- **Jornada** (desktop ≥ 1024px com movimento): celular grudado no centro, troca por crossfade + y 24px quando a etapa cruza 55% da tela; progresso vertical mono à direita. Cada etapa tem `tabIndex=0` e o foco também troca a tela. Mobile ou reduzido: sem pin, cada etapa com o próprio celular.
+- **Telas por fluxo:** todas as telas do manifest (Amparo 16, Lava Jato 18), grade 2/3/4 colunas; o lightbox é um `<dialog>` modal (foco preso pelo navegador, Esc fecha, setas ←→, swipe no toque, contador `03/18 · Acesso` em `aria-live`), e o foco volta para a tela clicada. Os botões do lightbox têm `aria-label` "Fechar", "Tela anterior" e "Próxima tela" (textos meus, **conferir**).
+- **Numeração das seções** do case agora segue a ordem em que aparecem (no app: 01 Jornada, 02 Telas por fluxo).
+- **Amparo (app):** selo `EM DESENVOLVIMENTO · TCC 2026` e "Acessar site ↗" leva para a landing (`lp.amparo-sos.com.br`), o único link externo. Nada de link para o app ou para o Figma.
+- **Vídeo do protótipo:** não há `video.mp4` nos apps, então o bloco não aparece.
+- Moldura do celular própria (`PhoneFrame`: raio 44, borda 10px `grafite`).
+
 ## Plano da seção atual
-**Prompt 12 · case de site**
-1. Referências: digitaldynamus (breadcrumb e seções numeradas), mourabuild (01–04 e "Próximo projeto"), moura-portfolio (visualização full width) e Nasck (abas sticky + progresso).
-2. Composição: hero do case (tipo · categoria, nome em `display-xl`, resumo, ficha mono TIPO · CATEGORIA · PAPEL · STACK, botões) e a capa em colchetes sobre um bloco na cor do cliente; abas sticky; seções 01–06 com texto nas col 1–7 e o número gigante nas col 10–12; o site inteiro no `SiteViewer`; "Próximo projeto" na cor do próximo cliente.
-3. Memorável: o `SiteViewer` mostra a página do cliente inteira em fatias dentro de um navegador mínimo (`projeto/<slug>`), com barra de progresso própria e modo tela cheia.
-4. Seções sem texto não renderizam e a aba some (hoje os textos dos cases ainda não existem: ficam hero, visualização e próximo projeto).
-5. Não vai ter: nome da empresa onde o projeto foi feito, links externos (só Amparo), métricas inventadas.
+**Prompt 13 · case de app**
+1. Referências: thaynarossoni.com (telas em fluxo) e o "sticky stage" do Amparo.
+2. Composição: mesma página do case; no lugar da visualização, a Jornada (texto das etapas col 1–4, celular grudado no centro col 5–8, progresso vertical mono col 10–12) e as Telas por fluxo (título mono do fluxo + grade de celulares, 4 colunas / 2 no mobile).
+3. Memorável: o celular fica parado no meio enquanto as etapas passam e a tela troca por crossfade; cada tela da galeria abre num lightbox com setas, swipe e contador `03/16`.
+4. Etapas da jornada = telas escolhidas da sugestão do COPY §4.2.1, com a legenda da própria tela (nada inventado). Moldura de celular própria em CSS.
+5. Não vai ter: PDF, mockup de marca, link para o app real ou para o Figma, vídeo (não há `video.mp4` ainda).
 
 ## Ajustes pendentes
 (o Mario escreve aqui o que quer mudar)
