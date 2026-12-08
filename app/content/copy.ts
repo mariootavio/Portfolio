@@ -110,6 +110,12 @@ export const servicos = {
   rotulo: '[02] O QUE EU FAÇO',
   indice: '4 frentes',
   h2: 'UM PROJETO INTEIRO, DO FIGMA AO SERVIDOR.',
+  /** As 3 linhas do H2 (entram por máscara, uma a uma). */
+  h2Linhas: ['UM PROJETO INTEIRO,', 'DO FIGMA', 'AO SERVIDOR.'],
+  /** Subtítulo nas col 9–12 (a frase do COPY §2.1 que saiu do hero). */
+  subtitulo: 'Do layout no Figma ao deploy: interface, API e banco.',
+  /** Selo mono à direita de cada frente. */
+  selos: ['</>', '◇', '○—○', '◔'],
   itens: [
     {
       titulo: 'Desenvolvimento Full-stack',
@@ -141,6 +147,21 @@ export const servicos = {
 export const projetosHome = {
   rotulo: '[03] PROJETOS',
   indice: (total: number) => `${total} itens · sem ordem de importância`,
+  /** Carrossel (remodelagem de 08/12). */
+  indiceCarrossel: 'sem ordem de importância',
+  filtros: {
+    todos: 'todos',
+    landing: 'landing-pages',
+    institucional: 'institucionais',
+    app: 'apps',
+  },
+  comandoAtual: (n: string, slug: string) => `$ ls projetos/ → ${n} ${slug}`,
+  setas: { anterior: 'Projeto anterior', proximo: 'Próximo projeto' },
+  dica: '↔ role, arraste ou use ← →',
+  rodape: 'landing pages, institucionais e apps · capturas completas em cada case',
+  verProjeto: 'ver_projeto',
+  bolha: { arraste: 'arraste', ver: 'ver ↗' },
+  ariaCarrossel: 'Projetos',
   h2: 'PROJETOS',
   intro:
     'Landing pages, sites institucionais e apps. Cada um com a captura completa, a stack e o que eu fiz.',

@@ -46,6 +46,11 @@ export function Cursor() {
 
     let ultimo: { x: number; y: number } | null = null
     const classificar = (alvo: Element | null) => {
+      // Áreas com cursor próprio (trilho do carrossel de projetos): o ponto some.
+      if (alvo?.closest('[data-cursor-oculto]')) {
+        aplicar('oculto')
+        return
+      }
       const comEtiqueta = alvo?.closest<HTMLElement>('[data-cursor]')
       if (comEtiqueta) aplicar('etiqueta', comEtiqueta.dataset.cursor)
       else if (alvo?.closest(CAMPO)) aplicar('oculto')

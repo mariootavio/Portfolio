@@ -1,63 +1,276 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ProjectIndex } from '~/components/projeto/ProjectIndex'
+import clsx from 'clsx'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ProjetoCard } from '~/components/projeto/ProjetoCard'
 import { Button } from '~/components/ui/Button'
-import { Chip } from '~/components/ui/Chip'
 import { SectionLabel } from '~/components/ui/SectionLabel'
-import { ThemeSection } from '~/components/ui/ThemeSection'
 import { projetosHome } from '~/content/copy'
 import { projetos } from '~/content/projetos'
-import { contarPorCategoria, ROTULO_CATEGORIA, type Categoria } from '~/content/stack'
-import { initAppear } from '~/lib/appear'
-import { Flip, gsap, prefersReducedMotion, scrambleAoEntrar, useGSAP } from '~/lib/gsap'
+import { contarPorCategoria, type Categoria } from '~/content/stack'
+import { getLenis, gsap, ScrollTrigger, scrambleAoEntrar, useGSAP } from '~/lib/gsap'
 
 const CATEGORIAS: Categoria[] = ['Todos', 'Landing page', 'Institucional', 'App']
+const ROTULO: Record<Categoria, string> = {
+  Todos: projetosHome.filtros.todos,
+  'Landing page': projetosHome.filtros.landing,
+  Institucional: projetosHome.filtros.institucional,
+  App: projetosHome.filtros.app,
+}
 const CONTAGEM = contarPorCategoria()
-const numero = (p: (typeof projetos)[number]) => projetos.indexOf(p)
+const nn = (i: number) => String(i).padStart(2, '0')
+const numeroDe = (slug: string) => projetos.findIndex((p) => p.slug === slug) + 1
+const MQ_PRESO = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
+const LIMITE_ARRASTO = 6
 
 /**
- * Projetos na home `#projetos` (prompt 07; DESIGN §6.6.1; COPY §2.5): os 13 parados e legíveis,
- * como um `ls -la`. Filtro por tipo com Flip e contagem anunciada (`aria-live`).
+ * Projetos `#projetos` (remodelagem de 08/12): carrossel horizontal dos 13 projetos.
+ * - Desktop com movimento: a seção fica presa (sticky, 100svh, mín. 720px) e a rolagem vertical
+ *   move o trilho; a altura da seção = tela + distância horizontal. Progresso pelo ScrollTrigger
+ *   (sticky + progresso: estável com o Lenis). Setas, ← →, arraste (encaixa no card mais perto) e
+ *   cursor-bolha.
+ * - Abaixo de 1024px ou com movimento reduzido: trilho com scroll nativo e scroll-snap.
+ * - Filtros refazem régua, contador e altura, e voltam ao primeiro card.
  */
 export function Projetos() {
   const raiz = useRef<HTMLElement>(null)
+  const palco = useRef<HTMLDivElement>(null)
+  const janela = useRef<HTMLDivElement>(null)
+  const trilho = useRef<HTMLDivElement>(null)
+  const bolha = useRef<HTMLDivElement>(null)
+  const st = useRef<ScrollTrigger | null>(null)
+  const posicoes = useRef<number[]>([])
+  const distancia = useRef(0)
+  const arrasto = useRef<{ x: number; scroll: number; moveu: boolean; id: number } | null>(null)
+
   const [filtro, setFiltro] = useState<Categoria>('Todos')
-  const [anuncio, setAnuncio] = useState('')
-  const estadoFlip = useRef<Flip.FlipState | null>(null)
+  const [preso, setPreso] = useState(false)
+  const [atual, setAtual] = useState(0)
+  const [altura, setAltura] = useState<number | null>(null)
+  const [sobreCard, setSobreCard] = useState(false)
+  const [comBolha, setComBolha] = useState(false)
 
   const visiveis = useMemo(
-    () =>
-      new Set(projetos.filter((p) => filtro === 'Todos' || p.tipo === filtro).map((p) => p.slug)),
+    () => projetos.filter((p) => filtro === 'Todos' || p.tipo === filtro),
     [filtro],
   )
+  const total = visiveis.length
+  const cardAtual = visiveis[Math.min(atual, total - 1)]
 
-  const filtrar = (c: Categoria) => {
-    if (c === filtro) return
-    if (!prefersReducedMotion())
-      estadoFlip.current = Flip.getState(raiz.current!.querySelectorAll('[data-linha-projeto]'))
-    setFiltro(c)
-    setAnuncio(projetosHome.anuncio(CONTAGEM[c]))
+  // Modo preso e cursor-bolha dependem do aparelho (só no cliente).
+  useEffect(() => {
+    const mq = window.matchMedia(MQ_PRESO)
+    const fino = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const on = () => {
+      setPreso(mq.matches)
+      setComBolha(fino.matches)
+    }
+    const t = window.setTimeout(on, 0)
+    mq.addEventListener('change', on)
+    fino.addEventListener('change', on)
+    return () => {
+      clearTimeout(t)
+      mq.removeEventListener('change', on)
+      fino.removeEventListener('change', on)
+    }
+  }, [])
+
+  // ── Geometria ──────────────────────────────────────────────────────────
+  const medir = useCallback(() => {
+    const tr = trilho.current
+    if (!tr) return
+    const cards = [...tr.querySelectorAll<HTMLElement>('[data-slot]')]
+    const x0 = cards[0]?.offsetLeft ?? 0
+    posicoes.current = cards.map((c) => c.offsetLeft - x0)
+    distancia.current = posicoes.current.at(-1) ?? 0
+    if (preso && palco.current) setAltura(palco.current.offsetHeight + distancia.current)
+    else setAltura(null)
+  }, [preso])
+
+  useLayoutEffect(() => {
+    medir()
+    const ro = new ResizeObserver(medir)
+    if (trilho.current) ro.observe(trilho.current)
+    return () => ro.disconnect()
+  }, [medir, filtro])
+
+  const maisPerto = (x: number) => {
+    const ps = posicoes.current
+    let melhor = 0
+    for (let i = 1; i < ps.length; i++)
+      if (Math.abs(ps[i] - x) < Math.abs(ps[melhor] - x)) melhor = i
+    return melhor
   }
 
-  // Reorganização com Flip: quem fica desliza, quem entra/sai faz fade de 0.2s.
-  useLayoutEffect(() => {
-    const estado = estadoFlip.current
-    if (!estado) return
-    estadoFlip.current = null
-    Flip.from(estado, {
-      duration: 0.45,
-      ease: 'power3.inOut',
-      absolute: true,
-      onEnter: (els) => gsap.fromTo(els, { opacity: 0 }, { opacity: 1, duration: 0.2 }),
-      onLeave: (els) => gsap.to(els, { opacity: 0, duration: 0.2 }),
+  // ── Modo preso: progresso da rolagem → trilho ──────────────────────────
+  useGSAP(
+    () => {
+      if (!preso || altura === null) return
+      const tr = trilho.current!
+      const s = ScrollTrigger.create({
+        trigger: raiz.current,
+        start: 'top top',
+        end: () => `+=${distancia.current}`,
+        onUpdate: (self) => {
+          const x = self.progress * distancia.current
+          gsap.set(tr, { x: -x })
+          setAtual(maisPerto(x))
+        },
+      })
+      st.current = s
+      ScrollTrigger.refresh()
+      return () => {
+        s.kill()
+        st.current = null
+        gsap.set(tr, { clearProps: 'transform' })
+      }
+    },
+    { dependencies: [preso, altura, filtro], scope: raiz },
+  )
+
+  // ── Modo nativo: posição do scroll do trilho → card atual ──────────────
+  useEffect(() => {
+    if (preso) return
+    const j = janela.current
+    if (!j) return
+    let raf = 0
+    const on = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        setAtual(maisPerto(j.scrollLeft))
+      })
+    }
+    j.addEventListener('scroll', on, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      j.removeEventListener('scroll', on)
+    }
+  }, [preso, filtro])
+
+  /** Leva ao card `i`: no modo preso rola a página até a posição dele; no nativo, o trilho. */
+  const irPara = useCallback(
+    (i: number, imediato = false) => {
+      const alvo = Math.max(0, Math.min(i, posicoes.current.length - 1))
+      const x = posicoes.current[alvo] ?? 0
+      if (preso && st.current && distancia.current > 0) {
+        const s = st.current
+        const y = s.start + (x / distancia.current) * (s.end - s.start)
+        const lenis = getLenis()
+        if (lenis)
+          lenis.scrollTo(y, { duration: imediato ? 0 : 0.9, immediate: imediato, force: true })
+        else window.scrollTo({ top: y, behavior: imediato ? 'auto' : 'smooth' })
+      } else {
+        janela.current?.scrollTo({ left: x, behavior: imediato ? 'auto' : 'smooth' })
+      }
+    },
+    [preso],
+  )
+
+  // Filtro novo: volta ao primeiro card.
+  const filtrar = (c: Categoria) => {
+    if (c === filtro) return
+    setFiltro(c)
+    setAtual(0)
+    requestAnimationFrame(() => {
+      if (preso && st.current) irPara(0, true)
+      else janela.current?.scrollTo({ left: 0 })
     })
-  }, [filtro])
+  }
+
+  // ← → do teclado quando o carrossel está na tela.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      const alvo = e.target instanceof Element ? e.target : null
+      if (
+        alvo?.closest('input, textarea, select, [role="tablist"], [contenteditable="true"], dialog')
+      )
+        return
+      const r = palco.current?.getBoundingClientRect()
+      if (!r || r.bottom < window.innerHeight * 0.4 || r.top > window.innerHeight * 0.6) return
+      e.preventDefault()
+      irPara(atual + (e.key === 'ArrowRight' ? 1 : -1))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [atual, irPara])
+
+  // ── Arraste com o mouse (modo preso): move a página; ao soltar, encaixa ─
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (!preso || e.pointerType !== 'mouse' || e.button !== 0) return
+    arrasto.current = { x: e.clientX, scroll: window.scrollY, moveu: false, id: e.pointerId }
+  }
+  const onPointerMove = (e: React.PointerEvent) => {
+    moverBolha(e)
+    const a = arrasto.current
+    if (!a || !st.current) return
+    const dx = e.clientX - a.x
+    if (!a.moveu && Math.abs(dx) > LIMITE_ARRASTO) {
+      a.moveu = true
+      janela.current?.setPointerCapture(a.id)
+      janela.current?.setAttribute('data-arrastando', '')
+    }
+    if (!a.moveu) return
+    const s = st.current
+    const escala = (s.end - s.start) / Math.max(1, distancia.current)
+    const y = a.scroll - dx * escala
+    const lenis = getLenis()
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true })
+    else window.scrollTo(0, y)
+  }
+  const soltar = () => {
+    const a = arrasto.current
+    arrasto.current = null
+    if (!a?.moveu) return
+    setTimeout(() => janela.current?.removeAttribute('data-arrastando'), 0)
+    const s = st.current
+    if (!s) return
+    const x = s.progress * distancia.current
+    irPara(maisPerto(x))
+  }
+
+  // ── Cursor-bolha ──────────────────────────────────────────────────────
+  const bolhaPos = useRef({ x: 0, y: 0, tx: 0, ty: 0, viva: false })
+  useEffect(() => {
+    if (!comBolha) return
+    let raf = 0
+    const passo = () => {
+      const b = bolhaPos.current
+      b.x += (b.tx - b.x) * 0.2
+      b.y += (b.ty - b.y) * 0.2
+      if (bolha.current)
+        bolha.current.style.transform = `translate(${b.x}px, ${b.y}px) translate(-50%, -50%)`
+      raf = requestAnimationFrame(passo)
+    }
+    raf = requestAnimationFrame(passo)
+    return () => cancelAnimationFrame(raf)
+  }, [comBolha])
+
+  const moverBolha = (e: React.PointerEvent) => {
+    if (!comBolha || e.pointerType !== 'mouse' || !janela.current) return
+    const r = janela.current.getBoundingClientRect()
+    const b = bolhaPos.current
+    b.tx = e.clientX - r.left
+    b.ty = e.clientY - r.top
+    if (!b.viva) {
+      // Começa na posição do mouse ao entrar, nunca no canto da tela.
+      b.x = b.tx
+      b.y = b.ty
+      b.viva = true
+      bolha.current?.setAttribute('data-viva', '')
+    }
+    setSobreCard(!!(e.target as Element).closest('[data-card]'))
+  }
+  const esconderBolha = () => {
+    bolhaPos.current.viva = false
+    bolha.current?.removeAttribute('data-viva')
+  }
 
   useGSAP(
     () => {
       const q = gsap.utils.selector(raiz)
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        initAppear(raiz.current!)
         scrambleAoEntrar(q('[data-scramble]'))
       })
       return () => mm.revert()
@@ -65,49 +278,221 @@ export function Projetos() {
     { scope: raiz },
   )
 
+  const seta =
+    'btn-fill btn-secondary grid size-12 place-items-center rounded-sm disabled:pointer-events-none disabled:opacity-30'
+
   return (
-    <ThemeSection ref={raiz} tema="escuro" sobe id="projetos" aria-labelledby="projetos-titulo">
-      <SectionLabel rotulo={projetosHome.rotulo} indice={projetosHome.indice(projetos.length)} />
+    <section
+      ref={raiz}
+      id="projetos"
+      data-theme="escuro"
+      aria-roledescription="carrossel"
+      aria-label={projetosHome.ariaCarrossel}
+      className="relative z-10 -mt-12 rounded-t-[28px] bg-fundo text-texto md:rounded-t-section"
+      style={altura !== null ? { height: altura } : undefined}
+    >
+      <div
+        ref={palco}
+        className={clsx(
+          'relative flex flex-col overflow-clip rounded-t-[inherit]',
+          preso ? 'sticky top-0 h-[max(720px,100svh)]' : 'py-20 md:py-28',
+        )}
+      >
+        {/* Grade de 12 colunas em #16191f */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="container-site grid h-full grid-cols-12 gap-4 md:gap-6">
+            {Array.from({ length: 12 }, (_, i) => (
+              <span
+                key={i}
+                className={clsx(
+                  'h-full border-l border-[#16191f]',
+                  i % 3 !== 0 && 'max-md:border-transparent',
+                )}
+              />
+            ))}
+          </div>
+        </div>
 
-      <h2 id="projetos-titulo" data-lines className="mt-12 display-xl md:mt-16">
-        {projetosHome.h2}
-      </h2>
-      <p data-appear className="mt-8 lead text-texto-2">
-        {projetosHome.intro}
-      </p>
+        <div className={clsx('relative container-site', preso && 'pt-[104px]')}>
+          <SectionLabel rotulo={projetosHome.rotulo} indice={projetosHome.indiceCarrossel} />
 
-      <div className="mt-14 flex flex-col gap-6 md:mt-20 lg:flex-row lg:items-end lg:justify-between">
-        <p data-appear className="code text-texto-2">
-          <span className="text-azul-claro">~/mario-otavio</span>
-          {projetosHome.comando.replace('~/mario-otavio', '')}
-        </p>
+          <div className="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+            <h2 className="font-display text-[clamp(3.5rem,8vw,8rem)] leading-[0.85] font-extrabold uppercase [font-stretch:62%]">
+              {projetosHome.h2}
+              <sup className="ml-2 align-top font-mono text-[clamp(14px,1.4vw,20px)] font-normal tracking-normal text-azul-claro normal-case [font-stretch:100%]">
+                ({total})
+              </sup>
+            </h2>
+            <div className="flex items-center gap-4">
+              <p
+                aria-live="polite"
+                className="flex items-center gap-1 font-mono text-sm tabular-nums"
+              >
+                <span className="inline-block h-[1.3em] overflow-clip">
+                  <span
+                    key={atual}
+                    className="block animate-[contador_0.5s_cubic-bezier(.7,0,.3,1)] text-texto motion-reduce:animate-none"
+                  >
+                    {nn(Math.min(atual, total - 1) + 1)}
+                  </span>
+                </span>
+                <span className="text-texto-2">/ {nn(total)}</span>
+              </p>
+              <button
+                type="button"
+                aria-label={projetosHome.setas.anterior}
+                disabled={atual <= 0}
+                onClick={() => irPara(atual - 1)}
+                className={seta}
+              >
+                <ArrowLeft aria-hidden className="size-5" />
+              </button>
+              <button
+                type="button"
+                aria-label={projetosHome.setas.proximo}
+                disabled={atual >= total - 1}
+                onClick={() => irPara(atual + 1)}
+                className={seta}
+              >
+                <ArrowRight aria-hidden className="size-5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+            <div
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+              role="group"
+              aria-label="Filtrar projetos"
+              className="flex flex-wrap gap-1"
+            >
+              {CATEGORIAS.map((c) => {
+                const on = c === filtro
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => filtrar(c)}
+                    className={clsx(
+                      'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 font-mono text-xs transition-colors',
+                      on ? 'bg-[#16191f] text-texto' : 'text-texto-2 hover:text-texto',
+                    )}
+                  >
+                    {on && <span className="text-azul-claro">--</span>}
+                    {ROTULO[c]}
+                    <span className="text-texto-2">{CONTAGEM[c]}</span>
+                  </button>
+                )
+              })}
+            </div>
+            {cardAtual && (
+              <p className="hidden truncate font-mono text-xs text-texto-2 md:block">
+                {projetosHome.comandoAtual(nn(numeroDe(cardAtual.slug)), cardAtual.slug)}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Trilho */}
+        {/* O arraste é atalho do mouse; com teclado, Tab passa pelos cards e as setas navegam. */}
+        {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions */}
         <div
-          data-appear-stagger
-          className="flex flex-wrap gap-2"
-          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-          role="group"
-          aria-label="Filtrar projetos"
+          ref={janela}
+          data-cursor-oculto={comBolha || undefined}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={soltar}
+          onPointerCancel={soltar}
+          onPointerLeave={esconderBolha}
+          onClickCapture={(e) => {
+            if (janela.current?.hasAttribute('data-arrastando')) {
+              e.preventDefault()
+              e.stopPropagation()
+            }
+          }}
+          className={clsx(
+            'relative mt-8 select-none',
+            preso
+              ? 'min-h-0 flex-1 overflow-clip data-arrastando:cursor-grabbing'
+              : 'snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden',
+          )}
         >
-          {CATEGORIAS.map((c) => (
-            <Chip key={c} count={CONTAGEM[c]} selected={filtro === c} onClick={() => filtrar(c)}>
-              {ROTULO_CATEGORIA[c]}
-            </Chip>
-          ))}
+          <div
+            ref={trilho}
+            className="flex w-max gap-7 px-[max(var(--gutter),calc((100vw-var(--container))/2))]"
+          >
+            {visiveis.map((p, i) => (
+              <div
+                key={p.slug}
+                className={clsx(
+                  'shrink-0 snap-start [scroll-margin-inline-start:max(var(--gutter),calc((100vw-var(--container))/2))]',
+                  preso
+                    ? 'w-[clamp(280px,calc((max(720px,100svh)-700px)*1.4545),520px)]'
+                    : 'w-[84vw] md:w-[min(60vw,520px)]',
+                )}
+                data-slot
+              >
+                <ProjetoCard
+                  projeto={p}
+                  numero={numeroDe(p.slug)}
+                  atual={i === atual}
+                  preso={preso}
+                  onFocus={() => {
+                    if (i !== atual) irPara(i)
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+
+          {comBolha && (
+            <div
+              ref={bolha}
+              aria-hidden
+              className={clsx(
+                'pointer-events-none absolute top-0 left-0 z-10 grid size-[88px] place-items-center rounded-full font-mono text-xs opacity-0 transition-[opacity,background-color,color] duration-200 data-viva:opacity-100',
+                sobreCard ? 'bg-branco text-preto' : 'bg-azul text-branco',
+              )}
+            >
+              {sobreCard ? projetosHome.bolha.ver : projetosHome.bolha.arraste}
+            </div>
+          )}
+        </div>
+
+        {/* Régua + dica */}
+        <div className="relative container-site mt-6 flex items-end justify-between gap-6">
+          <ol aria-hidden className="flex h-[22px] items-end gap-2">
+            {visiveis.map((p, i) => (
+              <li
+                key={p.slug}
+                className={clsx(
+                  'w-px transition-[height,background-color] duration-300',
+                  i === atual
+                    ? 'h-[22px] bg-azul-claro'
+                    : i < atual
+                      ? 'h-2 bg-[#4a5060]'
+                      : 'h-2 bg-[#2a2f38]',
+                )}
+              />
+            ))}
+          </ol>
+          <p className="hidden font-mono text-xs text-texto-2 md:block">{projetosHome.dica}</p>
+        </div>
+
+        {/* Rodapé da seção */}
+        <div
+          className={clsx(
+            'relative container-site mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between',
+            preso && 'pb-8',
+          )}
+        >
+          <p className="font-mono text-xs text-texto-2">{projetosHome.rodape}</p>
+          <Button href="/projetos" variant="secondary" className="max-md:w-full">
+            {projetosHome.verTodos}
+          </Button>
         </div>
       </div>
-      <p className="sr-only" aria-live="polite">
-        {anuncio}
-      </p>
-
-      <div className="mt-8">
-        <ProjectIndex projetos={projetos} numero={numero} visiveis={visiveis} />
-      </div>
-
-      <div data-appear className="mt-12">
-        <Button href="/projetos" variant="secondary">
-          {projetosHome.verTodos}
-        </Button>
-      </div>
-    </ThemeSection>
+    </section>
   )
 }

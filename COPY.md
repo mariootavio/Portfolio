@@ -117,7 +117,17 @@ Contador: `000` → `100`. `aria-hidden`; para leitor de tela, `aria-live`: "Car
   4. **SEO & Performance** — HTML semântico, dados estruturados, Core Web Vitals, DNS e SSL. Site rápido e que o buscador entende.
      tags: `SEO técnico` `JSON-LD` `Core Web Vitals` `DNS/SSL`
 
-### 2.5 Projetos `#projetos` (índice)
+- Remodelagem (08/12): H2 em 3 linhas `UM PROJETO INTEIRO, / DO FIGMA / AO SERVIDOR.`; subtítulo `Do layout no Figma ao deploy: interface, API e banco.` (a frase do §2.1; o mockup não estava no projeto); selos `</>` · `◇` · `○—○` · `◔`.
+
+### 2.5 Projetos `#projetos` (carrossel, remodelagem de 08/12)
+- Rótulo: `[03] PROJETOS` · direita: `sem ordem de importância` · H2 `PROJETOS` + `(13)` (calculado)
+- Filtros: `todos` · `landing-pages` · `institucionais` · `apps` (contagem calculada)
+- Comando: `$ ls projetos/ → 03 vision2b` (acompanha o card atual)
+- Setas (aria-label): `Projeto anterior` · `Próximo projeto` · contador `01 / 13`
+- Card: `01 / Tipo · Categoria`, nome, resumo, tags, `> ver_projeto` · cursor-bolha: `arraste` / `ver ↗`
+- Dica: `↔ role, arraste ou use ← →` · rodapé: `landing pages, institucionais e apps · capturas completas em cada case` · botão `Ver todos os projetos`
+
+### 2.5.1 (antigo) Projetos `#projetos` (índice, substituído em 08/12)
 - Rótulo: `[03] PROJETOS` · direita: `13 itens · sem ordem de importância`
 - H2 (display-xl): `PROJETOS`
 - Intro: `Landing pages, sites institucionais e apps. Cada um com a captura completa, a stack e o que eu fiz.`

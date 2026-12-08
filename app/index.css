@@ -468,3 +468,23 @@ html[data-boot='1'] [data-preloader] :is([data-linha], [data-ok], [data-cursor-b
     transition: none;
   }
 }
+
+/* Barra de 6s da frente ativa em #servicos (remodelagem de 08/12). */
+@keyframes servicos-barra {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Contador do carrossel de projetos: o número novo sobe (0.5s). */
+@keyframes contador {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

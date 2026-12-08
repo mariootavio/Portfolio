@@ -1,20 +1,49 @@
-import { ArrowRight } from 'lucide-react'
-import { useRef } from 'react'
+import clsx from 'clsx'
+import { useEffect, useId, useRef, useState } from 'react'
+import { DotSymbol } from '~/components/ui/DotSymbol'
+import { GridLines } from '~/components/ui/GridLines'
 import { SectionLabel } from '~/components/ui/SectionLabel'
-import { ThemeSection } from '~/components/ui/ThemeSection'
 import { servicos } from '~/content/copy'
 import { initAppear } from '~/lib/appear'
 import { gsap, scrambleAoEntrar, useGSAP } from '~/lib/gsap'
 
-const nn = (i: number) => String(i).padStart(2, '0')
+const nn = (i: number) => String(i + 1).padStart(2, '0')
+const TEMPO = 6 // s por frente
 
 /**
- * O que eu faço `#servicos` (prompt 06; DESIGN §3.2, §5; COPY §2.4). Seção clara que sobe 48px
- * sobre o Sobre, com lista editorial numerada (não cards). O header lê o `data-theme` e fica claro.
- * Sem JS ou com movimento reduzido, tudo aparece pronto.
+ * O que eu faço `#servicos` (remodelagem de 08/12; COPY §2.4). Seção clara que sobe 48px sobre o
+ * Sobre. Acordeão das 4 frentes (col 1–7) e, ao fundo da seção inteira, o símbolo de pontos da
+ * frente ativa (`DotSymbol`, sem moldura). A frente troca sozinha a cada 6s (barra azul na base),
+ * pausa com o mouse sobre a lista; hover (mouse), clique e foco selecionam.
  */
 export function Servicos() {
   const raiz = useRef<HTMLElement>(null)
+  const lista = useRef<HTMLOListElement>(null)
+  const base = useId()
+  const [ativo, setAtivo] = useState(0)
+  const [pausado, setPausado] = useState(false)
+  const [auto, setAuto] = useState(false)
+  const [comMouse, setComMouse] = useState(false)
+
+  // Troca automática só com movimento; hover seleciona só com mouse de verdade.
+  useEffect(() => {
+    const reduz = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const mouse = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const on = () => {
+      setAuto(!reduz.matches)
+      setComMouse(mouse.matches)
+    }
+    const t = window.setTimeout(on, 0)
+    reduz.addEventListener('change', on)
+    mouse.addEventListener('change', on)
+    return () => {
+      clearTimeout(t)
+      reduz.removeEventListener('change', on)
+      mouse.removeEventListener('change', on)
+    }
+  }, [])
+
+  const proximo = () => setAtivo((i) => (i + 1) % servicos.itens.length)
 
   useGSAP(
     () => {
@@ -22,35 +51,14 @@ export function Servicos() {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         initAppear(raiz.current!)
-
         scrambleAoEntrar(q('[data-scramble]'))
-
-        q<HTMLElement>('[data-servico]').forEach((linha) => {
-          const st = { trigger: linha, start: 'top 85%', once: true }
-          // Divisória desenha da esquerda.
-          gsap.from(linha.querySelector('[data-divisoria]'), {
-            scaleX: 0,
-            duration: 1,
-            ease: 'expo.out',
-            scrollTrigger: st,
-          })
-          // Número entra por máscara, já com o valor final (sem contagem nem scramble).
-          gsap.from(linha.querySelector('[data-numero]'), {
-            yPercent: 105,
-            duration: 0.8,
-            ease: 'expo.out',
-            scrollTrigger: st,
-          })
-          // Título, descrição e tags.
-          gsap.from(linha.querySelectorAll('[data-entra]'), {
-            opacity: 0,
-            y: 24,
-            duration: 0.8,
-            ease: 'expo.out',
-            stagger: 0.06,
-            delay: 0.1,
-            scrollTrigger: st,
-          })
+        // H2 em 3 linhas por máscara: 1s expo, 0.08s entre linhas.
+        gsap.from(q('[data-linha-h2]'), {
+          yPercent: 110,
+          duration: 1,
+          ease: 'expo.out',
+          stagger: 0.08,
+          scrollTrigger: { trigger: q('h2')[0], start: 'top 85%', once: true },
         })
       })
       return () => mm.revert()
@@ -59,67 +67,140 @@ export function Servicos() {
   )
 
   return (
-    <ThemeSection ref={raiz} tema="claro" sobe id="servicos" aria-labelledby="servicos-titulo">
-      <SectionLabel rotulo={servicos.rotulo} indice={servicos.indice} />
+    <section
+      ref={raiz}
+      id="servicos"
+      data-theme="claro"
+      aria-labelledby="servicos-titulo"
+      className="relative z-10 -mt-12 overflow-clip rounded-t-[28px] bg-fundo text-texto md:rounded-t-section"
+    >
+      <GridLines />
+      <DotSymbol ativo={ativo} secao={raiz} lista={lista} />
 
-      <div className="mt-12 grid grid-cols-12 gap-4 md:mt-16 md:gap-6">
-        <h2 id="servicos-titulo" data-lines className="col-span-12 display-l md:col-span-9">
-          {servicos.h2}
-        </h2>
+      <div className="relative z-[1] container-site py-20 md:py-28">
+        <SectionLabel rotulo={servicos.rotulo} indice={servicos.indice} />
+
+        <div className="mt-12 grid grid-cols-12 gap-x-4 gap-y-6 md:mt-16 md:gap-x-6">
+          <h2
+            id="servicos-titulo"
+            aria-label={servicos.h2}
+            className="col-span-12 display-l lg:col-span-8"
+          >
+            {servicos.h2Linhas.map((l) => (
+              <span key={l} aria-hidden className="block overflow-clip pb-[0.04em]">
+                <span data-linha-h2 className="block">
+                  {l}
+                </span>
+              </span>
+            ))}
+          </h2>
+          <p data-appear className="col-span-12 body text-chumbo lg:col-span-4 lg:self-end">
+            {servicos.subtitulo}
+          </p>
+        </div>
+
+        <div className="mt-14 grid grid-cols-12 gap-x-4 md:mt-20 md:gap-x-6">
+          {/* O mouse só pausa a troca automática; cada frente é um botão com foco próprio. */}
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+          <ol
+            ref={lista}
+            onMouseEnter={() => setPausado(true)}
+            onMouseLeave={() => setPausado(false)}
+            className="col-span-12 border-t border-linha lg:col-span-7"
+          >
+            {servicos.itens.map((s, i) => {
+              const on = i === ativo
+              const painel = `${base}-painel-${i}`
+              return (
+                <li key={s.titulo} className="relative border-b border-linha">
+                  <button
+                    type="button"
+                    aria-expanded={on}
+                    aria-controls={painel}
+                    onClick={() => setAtivo(i)}
+                    onFocus={() => setAtivo(i)}
+                    onMouseEnter={() => comMouse && setAtivo(i)}
+                    className="group flex w-full items-center gap-4 py-6 text-left md:gap-6 md:py-7"
+                  >
+                    <span
+                      className={clsx(
+                        'w-7 shrink-0 font-mono text-xs tabular-nums transition-colors duration-300',
+                        on ? 'text-azul' : 'text-chumbo',
+                      )}
+                    >
+                      {nn(i)}
+                    </span>
+                    <span
+                      className={clsx(
+                        'flex-1 font-sans text-[clamp(24px,2.4vw,38px)] leading-[1.05] font-bold tracking-[-0.01em] transition-[color,translate] duration-500 ease-[cubic-bezier(.16,1,.3,1)]',
+                        on
+                          ? 'translate-x-1.5 text-preto'
+                          : 'text-[#7a808a] group-hover:text-chumbo',
+                      )}
+                    >
+                      {s.titulo}
+                    </span>
+                    <span
+                      aria-hidden
+                      className={clsx(
+                        'inline-flex h-8 min-w-10 shrink-0 items-center justify-center rounded-md border px-2 font-mono text-xs transition-colors duration-300',
+                        on
+                          ? 'border-preto bg-preto text-branco'
+                          : 'border-[#cfd3da] bg-transparent text-chumbo',
+                      )}
+                    >
+                      {servicos.selos[i]}
+                    </span>
+                  </button>
+
+                  {/* Abertura: grid-template-rows 0fr → 1fr. */}
+                  <div
+                    id={painel}
+                    className={clsx(
+                      'grid transition-[grid-template-rows] duration-[550ms] ease-in-out motion-reduce:transition-none',
+                      on ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+                    )}
+                  >
+                    <div className="overflow-hidden" inert={!on || undefined}>
+                      <div className="pb-7 pl-11 md:pl-[52px]">
+                        <p className="body max-w-[48ch] text-chumbo">{s.texto}</p>
+                        <ul className="mt-5 flex flex-wrap gap-2">
+                          {s.tags.map((t) => (
+                            <li
+                              key={t}
+                              className="inline-flex h-7 items-center rounded-lg border border-[#cfd3da] bg-branco px-2.5 font-mono text-xs text-preto"
+                            >
+                              {t}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Barra de 6s na base do item ativo; ao encher, passa para o próximo. */}
+                  {on && auto && (
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-0 -bottom-px h-0.5 overflow-hidden"
+                    >
+                      <span
+                        key={ativo}
+                        onAnimationEnd={proximo}
+                        className="block h-full origin-left bg-azul"
+                        style={{
+                          animation: `servicos-barra ${TEMPO}s linear forwards`,
+                          animationPlayState: pausado ? 'paused' : 'running',
+                        }}
+                      />
+                    </span>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+        </div>
       </div>
-
-      <ol className="mt-14 md:mt-20">
-        {servicos.itens.map((s, i) => (
-          <li key={s.titulo} data-servico className="group relative">
-            <span
-              aria-hidden
-              data-divisoria
-              className="absolute inset-x-0 top-0 h-px origin-left bg-linha"
-            />
-            {/* Fundo branco no hover: sai um pouco do container para o texto não encostar na borda. */}
-            <div className="relative -mx-3 grid grid-cols-12 gap-x-4 gap-y-4 rounded-card px-3 py-8 transition-colors duration-300 ease-out-expo md:-mx-4 md:gap-x-6 md:px-4 md:py-10 lg:hover:bg-branco">
-              <p className="col-span-12 flex items-baseline gap-4 md:contents">
-                <span aria-hidden className="block overflow-clip md:col-span-2">
-                  <span
-                    data-numero
-                    className="block numero text-[clamp(3rem,6vw,6.5rem)] text-chumbo transition-colors duration-300 lg:group-hover:text-azul"
-                  >
-                    {nn(i + 1)}
-                  </span>
-                </span>
-                <span data-entra className="h3 md:col-span-4 md:col-start-3 md:self-start md:pt-2">
-                  {s.titulo}
-                  <ArrowRight
-                    aria-hidden
-                    className="ml-2 hidden size-[0.85em] -translate-x-2 align-[-0.1em] text-azul opacity-0 transition-[opacity,translate] duration-300 ease-out-expo lg:inline-block lg:group-hover:translate-x-0 lg:group-hover:opacity-100"
-                  />
-                </span>
-              </p>
-              <p
-                data-entra
-                className="col-span-12 body text-chumbo md:col-span-5 md:col-start-7 md:pt-2 lg:col-span-4"
-              >
-                {s.texto}
-              </p>
-              <ul
-                data-entra
-                aria-label={`${s.titulo}: ferramentas`}
-                className="col-span-12 flex flex-wrap gap-2 md:col-span-12 md:col-start-7 lg:col-span-2 lg:col-start-11 lg:flex-col lg:items-start lg:pt-2"
-              >
-                {s.tags.map((t) => (
-                  <li
-                    key={t}
-                    className="inline-flex h-8 items-center rounded-lg border border-linha bg-gelo px-2.5 tag whitespace-nowrap text-texto transition-colors duration-300 lg:group-hover:border-linha-clara lg:group-hover:bg-branco"
-                  >
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </li>
-        ))}
-        <li aria-hidden className="h-px bg-linha" />
-      </ol>
-    </ThemeSection>
+    </section>
   )
 }

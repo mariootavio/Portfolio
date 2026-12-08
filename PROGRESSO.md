@@ -5,7 +5,7 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Ajustes da revisão de 08/12 feitos (hero, cursor e prévia, números e scramble, página do case, dados dos projetos e mobile). **Falta de você:** os TODO dos textos dos cases e a stack do front-end do Amparo (app). Deploy segue pendente (precisa do seu login na Netlify).
+Remodelagem de #servicos (acordeão + símbolo de pontos) e #projetos (carrossel preso) feita em 08/12. Deploy segue pendente (login da Netlify).
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -23,8 +23,8 @@ Ajustes da revisão de 08/12 feitos (hero, cursor e prévia, números e scramble
 | # | Prompt | Entrega | Status |
 |---|---|---|---|
 | 05 | Sobre / whoami | `#sobre` | ✅ |
-| 06 | O que eu faço | `#servicos` (claro) | ✅ |
-| 07 | Projetos (home) | `#projetos` índice `ls -la` | ✅ |
+| 06 | O que eu faço | `#servicos` (claro), remodelado em 08/12 | ✅ |
+| 07 | Projetos (home) | `#projetos` carrossel, remodelado em 08/12 | ✅ |
 | 08 | Stack aplicada | `#stack` | ✅ |
 | 09 | Experiência | `#experiencia` (claro) | ✅ |
 | 10 | CTA final + rodapé + DitherField | `#contato` | ✅ |
@@ -65,6 +65,8 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **Busca (08/12, pedido do Mario):** só os grupos Projetos e Ações; Tecnologias e Seções saíram. Digitar uma tecnologia, tipo ou categoria ("react", "landing") ainda filtra os projetos.
 
 - **Botões (08/12, aprovado pelo Mario; vale sobre o DESIGN):** sem scramble no rótulo. Hover/foco com fundo preenchendo de baixo para cima (`::before`, 0.45s `cubic-bezier(.7,0,.3,1)`), texto e borda trocando junto (0.35s), seta 2px na diagonal, ativo `scale(0.98)`. Escuro: preenche com branco e o texto fica preto. Claro: preenche com preto e o texto fica branco. Secondary no claro com borda `#CFD3DA`. CSS puro (`.btn-fill` em `index.css`); com movimento reduzido a troca é instantânea. O scramble fica só nos `SectionLabel` ao entrar na tela.
+
+- **#servicos e #projetos remodelados (08/12, aprovado pelo Mario; substitui os prompts 06 e 07):** acordeão das 4 frentes com símbolo de pontos ao fundo e carrossel horizontal de projetos (preso no desktop, scroll nativo com snap no mobile).
 
 ## Decisões do Claude (revisar)
 - Seção `#projetos` da home virou um **índice `ls -la`** com prévia no hover (prompt 07), para não repetir a roda do hero com outro carrossel.
@@ -299,13 +301,33 @@ Netlify → **Domain management → Add a domain** → seguir o assistente: ou t
 - **Scramble só nos `SectionLabel`:** também saíram os embaralhamentos de hover que eu tinha posto nos links do menu e do rodapé, no nome das linhas do índice de projetos, no "Próximo projeto" e no título do painel da Stack. A faixa da roda do hero (onde o nome do projeto embaralhava) já tinha saído em 07/12. O `MARIO OTAVIO` do boot continua sendo montado por scramble (é a abertura, não um rótulo).
 - `useScramble` e `LinkScramble` removidos.
 
+### Remodelagem de #servicos e #projetos (08/12)
+- **Mockup ausente:** `mockup/secoes.html` não está no projeto (nem em Desktop/Downloads/Documentos). Construí pela especificação do pedido. **Quando o arquivo voltar, comparar lado a lado.** O subtítulo do "O que eu faço" não estava no COPY: usei a frase do COPY §2.1 ("Do layout no Figma ao deploy: interface, API e banco."). Os outros textos novos (filtros, comando, dica, rodapé, setas, bolha) vieram do pedido e foram registrados no COPY §2.4/§2.5.
+- **O que eu faço** (`app/sections/Servicos.tsx` + `app/components/ui/DotSymbol.tsx`):
+  - acordeão com `<button aria-expanded aria-controls>`, abertura por `grid-template-rows` 0fr → 1fr (0.55s); painel fechado fica `inert`;
+  - barra de 6s é uma animação CSS (pausa = `animation-play-state`) e o `animationend` passa para a próxima frente;
+  - hover só seleciona com mouse de verdade; clique e foco também selecionam;
+  - com movimento reduzido não há troca automática;
+  - **título inativo em `#7a808a`** (o pedido dizia `#9aa0a9`, mas dava 2,41:1 sobre o gelo e reprovava AA; `#7a808a` dá 3,64:1, AA para texto grande). Ativo preto 18:1; descrição em chumbo 5,7:1;
+  - símbolo em canvas cobrindo a seção, sem moldura. As formas usam IBM Plex Mono **500** (o site só carrega 400/500; o pedido falava em 600).
+- **Projetos** (`app/sections/Projetos.tsx` + `app/components/projeto/ProjetoCard.tsx`):
+  - modo preso com sticky + progresso do ScrollTrigger (não `pin`), estável com o Lenis;
+  - a distância horizontal leva cada card até o início do container, então o último card fica sozinho à esquerda no fim;
+  - **largura do card no modo preso:** `clamp(280px, (max(720px,100svh) − 700px) × 1.4545, 520px)`, no lugar de `− 560px`. Com o header (104px) e o H2 de 8rem, a fórmula original cortava o texto dos cards em telas de 900px. Em 1440×900 o card fica com 291×430px;
+  - na captura longa do hover, a home inteira (`desktop/home-01`) só baixa no 1º hover de cada card;
+  - app: `roda-300` + a 2ª tela do 1º fluxo, levemente giradas;
+  - traço da régua para cards ainda não vistos em `#2a2f38` (o pedido não definia essa cor);
+  - o ponto do cursor global some sobre o trilho (`data-cursor-oculto`) para dar lugar à bolha;
+  - ← → funcionam enquanto o carrossel está na tela (fora de campos e abas).
+- **Removido:** `ProjectIndex.tsx` (índice `ls -la`), via `git rm`.
+
 ## Plano da seção atual
-**Prompt 13 · case de app**
-1. Referências: thaynarossoni.com (telas em fluxo) e o "sticky stage" do Amparo.
-2. Composição: mesma página do case; no lugar da visualização, a Jornada (texto das etapas col 1–4, celular grudado no centro col 5–8, progresso vertical mono col 10–12) e as Telas por fluxo (título mono do fluxo + grade de celulares, 4 colunas / 2 no mobile).
-3. Memorável: o celular fica parado no meio enquanto as etapas passam e a tela troca por crossfade; cada tela da galeria abre num lightbox com setas, swipe e contador `03/16`.
-4. Etapas da jornada = telas escolhidas da sugestão do COPY §4.2.1, com a legenda da própria tela (nada inventado). Moldura de celular própria em CSS.
-5. Não vai ter: PDF, mockup de marca, link para o app real ou para o Figma, vídeo (não há `video.mp4` ainda).
+**Remodelagem de #servicos e #projetos (08/12, aprovada pelo Mario; substitui os prompts 06 e 07)**
+1. Referência: `mockup/secoes.html` versão A. **O arquivo não está no projeto**: construído pela especificação do pedido (que descreve medidas, cores, curvas e comportamentos).
+2. Serviços: claro, acordeão de 4 frentes nas col 1–7 com barra de 6s e troca automática; ao fundo, sem moldura, um símbolo de pontos em canvas (`DotSymbol`) que se reorganiza na forma de cada frente.
+3. Projetos: escuro, carrossel horizontal preso no desktop (a rolagem vertical move o trilho), filtros, contador que rola, régua de progresso, cursor-bolha "arraste"/"ver ↗"; mobile com scroll nativo e snap.
+4. Técnica: canvas 2D sem bibliotecas (rAF só visível, DPR ≤ 2); carrossel com sticky + progresso por ScrollTrigger (mais estável com o Lenis que o pin).
+5. Não vai ter: versão B, seletor A/B, Framer Motion.
 
 ## Ajustes pendentes
 (o Mario escreve aqui o que quer mudar)
