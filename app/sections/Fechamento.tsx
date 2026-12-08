@@ -5,10 +5,7 @@ import { fechamento } from '~/content/copy'
 import { MSG, wa } from '~/lib/config'
 import { gsap, useGSAP } from '~/lib/gsap'
 import { registrarLoop } from '~/lib/loop'
-import { FechamentoFundo, Pilula } from './FechamentoFundo'
-
-/** Pílulas da faixa do banner (as mesmas 6 do fundo). */
-const STACK_FAIXA = ['React', 'TypeScript', 'Figma', 'Node.js', 'NestJS', 'GSAP']
+import { FechamentoFundo } from './FechamentoFundo'
 
 /** Cada palavra em duas camadas: névoa embaixo e branco por cima (acende só com opacity). */
 function Palavras({ texto }: { texto: string }) {
@@ -51,6 +48,19 @@ const BOTAO_BRANCO = {
  * Só transform, opacity e clip-path. Movimento reduzido: sem pin, as duas frases e o banner um
  * embaixo do outro (classes `motion-safe:`/`motion-reduce:`), fundo parado.
  */
+/** Posição e tamanho de `el` relativos a `raiz`, por offsets (ignora transforms). */
+function relativo(el: HTMLElement, raiz: HTMLElement) {
+  let x = 0
+  let y = 0
+  let e: HTMLElement | null = el
+  while (e && e !== raiz) {
+    x += e.offsetLeft
+    y += e.offsetTop
+    e = e.offsetParent as HTMLElement | null
+  }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight }
+}
+
 export function Fechamento() {
   const raiz = useRef<HTMLElement>(null)
 
@@ -64,20 +74,60 @@ export function Fechamento() {
         },
         (ctx) => {
           const q = gsap.utils.selector(raiz)
-          const [f1, f2] = q('[data-frase]')
-          const fundo = q('[data-banner-fundo]')
+          const [f1, f2] = q('[data-frase]') as HTMLElement[]
+          const fundo = q('[data-banner-fundo]')[0] as HTMLElement
           const cta = q('[data-cta]')
+          const cursor = q('[data-cursor-cta]')[0] as HTMLElement
           const acende1 = f1.querySelectorAll('[data-acende]')
           const acende2 = f2.querySelectorAll('[data-acende]')
           const palco = q('[data-palco]')[0] as HTMLElement
           const profs = q('[data-prof]') as HTMLElement[]
           const flutua = q('[data-flutua]') as HTMLElement[]
+          const simbolos = () => q('[data-simbolo]') as HTMLElement[]
+          const assets = q('[data-asset]') as HTMLElement[]
           const brilho = q('[data-brilho]')[0]
-          const trilho = q('[data-trilho-banner]')[0] as HTMLElement
+
+          // Geometria medida no refresh (offsets ignoram transforms; nada é lido por quadro).
+          let W = 0
+          let H = 0
+          let cur = { x: 0, y: 0, w: 0, h: 0 }
+          let fr = { x: 0, y: 0, w: 0, h: 0 }
+          const medir = () => {
+            // No refresh (pin desfeito): retângulos reais, com o deslocamento da frase 2 zerado só
+            // durante a leitura. A frase usa o retângulo do texto (Range), não o da caixa do h2.
+            const yp = gsap.getProperty(f2, 'yPercent')
+            gsap.set(f2, { yPercent: 0 })
+            const P = palco.getBoundingClientRect()
+            const C = cursor.getBoundingClientRect()
+            const faixa = document.createRange()
+            faixa.selectNodeContents(f2)
+            const F = faixa.getBoundingClientRect()
+            gsap.set(f2, { yPercent: yp })
+            W = P.width
+            H = P.height
+            cur = { x: C.left - P.left, y: C.top - P.top, w: C.width, h: C.height }
+            fr = { x: F.left - P.left, y: F.top - P.top, w: F.width, h: F.height }
+          }
+          medir()
+          // Recorte do azul em números (4 insets + raio), escrito no onUpdate: interpolar o texto do
+          // clip-path desalinhava os números (o navegador normaliza a string e o raio virava inset).
+          const g = { t: 0, r: 0, b: 0, l: 0, raio: 0 }
+          const aplicar = () => {
+            fundo.style.clipPath = `inset(${g.t.toFixed(1)}px ${g.r.toFixed(1)}px ${g.b.toFixed(1)}px ${g.l.toFixed(1)}px round ${g.raio.toFixed(1)}px)`
+          }
+          // Cada asset foge para fora da tela, na direção oposta ao centro (onde está o cursor).
+          const fuga = (el: HTMLElement, eixo: 'x' | 'y') => {
+            const p = relativo(el, palco)
+            const dx = p.x + p.w / 2 - W / 2
+            const dy = p.y + p.h / 2 - H / 2
+            const d = Math.hypot(dx, dy) || 1
+            const dist = Math.max(W, H) * 0.75
+            return ((eixo === 'x' ? dx : dy) / d) * dist
+          }
 
           gsap.set(f2, { yPercent: 60, autoAlpha: 0 })
-          gsap.set(fundo, { clipPath: 'inset(41% 39% 41% 39% round 24px)', autoAlpha: 0 })
-          gsap.set(cta, { y: 24, autoAlpha: 0 })
+          gsap.set(fundo, { autoAlpha: 0 })
+          gsap.set(cta, { y: 16, autoAlpha: 0 })
 
           const tl = gsap.timeline({
             defaults: { ease: 'none' },
@@ -85,53 +135,100 @@ export function Fechamento() {
               trigger: raiz.current,
               start: 'top top',
               end: ctx.conditions!.desktop ? '+=200%' : '+=160%',
-              pin: q('[data-palco]')[0],
+              pin: palco,
               scrub: 0.6,
+              invalidateOnRefresh: true,
+              onRefreshInit: medir,
             },
           })
           tl.to(acende1, { opacity: 1, duration: 0.05, stagger: 0.05 }, 0)
             .to(f1, { yPercent: -60, autoAlpha: 0, duration: 0.12, ease: 'power1.in' }, 0.28)
             .to(f2, { yPercent: 0, autoAlpha: 1, duration: 0.12, ease: 'power1.out' }, 0.39)
             .to(acende2, { opacity: 1, duration: 0.04, stagger: 0.04 }, 0.42)
-            .to(fundo, { autoAlpha: 1, duration: 0.04 }, 0.6)
+            // O "_" pisca 2 vezes quando a frase acende.
             .to(
-              fundo,
-              { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 0.26, ease: 'power2.inOut' },
-              0.6,
+              cursor,
+              { opacity: 0, duration: 0.008, repeat: 3, yoyo: true, repeatDelay: 0.012 },
+              0.5,
             )
-            .to(cta, { y: 0, autoAlpha: 1, duration: 0.1, ease: 'power2.out' }, 0.88)
-            .to({}, { duration: 0.04 })
-            // Fundo: paralaxe por profundidade (−40/−100/−160px), símbolos ±60px, brilho cresce
-            // com o retângulo azul e os assets saem (scale .9 + fade) antes do banner encher.
-            .fromTo(profs, { y: 0 }, { y: (i: number) => [-40, -100, -160][i], duration: 0.7 }, 0)
-            .to(profs, { scale: 0.9, autoAlpha: 0, duration: 0.14, ease: 'power1.in' }, 0.58)
+            // O azul nasce exatamente sobre o "_" (o "_" some por baixo dele)…
+            .set(fundo, { autoAlpha: 1 }, 0.56)
+            .set(cursor, { opacity: 0 }, 0.561)
+            // 1) estica na horizontal até a largura da frase (25% do trecho);
             .fromTo(
-              '[data-simbolo]',
-              { y: (i: number) => (i < 2 ? 0 : 0) },
-              { y: (i: number) => (i < 2 ? -60 : 60), duration: 0.8 },
-              0,
+              g,
+              {
+                t: () => cur.y,
+                r: () => W - cur.x - cur.w,
+                b: () => H - cur.y - cur.h,
+                l: () => cur.x,
+                raio: 2,
+              },
+              {
+                t: () => cur.y,
+                r: () => W - fr.x - fr.w,
+                b: () => H - cur.y - cur.h,
+                l: () => fr.x,
+                raio: 8,
+                duration: 0.08,
+                ease: 'power2.inOut',
+                immediateRender: false,
+                onUpdate: aplicar,
+              },
+              0.56,
             )
-            .to(brilho, { scale: 2.6, duration: 0.26, ease: 'power2.inOut' }, 0.6)
+            // 2) cresce em todas as direções até cobrir a tela (raio 8 → 0).
+            .to(
+              g,
+              {
+                t: 0,
+                r: 0,
+                b: 0,
+                l: 0,
+                raio: 0,
+                duration: 0.24,
+                ease: 'power2.inOut',
+                onUpdate: aplicar,
+              },
+              0.64,
+            )
+            .to(brilho, { scale: 2.6, duration: 0.24, ease: 'power2.inOut' }, 0.64)
+            // Os assets fogem do cursor para fora da tela e somem quando o azul começa a crescer.
+            .to(
+              assets,
+              {
+                x: (_: number, el: HTMLElement) => fuga(el, 'x'),
+                y: (_: number, el: HTMLElement) => fuga(el, 'y'),
+                autoAlpha: 0,
+                duration: 0.14,
+                ease: 'power2.in',
+              },
+              0.56,
+            )
+            // 3) com a tela azul: texto de apoio e botão (fade + y 16px).
+            .to(cta, { y: 0, autoAlpha: 1, duration: 0.08, ease: 'power2.out' }, 0.9)
+            .to({}, { duration: 0.02 })
 
-          // Flutuação lenta (±8px, 6–9s, defasada) e a faixa de pílulas do banner, no loop único.
+          // Paralaxe (pelo progresso do pin) e flutuação lenta num único callback do ticker,
+          // parado fora da tela: perto = mais rápido.
+          const st = tl.scrollTrigger!
+          const setP = profs.map((el) => gsap.quickSetter(el, 'y', 'px') as (v: number) => void)
           const setF = flutua.map((el) => gsap.quickSetter(el, 'y', 'px') as (v: number) => void)
-          const PER = [6, 7.5, 9]
-          const setT = gsap.quickSetter(trilho, 'x', 'px') as (v: number) => void
-          let metade = trilho.scrollWidth / 2
-          const ro = new ResizeObserver(() => (metade = trilho.scrollWidth / 2))
-          ro.observe(trilho)
-          let x = 0
-          const parar = registrarLoop(palco, (t, dt) => {
-            for (let k = 0; k < setF.length; k++)
+          const PARALAXE = [-40, -100, -160]
+          const PER = [9, 7.5, 6]
+          let setS: ((v: number) => void)[] = []
+          const parar = registrarLoop(palco, (t) => {
+            const p = st.progress
+            for (let k = 0; k < setP.length; k++) {
+              setP[k](PARALAXE[k] * p)
               setF[k](8 * Math.sin((t * Math.PI * 2) / PER[k] + k * 1.7))
-            x -= (24 * dt) / 1000
-            if (metade) x %= metade
-            setT(x)
+            }
+            // Símbolos (±60px): entram depois, no ocioso; os setters são criados quando chegam.
+            if (setS.length < 4)
+              setS = simbolos().map((el) => gsap.quickSetter(el, 'y', 'px') as (v: number) => void)
+            for (let i = 0; i < setS.length; i++) setS[i]((i < 2 ? -60 : 60) * p)
           })
-          return () => {
-            parar()
-            ro.disconnect()
-          }
+          return () => parar()
         },
       )
       return () => mm.revert()
@@ -170,25 +267,15 @@ export function Fechamento() {
             aria-hidden
             className="fundo-pontos absolute inset-0 bg-azul"
             style={{ '--ponto': 'var(--color-azul-700)' } as CSSProperties}
-          >
-            {/* Faixa fina de pílulas perto do pé, correndo devagar (branco 15%). */}
-            <div className="absolute inset-x-0 bottom-[7%] overflow-clip">
-              <div data-trilho-banner className="flex w-max gap-3 will-change-transform">
-                {Array.from({ length: 4 }, () => STACK_FAIXA)
-                  .flat()
-                  .map((n, i) => (
-                    <Pilula
-                      key={i}
-                      nome={n}
-                      className="border-branco/20 bg-branco/15 text-branco"
-                    />
-                  ))}
-              </div>
-            </div>
-          </div>
+          />
           <div className="relative container-site flex flex-col items-center text-center">
             <h2 id="contato-titulo" data-frase className={display}>
               <Palavras texto={fechamento.frase2} />
+              <span
+                data-cursor-cta
+                aria-hidden
+                className="ml-[0.04em] inline-block h-[0.12em] w-[0.42em] bg-azul align-baseline"
+              />
             </h2>
             <div data-cta className="mt-8 flex flex-col items-center gap-8">
               <p className="max-w-[40ch] text-lg text-branco/90 md:text-xl">{fechamento.texto}</p>

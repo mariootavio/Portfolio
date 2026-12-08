@@ -56,7 +56,8 @@ function Coluna({ titulo, children }: { titulo: string; children: ReactNode }) {
  *    (DrawSVG, em stagger) e ficam azuis no hover/foco, com o item andando 4px;
  * 3. "MARIO OTAVIO" do tamanho da largura (cálculo próprio no resize) com o cursor `_` azul; as
  *    letras sobem da máscara ao entrar;
- * 4. pé com 7 colunas de luz azul em degrau (ruído estático por cima, SVG renderizado uma vez como
+ * 4. pé com 7 colunas de luz azul em degrau, lado a lado sem delimitador e encostadas no pé da
+ *    página (rodada 6), mais perto do nome (ruído estático por cima, SVG renderizado uma vez como
  *    imagem): crescem do chão ao entrar (do centro para fora) e oscilam sem parar entre 55% e 100%
  *    (período próprio de 2.8 a 5.5s, fases defasadas; rodada 5); a coluna sob o mouse +12% (quickTo). "© 2026 Mario Otavio" e "Voltar ao topo" por cima.
  * Xadrez e colunas rodam no loop único (`lib/loop.ts`), parados fora da tela e com a aba oculta.
@@ -294,13 +295,10 @@ export function Footer() {
       </div>
 
       {/* 4. Colunas de luz */}
-      <div data-area-luz className="relative mt-10 h-[clamp(220px,30vw,420px)]">
+      <div data-area-luz className="relative mt-5 h-[clamp(160px,22vw,300px)] md:mt-8">
         <div aria-hidden className="absolute inset-0 flex">
           {ALTURAS.map((h, i) => (
-            <div
-              key={i}
-              className="relative h-full flex-1 border-l border-dotted border-[#2a2f3a] first:border-l-0"
-            >
+            <div key={i} className="relative h-full flex-1">
               <div
                 data-luz
                 className="absolute inset-x-0 bottom-0 origin-bottom bg-[linear-gradient(to_bottom,transparent,#2b59ff_72%,#8fb0ff)] will-change-transform"
@@ -311,11 +309,11 @@ export function Footer() {
         </div>
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_top,#000_45%,transparent)] opacity-[0.07]"
           style={{ backgroundImage: RUIDO }}
         />
         <div className="absolute inset-x-0 bottom-0">
-          <div className="container-site flex items-center justify-between gap-4 py-5 text-sm text-branco">
+          <div className="container-site flex items-center justify-between gap-4 pb-5 text-sm text-branco">
             <p>{rodape.copyright}</p>
             <button
               type="button"

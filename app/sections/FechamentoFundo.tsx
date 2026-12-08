@@ -9,23 +9,26 @@ import { simboloDataURL } from '~/components/ui/formasPontos'
  *    junto com o retângulo azul (timeline do Fechamento);
  * c) os 4 símbolos de pontos de "O que eu faço" como imagens estáticas (`simboloDataURL`, gerados
  *    uma vez no ocioso), azul e azul-claro a 35%, um em cada canto, com paralaxe leve;
- * d) 6 miniaturas de capas e 6 pílulas de stack em 3 profundidades (`data-prof`), com a área
- *    central livre. A paralaxe (y) fica no contêiner de profundidade e a flutuação no filho
- *    (`data-flutua`), escritas pelo Fechamento (timeline e loop único).
- * Mobile: só 4 assets (2 capas, 2 pílulas) e 2 símbolos.
+ * d) 8 miniaturas e 8 pílulas em 3 profundidades (`data-prof`), espalhadas até as bordas, com a
+ *    área central livre. A paralaxe (y) fica no contêiner de profundidade e a flutuação no filho
+ *    (`data-flutua`), as duas escritas pelo loop único do Fechamento; cada item (`data-asset`)
+ *    foge do cursor para fora da tela quando o azul começa a crescer (timeline).
+ * Mobile: 4 miniaturas e 4 pílulas nas bordas de cima e de baixo, e 2 símbolos.
  */
 
 type Item = {
   tipo: 'capa' | 'pilula'
   /** slug (capa) ou nome da tecnologia (pílula) */
   id: string
+  /** Posição no desktop (left/top em relação à tela; `calc(... - Npx)` sangra na borda). */
   x: string
   y: string
+  /** Posição no mobile (só para os itens que aparecem lá). */
+  mx?: string
+  my?: string
   w?: number
   rot: number
-  op: number
   prof: 0 | 1 | 2
-  mobile?: boolean
 }
 
 const LOGO: Record<string, string> = {
@@ -35,41 +38,83 @@ const LOGO: Record<string, string> = {
   'Node.js': 'nodejs',
   NestJS: 'nestjs',
   GSAP: 'gsap',
+  'Tailwind CSS': 'tailwind-css',
+  Vite: 'vite',
 }
 
+/** Opacidade por profundidade: longe (0) mais apagado e menor; perto (2) maior e mais rápido. */
+const OPACIDADE = [0.45, 0.65, 0.8]
+
+/**
+ * Rodada 6: 8 miniaturas e 8 pílulas pela tela inteira (podem sangrar 20–40px), cobrindo os 4
+ * quadrantes e as laterais, com a área central livre (44% × 34%) e pelo menos 24px entre elas
+ * (conferido em 1280–1920). No mobile, 4 + 4 nas faixas de cima e de baixo (`mx/my`).
+ */
 const ITENS: Item[] = [
-  { tipo: 'capa', id: 'amparo-landing', x: '4%', y: '10%', w: 200, rot: -6, op: 0.7, prof: 2 },
-  { tipo: 'capa', id: 'vision2b', x: '77%', y: '7%', w: 180, rot: 5, op: 0.6, prof: 1 },
+  {
+    tipo: 'capa',
+    id: 'amparo-landing',
+    x: 'calc(0% - 30px)',
+    y: '5%',
+    mx: '-6%',
+    my: '5%',
+    w: 230,
+    rot: -6,
+    prof: 2,
+  },
+  { tipo: 'capa', id: 'vision2b', x: '24%', y: '3%', w: 150, rot: 4, prof: 0 },
   {
     tipo: 'capa',
     id: 'boi-delivery',
-    x: '6%',
-    y: '64%',
-    w: 220,
-    rot: 4,
-    op: 0.8,
+    x: 'calc(100% - 210px)',
+    y: '4%',
+    mx: '58%',
+    my: '8%',
+    w: 240,
+    rot: 6,
     prof: 2,
-    mobile: true,
+  },
+  { tipo: 'capa', id: 'polimetal', x: '58%', y: '14%', w: 140, rot: -5, prof: 1 },
+  { tipo: 'capa', id: 'originare', x: 'calc(0% - 24px)', y: '36%', w: 180, rot: 5, prof: 1 },
+  {
+    tipo: 'capa',
+    id: 'cardio-dherma',
+    x: 'calc(100% - 150px)',
+    y: '38%',
+    w: 180,
+    rot: -4,
+    prof: 1,
   },
   {
     tipo: 'capa',
-    id: 'polimetal',
-    x: '76%',
-    y: '60%',
-    w: 200,
-    rot: -7,
-    op: 0.7,
+    id: 'maestralle',
+    x: '5%',
+    y: '72%',
+    mx: '-4%',
+    my: '74%',
+    w: 220,
+    rot: 4,
     prof: 2,
-    mobile: true,
   },
-  { tipo: 'capa', id: 'originare', x: '15%', y: '38%', w: 140, rot: 8, op: 0.5, prof: 0 },
-  { tipo: 'capa', id: 'cardio-dherma', x: '73%', y: '35%', w: 150, rot: -4, op: 0.55, prof: 0 },
-  { tipo: 'pilula', id: 'React', x: '22%', y: '20%', rot: -3, op: 0.8, prof: 1 },
-  { tipo: 'pilula', id: 'TypeScript', x: '68%', y: '24%', rot: 4, op: 0.7, prof: 0 },
-  { tipo: 'pilula', id: 'Figma', x: '12%', y: '86%', rot: 3, op: 0.8, prof: 1, mobile: true },
-  { tipo: 'pilula', id: 'Node.js', x: '72%', y: '88%', rot: -4, op: 0.8, prof: 1, mobile: true },
-  { tipo: 'pilula', id: 'NestJS', x: '3%', y: '46%', rot: 5, op: 0.6, prof: 0 },
-  { tipo: 'pilula', id: 'GSAP', x: '88%', y: '47%', rot: -6, op: 0.7, prof: 2 },
+  {
+    tipo: 'capa',
+    id: 'allentare',
+    x: '64%',
+    y: '76%',
+    mx: '56%',
+    my: '77%',
+    w: 160,
+    rot: -6,
+    prof: 0,
+  },
+  { tipo: 'pilula', id: 'React', x: '17%', y: '28%', mx: '24%', my: '19%', rot: -3, prof: 1 },
+  { tipo: 'pilula', id: 'TypeScript', x: '42%', y: '10%', rot: 4, prof: 0 },
+  { tipo: 'pilula', id: 'Figma', x: '78%', y: '27%', mx: '60%', my: '24%', rot: 3, prof: 1 },
+  { tipo: 'pilula', id: 'Node.js', x: '1%', y: '58%', mx: '52%', my: '94%', rot: -4, prof: 0 },
+  { tipo: 'pilula', id: 'NestJS', x: 'calc(100% - 110px)', y: '64%', rot: 5, prof: 2 },
+  { tipo: 'pilula', id: 'GSAP', x: '30%', y: '86%', mx: '8%', my: '88%', rot: -6, prof: 1 },
+  { tipo: 'pilula', id: 'Tailwind CSS', x: '47%', y: '74%', rot: 3, prof: 0 },
+  { tipo: 'pilula', id: 'Vite', x: '82%', y: '88%', rot: -3, prof: 2 },
 ]
 
 const SIMBOLOS = [
@@ -147,13 +192,18 @@ export function FechamentoFundo() {
             {ITENS.filter((it) => it.prof === prof).map((it) => (
               <div
                 key={it.id}
-                className={clsx('absolute', !it.mobile && 'max-md:hidden')}
-                style={{
-                  left: it.x,
-                  top: it.y,
-                  opacity: it.op,
-                  transform: `rotate(${it.rot}deg)`,
-                }}
+                data-asset
+                className={clsx('asset-pos absolute', !it.mx && 'max-md:hidden')}
+                style={
+                  {
+                    '--xd': it.x,
+                    '--yd': it.y,
+                    '--xm': it.mx ?? it.x,
+                    '--ym': it.my ?? it.y,
+                    opacity: OPACIDADE[it.prof],
+                    transform: `rotate(${it.rot}deg)`,
+                  } as CSSProperties
+                }
               >
                 {it.tipo === 'capa' ? (
                   <picture>

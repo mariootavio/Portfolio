@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react'
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react'
 import { Link } from 'react-router'
 import { TelaExplodida } from '~/components/projeto/TelaExplodida'
 import { Button } from '~/components/ui/Button'
@@ -8,16 +8,13 @@ import { projetosHome as t } from '~/content/copy'
 import { destaques, type Projeto } from '~/content/projetos'
 import { gsap, MQ } from '~/lib/gsap'
 
-const N = destaques.length
-const nn = (n: number) => String(n).padStart(2, '0')
 const H_PAINEL = 92 // px que o painel ocupa abaixo do nome (resumo + linha de tags)
 
 /**
  * Projetos em destaque `#projetos` (rodada 5, 08/12). Fundo liso preto com brilho azul estático no
  * topo, cabeçalho centralizado e os 6 destaques de `projetos.ts` numa grade 3×2 (2 colunas no
- * tablet; carrossel com scroll-snap e contador no mobile).
- * - Card cheio 16:10, raio 20: hero do site (`npm run heros`) ou TelaExplodida sobre a cor do app;
- *   número "01" em contorno branco 40% no canto superior esquerdo; nome e "Tipo · Categoria" no pé
+ * tablet; carrossel com scroll-snap no mobile). Sem numeração (rodada 6).
+ * - Card cheio 16:10, raio 20: hero do site (`npm run heros`) ou TelaExplodida sobre a cor do app; nome e "Tipo · Categoria" no pé
  *   sobre degradê.
  * - Entrada em pontos: cada capa acende a partir de uma grade de pontos (máscara radial de 12px,
  *   raio por `@property --r`, 0.9s expo, 80ms entre elas). Só CSS: o IntersectionObserver põe
@@ -30,7 +27,6 @@ const H_PAINEL = 92 // px que o painel ocupa abaixo do nome (resumo + linha de t
  */
 export function Projetos() {
   const grade = useRef<HTMLUListElement>(null)
-  const [centro, setCentro] = useState(0)
 
   // Entrada: uma vez, quando a grade chega na tela.
   useEffect(() => {
@@ -54,7 +50,7 @@ export function Projetos() {
     }
   }, [])
 
-  // Carrossel do mobile: o card mais visível vira o do centro (contador, painel e opacidade).
+  // Carrossel do mobile: o card mais visível vira o do centro (painel aberto e opacidade).
   useEffect(() => {
     const el = grade.current
     if (!el) return
@@ -63,7 +59,6 @@ export function Projetos() {
     let io: IntersectionObserver | null = null
     const marcar = (i: number) => {
       cards.forEach((c, k) => c.toggleAttribute('data-centro', k === i))
-      setCentro(i)
     }
     const ligar = () => {
       io?.disconnect()
@@ -118,9 +113,6 @@ export function Projetos() {
             </li>
           ))}
         </ul>
-        <p className="mt-5 text-center text-[15px] text-texto-2 tabular-nums md:hidden">
-          {nn(centro + 1)} / {nn(N)}
-        </p>
 
         <div className="mt-[clamp(40px,5vw,72px)] flex justify-center">
           <Button href="/projetos" variant="secondary">
@@ -212,12 +204,6 @@ function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
             )}
           </span>
           <span aria-hidden className="card-brilho pointer-events-none absolute inset-0" />
-          <span
-            aria-hidden
-            className="card-numero absolute top-4 left-5 font-display text-[clamp(2.75rem,4.4vw,4.5rem)] leading-none font-extrabold [font-stretch:62%]"
-          >
-            {nn(indice + 1)}
-          </span>
           {/* Degradê do pé (transparente → 70%), mais alto para o painel. */}
           <span
             aria-hidden

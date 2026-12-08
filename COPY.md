@@ -125,8 +125,8 @@ Rodada 4 (08/12): só o logo `MO_` (sem texto) desenhando, o `_` vira a barra de
 - Card: nome + `Tipo · Categoria`; no hover/foco, pílula `Ver projeto ↗`
 - Fim: `Ver todos os projetos`
 - Destaques (campo `destaque` em `projetos.ts`, 1–6, sem repetir; grade 3×2 desde a rodada 5): 1 Amparo (app) · 2 Amparo (landing) · 3 Vision2B · 4 Boi Delivery · 5 Polimetal · 6 Originare
-- Painel do card (hover/foco; no mobile, o card do centro): o `resumo` do projeto (1 linha), até 3 itens da `stack` e a pílula `Ver projeto ↗`; número `01`…`06` no canto
-- Mobile: contador `01 / 06` abaixo do carrossel
+- Painel do card (hover/foco; no mobile, o card do centro): o `resumo` do projeto (1 linha), até 3 itens da `stack` e a pílula `Ver projeto ↗`
+- Sem numeração nos cards nem contador no mobile (rodada 6)
 - Saíram (08/12): a pilha de cartas (contador, setas, barrinhas, cursor `arraste`/`ver`, anúncios).
 
 ### 2.5.2 Como eu trabalho `#processo` (claro, 08/12)
@@ -164,7 +164,7 @@ Rodada 4 (08/12): só o logo `MO_` (sem texto) desenhando, o `_` vira a barra de
 - Frase 2 (H2): `Vamos tirar ele do papel.`
 - Texto do banner: `Me chama no WhatsApp e a gente conversa sobre o seu projeto.`
 - Botão: `Chamar no WhatsApp` (MSG.cta)
-- Fundo (rodada 5, decorativo): pílulas `React` · `TypeScript` · `Figma` · `Node.js` · `NestJS` · `GSAP` (nomes de `stack.ts`) flutuando e numa faixa no pé do banner; sem texto novo.
+- Fundo (decorativo; rodada 6): pílulas `React` · `TypeScript` · `Figma` · `Node.js` · `NestJS` · `GSAP` · `Tailwind CSS` · `Vite` (nomes de `stack.ts`) flutuando; a faixa de pílulas do banner saiu. A frase 2 termina com o cursor `_` azul do logo (visual, `aria-hidden`); sem texto novo.
 - Saiu (rodada 4): o bloco antigo `VAMOS CONSTRUIR ALGO?` com e-mail/LinkedIn/GitHub (eles estão no rodapé). Também é o fim de `/projetos`.
 
 ### 2.9 Rodapé (rodada 4)

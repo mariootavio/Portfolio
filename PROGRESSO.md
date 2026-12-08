@@ -5,7 +5,7 @@
 Última atualização: 08/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-08/12 (rodada 5, a última): roda do hero só com a captura, Projetos com 6 destaques em 3×2 e cards com mais vida, virada arredondada só em O que eu faço/Como eu trabalho/Footer, fundo do CTA final preenchido e barras do footer sempre em movimento. Antes, rodada 4: preloader com o logo MO_, seções retas (sem virada arredondada), Projetos 3×3 com 9 heros, Como eu trabalho sem "Você recebe", faixa entre Como eu trabalho e Trajetória, Trajetória com ano gigante preso, frases + banner CTA e footer animado. Antes, 08/12: pílula de rótulo e `h2-secao` no site todo, faixa cruzada, CTA em O que eu faço, Projetos em grade de capas e a seção nova Como eu trabalho. Antes, 08/12: visual hacker só nos fundos (rótulos, botões e textos padrão, sem IBM Plex Mono), #projetos virou uma pilha de 6 destaques e os apps usam a TelaExplodida no site todo. Seção Stack saiu da home. Deploy segue pendente (login da Netlify).
+08/12 (rodada 6, a última): footer com as barras no pé e sem delimitadores, o banner azul nascendo do cursor `_` da frase 2, Projetos sem numeração e os assets do CTA espalhados pela tela. Antes, rodada 5: roda do hero só com a captura, Projetos com 6 destaques em 3×2 e cards com mais vida, virada arredondada só em O que eu faço/Como eu trabalho/Footer, fundo do CTA final preenchido e barras do footer sempre em movimento. Antes, rodada 4: preloader com o logo MO_, seções retas (sem virada arredondada), Projetos 3×3 com 9 heros, Como eu trabalho sem "Você recebe", faixa entre Como eu trabalho e Trajetória, Trajetória com ano gigante preso, frases + banner CTA e footer animado. Antes, 08/12: pílula de rótulo e `h2-secao` no site todo, faixa cruzada, CTA em O que eu faço, Projetos em grade de capas e a seção nova Como eu trabalho. Antes, 08/12: visual hacker só nos fundos (rótulos, botões e textos padrão, sem IBM Plex Mono), #projetos virou uma pilha de 6 destaques e os apps usam a TelaExplodida no site todo. Seção Stack saiu da home. Deploy segue pendente (login da Netlify).
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -425,7 +425,25 @@ Guia: skills oficiais `gsap-*` (instaladas via `npx skills add https://github.co
 - **Revisão** (1920/1500/1440/1280/390 e 1440 com movimento reduzido): sem rolagem horizontal, sem erro de console; a roda não tem mais barra; a grade revela e a inclinação responde ao mouse; só `servicos`, `processo` e o footer têm raio; as barras mudam de altura com o tempo (e ficam paradas com movimento reduzido); CTA conferido no início, no meio e no fim do pin.
 - **CPU 4x (1440×900):** hero → fim de Projetos: 3–7 tarefas > 50ms (rodada 4: 7–12); página inteira: 2–5 (rodada 4: 10), p95 34–50 ms. Sem tarefas longas novas.
 
+### Rodada 6 da home (08/12)
+- **Footer:** saíram as linhas pontilhadas entre as colunas de luz (lado a lado, sem delimitador); a área das barras tem `clamp(160px, 22vw, 300px)`, encosta na borda de baixo do footer e fica a 32px do nome no desktop (20px no mobile). "© 2026 Mario Otavio" e "Voltar ao topo" a 20px do pé. O ruído estático ganhou uma máscara que some para cima (sem ela aparecia uma emenda no topo da área). Oscilação e +12% sob o mouse iguais. **Decisão:** sem padding-top extra: no fim da página o header flutuante fica sobre as colunas de links, nunca sobre o nome (conferido em todas as larguras).
+- **Banner CTA:** a frase 2 termina com o `_` azul (0.42em × 0.12em, a proporção do logo, na linha de base, `aria-hidden`), que pisca 2 vezes quando a frase acende. No mesmo pin (scrub): o azul aparece exatamente sobre o `_` (que some por baixo), estica até a largura do texto da frase (25% do trecho) e cresce em todas as direções até `inset(0)` (raio 8 → 0); com a tela azul, texto e botão entram (fade + y 16px). A faixa de tecnologias saiu do banner; as bolinhas azul-700 continuam.
+  - **Como:** retângulos medidos no `onRefreshInit` (pin desfeito): o do `_`, o do texto da frase 2 (`Range`, não a caixa do `h2`, que era mais larga) e o do palco, com o deslocamento da frase zerado só durante a leitura. O recorte é um objeto com 4 insets + raio, interpolado em números e escrito no `onUpdate`: interpolar a string do `clip-path` desalinhava os números (o navegador normaliza a string e o raio virava o inset da esquerda, e o azul começava na borda da tela). A borda ondulada (`path()`) ficou de fora: não seria leve.
+- **Projetos:** saíram os números "01"–"06" e o contador do mobile. Entrada em pontos, inclinação, brilho e painel iguais.
+- **CTA, assets:** 8 miniaturas (120–240px, `hero-220/440`) e 8 pílulas (+ Tailwind CSS e Vite, nomes de `stack.ts`) numa lista de posições que cobre os 4 quadrantes e as laterais, sangrando 24–30px nas bordas; área central livre de 44% × 34%. Profundidades: longe = menor e opacidade .45, perto = maior e mais rápido. Mobile: 4 + 4 nas faixas de cima e de baixo (posições próprias, via `--xm/--ym`). Quando o azul começa a crescer, cada asset foge do centro (onde está o cursor) para fora da tela e some.
+  - Paralaxe (pelo progresso do pin) e flutuação agora vão no mesmo callback do loop único, que para fora da tela.
+  - **Conferido no pin (com flutuação e paralaxe):** nenhum asset na área central nem sobre as frases; distância mínima entre assets de 28–71px em 1920/1500/1440/1280 e 40px em 390. Em 1024 (fora da lista) dois pares ficam a 17–19px.
+- **Revisão** (1920/1500/1440/1280/390 e 1440 com movimento reduzido): sem rolagem horizontal, sem erro de console, sem números nos cards; barras no pé (0px), 32/20px até o nome; o recorte do azul segue o `_` → largura da frase → tela.
+- **CPU 4x (1440×900):** hero → fim de Projetos: 3–8 tarefas > 50ms (rodada 5: 3–7); página inteira: 6–8 (rodada 5: 2–5), p95 34–50 ms. As tarefas longas são as de sempre (ticker do Lenis/ScrollTrigger, Layerize, o handler de scroll que já aparecia antes); nenhuma categoria nova, mas a página inteira ficou um pouco acima da rodada anterior.
+
 ## Plano da seção atual
+**Rodada 6 da home (08/12)**
+1. Referência: o pedido de 08/12; skills `gsap-*`.
+2. Composição: barras no pé do footer; assets nas bordas e quadrantes, centro livre; o banner nasce no fim da frase.
+3. Memorável: o `_` do logo que vira a tela azul.
+4. Técnica: geometria medida no refresh; recorte interpolado em números; paralaxe + flutuação no callback único.
+5. Não vai ter: faixa de tecnologias no banner, números nos cards, borda ondulada pesada.
+
 **Rodada 5 da home (08/12)**
 1. Referência: o pedido de 08/12; skills `gsap-*` como guia.
 2. Composição: roda só com capturas; Projetos 3×2 no container; 3 seções-âncora arredondadas; CTA com o centro livre e os assets nas bordas.

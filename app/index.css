@@ -620,7 +620,7 @@ html[data-boot] header [data-logo] {
 
 /* Projetos em destaque (rodada 5, 08/12): 6 cards cheios. Entrada em pontos (a capa acende a
    partir de uma grade de pontos: máscara radial de 12px com o raio animado por @property --r);
-   hover/foco: imagem 1.05, brilho seguindo o cursor (--mx/--my), número preenche, painel sobe do
+   hover/foco: imagem 1.05, brilho seguindo o cursor (--mx/--my), painel sobe do
    pé e os outros cards vão a 55%. No mobile, o card do centro fica com o painel aberto. Só CSS
    (a inclinação 3D é JS, com quickTo). */
 @property --r {
@@ -652,20 +652,9 @@ html[data-boot] header [data-logo] {
   );
   transition: opacity 0.4s ease;
 }
-.card-projeto .card-numero {
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.4);
-  transition:
-    color 0.4s ease,
-    -webkit-text-stroke-color 0.4s ease;
-}
 .card-projeto .card-painel {
   transform: translateY(var(--h-painel));
   transition: transform 0.45s var(--ease-out-expo);
-}
-.card-projeto:is(:hover, :focus-visible) .card-numero {
-  color: var(--color-branco);
-  -webkit-text-stroke-color: var(--color-branco);
 }
 .card-projeto .card-painel-conteudo {
   opacity: 0;
@@ -704,8 +693,7 @@ html[data-boot] header [data-logo] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card-projeto .card-painel,
-  .card-projeto .card-numero {
+  .card-projeto .card-painel {
     transition: none;
   }
 }
@@ -796,5 +784,17 @@ html[data-boot] header [data-logo] {
 @keyframes brilho-pulsa {
   to {
     transform: scale(1.08);
+  }
+}
+
+/* CTA final (rodada 6): posição dos assets no mobile e no desktop (listas em FechamentoFundo). */
+.asset-pos {
+  left: var(--xm);
+  top: var(--ym);
+}
+@media (min-width: 768px) {
+  .asset-pos {
+    left: var(--xd);
+    top: var(--yd);
   }
 }
