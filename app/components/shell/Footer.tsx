@@ -9,6 +9,7 @@ import { mostrarToast } from '~/lib/navegacao'
 
 const QUADRO = 20 // px de cada quadrado do xadrez
 const ALTURAS = [38, 52, 68, 86, 68, 52, 38] // % da área, degrau mais alto no centro
+const PERIODOS = [3.4, 4.6, 2.8, 5.5, 3.1, 4.9, 3.9] // s de cada coluna (2.8–5.5)
 const RUIDO =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E\")"
 
@@ -56,8 +57,8 @@ function Coluna({ titulo, children }: { titulo: string; children: ReactNode }) {
  * 3. "MARIO OTAVIO" do tamanho da largura (cálculo próprio no resize) com o cursor `_` azul; as
  *    letras sobem da máscara ao entrar;
  * 4. pé com 7 colunas de luz azul em degrau (ruído estático por cima, SVG renderizado uma vez como
- *    imagem): crescem do chão ao entrar (do centro para fora) e respiram (±6%, 4s, defasadas); a
- *    coluna sob o mouse cresce mais 12% (quickTo). "© 2026 Mario Otavio" e "Voltar ao topo" por cima.
+ *    imagem): crescem do chão ao entrar (do centro para fora) e oscilam sem parar entre 55% e 100%
+ *    (período próprio de 2.8 a 5.5s, fases defasadas; rodada 5); a coluna sob o mouse +12% (quickTo). "© 2026 Mario Otavio" e "Voltar ao topo" por cima.
  * Xadrez e colunas rodam no loop único (`lib/loop.ts`), parados fora da tela e com a aba oculta.
  * Movimento reduzido: tudo estático.
  */
@@ -92,6 +93,10 @@ export function Footer() {
       ro.observe(caixaNome)
 
       const mm = gsap.matchMedia()
+      // Movimento reduzido: colunas paradas na altura média.
+      mm.add(MQ.reduce, () => {
+        gsap.set(q('[data-luz]'), { scaleY: 0.775 })
+      })
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         // 1. Xadrez: anda e volta a cada 2 quadrados (loop sem emenda).
         const xadrez = q('[data-xadrez]')[0] as HTMLElement
@@ -129,26 +134,27 @@ export function Footer() {
         const extraTo = extra.map((o) =>
           gsap.quickTo(o, 'v', { duration: 0.5, ease: 'power3.out' }),
         )
-        let respirando = false
-        let pararLuz = () => {}
-        gsap.from(colunas, {
-          scaleY: 0,
+        // Sempre em movimento (rodada 5): cada coluna oscila entre 55% e 100% da altura, com
+        // período próprio (2.8–5.5s) e fase defasada, multiplicada pelo "crescer do chão" (0 → 1
+        // ao entrar, do centro para fora).
+        const cresce = colunas.map(() => ({ v: 0 }))
+        gsap.set(colunas, { scaleY: 0 })
+        gsap.to(cresce, {
+          v: 1,
           duration: 1.1,
           ease: 'expo.out',
           stagger: { each: 0.08, from: 'center' },
           scrollTrigger: { trigger: area, start: 'top 92%', once: true },
-          onComplete: () => {
-            respirando = true
-            pararLuz = registrarLoop(area, (t) => {
-              for (let i = 0; i < colunas.length; i++)
-                setY[i](1 + 0.06 * Math.sin((t * Math.PI * 2) / 4 + i * 0.9) + extra[i].v)
-            })
-          },
+        })
+        const pararLuz = registrarLoop(area, (t) => {
+          for (let i = 0; i < colunas.length; i++) {
+            const onda = 0.775 + 0.225 * Math.sin((t * Math.PI * 2) / PERIODOS[i] + i * 1.3)
+            setY[i](cresce[i].v * (onda + extra[i].v))
+          }
         })
         let caixa: DOMRect | null = null
         const fino = window.matchMedia('(hover: hover) and (pointer: fine)').matches
         const move = (e: PointerEvent) => {
-          if (!respirando) return
           caixa ??= area.getBoundingClientRect()
           const i = Math.floor(((e.clientX - caixa.left) / caixa.width) * colunas.length)
           extraTo.forEach((f, k) => f(k === i ? 0.12 : 0))
@@ -206,7 +212,11 @@ export function Footer() {
   )
 
   return (
-    <footer ref={raiz} data-theme="escuro" className="relative overflow-clip bg-preto text-texto">
+    <footer
+      ref={raiz}
+      data-theme="escuro"
+      className="relative z-10 -mt-12 overflow-clip rounded-t-[28px] bg-preto text-texto md:rounded-t-section"
+    >
       {/* 1. Xadrez */}
       <div aria-hidden className="h-10 overflow-clip">
         <div

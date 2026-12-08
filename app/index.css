@@ -28,6 +28,8 @@
   --radius-sm: 0.75rem;
   --radius-card: 1rem;
   --radius-media: 1.25rem;
+  /* Virada arredondada (rodada 5): só nas 3 seções-âncora (O que eu faço, Como eu trabalho, Footer). */
+  --radius-section: 3rem;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
@@ -616,9 +618,16 @@ html[data-boot] header [data-logo] {
   }
 }
 
-/* Projetos em destaque (rodada 4, 08/12): grade 3×3 de cards cheios. No hover/foco a imagem
-   aproxima, o degradê clareia, a pílula aparece e os outros cards vão a 55%. No mobile (carrossel),
-   só o card do centro fica inteiro. Revela de baixo para cima, linha por linha. Só CSS. */
+/* Projetos em destaque (rodada 5, 08/12): 6 cards cheios. Entrada em pontos (a capa acende a
+   partir de uma grade de pontos: máscara radial de 12px com o raio animado por @property --r);
+   hover/foco: imagem 1.05, brilho seguindo o cursor (--mx/--my), número preenche, painel sobe do
+   pé e os outros cards vão a 55%. No mobile, o card do centro fica com o painel aberto. Só CSS
+   (a inclinação 3D é JS, com quickTo). */
+@property --r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 9px;
+}
 .card-projeto {
   transition: opacity 0.4s ease;
 }
@@ -634,47 +643,69 @@ html[data-boot] header [data-logo] {
 .card-projeto .capa-zoom {
   transition: transform 0.8s var(--ease-out-expo);
 }
-.card-projeto .capa-degrade {
-  transition: opacity 0.5s ease;
-}
-.card-projeto:is(:hover, :focus-visible) .capa-degrade {
-  opacity: 0.55;
-}
-.card-projeto .capa-pilula {
+.card-projeto .card-brilho {
   opacity: 0;
-  transform: scale(0.8);
-  transition:
-    opacity 0.35s ease,
-    transform 0.5s var(--ease-out-expo);
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgb(255 255 255 / 0.12),
+    transparent 45%
+  );
+  transition: opacity 0.4s ease;
 }
-.card-projeto:is(:hover, :focus-visible) .capa-pilula {
-  opacity: 1;
+.card-projeto .card-numero {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.4);
+  transition:
+    color 0.4s ease,
+    -webkit-text-stroke-color 0.4s ease;
+}
+.card-projeto .card-painel {
+  transform: translateY(var(--h-painel));
+  transition: transform 0.45s var(--ease-out-expo);
+}
+.card-projeto:is(:hover, :focus-visible) .card-numero {
+  color: var(--color-branco);
+  -webkit-text-stroke-color: var(--color-branco);
+}
+.card-projeto .card-painel-conteudo {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.card-projeto:is(:hover, :focus-visible) .card-painel,
+.card-projeto[data-centro] .card-painel {
   transform: none;
+}
+.card-projeto:is(:hover, :focus-visible) .card-painel-conteudo,
+.card-projeto[data-centro] .card-painel-conteudo {
+  opacity: 1;
+  transition-delay: 0.08s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-projeto:hover .card-brilho {
+    opacity: 1;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .card-projeto:is(:hover, :focus-visible) .capa-zoom {
     transform: scale(1.05);
   }
-  .card-projeto .capa-revela {
-    transition: clip-path 1s var(--ease-out-expo);
-    transition-delay: calc(var(--i) * 60ms);
+  .grade-projetos:not([data-revelado]) .capa-pontos {
+    -webkit-mask-image: radial-gradient(circle, #000 var(--r), transparent calc(var(--r) + 0.6px));
+    mask-image: radial-gradient(circle, #000 var(--r), transparent calc(var(--r) + 0.6px));
+    -webkit-mask-size: 12px 12px;
+    mask-size: 12px 12px;
+    -webkit-mask-position: center;
+    mask-position: center;
+    transition: --r 0.9s var(--ease-out-expo);
+    transition-delay: calc(var(--i) * 80ms);
   }
-  @media (min-width: 768px) {
-    .card-projeto .capa-revela {
-      transition-delay: calc(var(--l2) * 120ms);
-    }
-  }
-  @media (min-width: 1024px) {
-    .card-projeto .capa-revela {
-      transition-delay: calc(var(--l3) * 120ms);
-    }
-  }
-  .grade-projetos:not([data-visto]) .capa-revela {
-    clip-path: inset(100% 0 0 0);
+  .grade-projetos:not([data-visto]) .capa-pontos {
+    --r: 0px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card-projeto .capa-pilula {
+  .card-projeto .card-painel,
+  .card-projeto .card-numero {
     transition: none;
   }
 }
@@ -753,5 +784,17 @@ html[data-boot] header [data-logo] {
   }
   .ano-bloco:not([data-visto]) .ano-cheio {
     clip-path: inset(100% 0 0 0);
+  }
+}
+
+/* CTA final (rodada 5): brilho azul pulsando devagar atrás das frases (só transform). */
+@media (prefers-reduced-motion: no-preference) {
+  .brilho-pulsa {
+    animation: brilho-pulsa 5s ease-in-out infinite alternate;
+  }
+}
+@keyframes brilho-pulsa {
+  to {
+    transform: scale(1.08);
   }
 }

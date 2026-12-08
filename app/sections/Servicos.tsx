@@ -73,7 +73,7 @@ export function Servicos() {
       id="servicos"
       data-theme="claro"
       aria-labelledby="servicos-titulo"
-      className="fundo-pontos relative overflow-clip bg-fundo pt-[clamp(64px,8vw,112px)] pb-[clamp(72px,8vw,120px)] text-texto"
+      className="fundo-pontos relative z-10 -mt-12 rounded-t-[28px] md:rounded-t-section overflow-clip bg-fundo pt-[clamp(64px,8vw,112px)] pb-[clamp(72px,8vw,120px)] text-texto"
     >
       <div className="relative z-[1] container-site">
         <SectionLabel rotulo={servicos.rotulo} />

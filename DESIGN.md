@@ -7,6 +7,8 @@
 > **Rodada seguinte (08/12):** rótulo de seção = **pílula** de 32px (ponto azul pulsando; claro: `azul-50`/`azul-200`/`azul-700`; escuro: azul 14% / `#8fb0ff`), igual em todas as páginas. Todos os H2 de seção usam **`h2-secao`** (Archivo 800, wdth 62%, caixa alta, `clamp(2.75rem, 5.2vw, 5.75rem)`, linha 0.9); o H1 do hero fica de fora. O Sobre usa as 12 linhas como fundo (exceção à regra das bolinhas). Ordem da home: Hero → Sobre → Faixa → O que eu faço → Projetos → Como eu trabalho → Experiência → CTA.
 >
 > **Rodada 4 (08/12):** ordem da home **Hero → Sobre → O que eu faço → Projetos em destaque → Como eu trabalho → Faixa → Trajetória → Frases + banner CTA → Footer**. Seções retas (sem `--radius-section`). Preloader = o logo `MO_` desenhando e voando até o header. Projetos em grade 3×3 de 9 heros (`npm run heros`). Trajetória com ano gigante preso. Frases que viram o banner azul do CTA. Footer com faixa xadrez, conectores em árvore, nome gigante e colunas de luz. Loops num único callback do ticker (`lib/loop.ts`).
+>
+> **Rodada 5 (08/12):** roda do hero só com a captura (raio 16, borda branca 8%, sombra estática); Projetos com 6 destaques em 3×2 (entrada em pontos, inclinação 3D, brilho, número em contorno e painel no hover); virada arredondada só em O que eu faço, Como eu trabalho e Footer; fundo do CTA final com bolinhas, brilho, símbolos de pontos e assets flutuando; barras do footer sempre em movimento.
 
 ## 1. Conceito: "terminal editorial"
 Base preta, títulos enormes em grotesca condensada, e uma camada fina de interface técnica: grade visível, rótulos em mono com índice, colchetes de mira, cursor azul. O site é de um **dev full-stack que também desenha**, então a interface tem que parecer construída, não decorada.
@@ -70,7 +72,7 @@ Cada seção declara `data-theme="escuro" | "claro"`. O header lê o tema da se�
 | claro | `gelo` | `preto` | `chumbo` | `linha-clara` | `azul` | anel 2px `azul` |
 
 ### 3.3 Raios
-`--radius-sm` 12px (chips, inputs, botões) · `--radius-card` 16px · `--radius-media` 20px (imagens grandes, cards de projeto) (o `--radius-section` saiu na rodada 4: as seções ficam retas, uma depois da outra). Nada de pílula em card grande. O header em pílula é a única forma totalmente arredondada.
+`--radius-sm` 12px (chips, inputs, botões) · `--radius-card` 16px · `--radius-media` 20px (imagens grandes, cards de projeto) · `--radius-section` 48px (28px no mobile): **virada arredondada só nas 3 seções-âncora** (O que eu faço, Como eu trabalho e Footer), que sobem 48px sobre a anterior; as demais ficam retas (rodada 5). Nada de pílula em card grande. O header em pílula é a única forma totalmente arredondada.
 
 ### 3.4 Espaçamento
 Base 4px. Seções: `py-28` no desktop, `py-20` no mobile (112/80px). Entre título e conteúdo: 48–64px. Entre itens de lista: 24–32px.
@@ -150,7 +152,7 @@ Regras: títulos display **sempre em caixa alta** e sem palavra destacada em out
 - 12 colunas, gap 24px (16px no mobile). Composição padrão: texto nas colunas 1–5, mídia 7–12. Evitar tudo centralizado.
 - **Grade visível**: componente `GridLines` absoluto em cada seção, 12 linhas verticais de 1px na cor da linha do tema, alinhadas às colunas do container. Opacidade 1 no escuro, 0.7 no claro. `aria-hidden`.
 - **Rótulo de seção** (`SectionLabel`): no topo de cada seção, à esquerda, `[03] PROJETOS`, e à direita, alinhado à coluna 12, um índice técnico (`0x03 · 13 itens`). Mono `label`.
-- Seções retas, uma depois da outra (rodada 4, 08/12: saiu a virada com topo arredondado e margin-top negativo; o header continua trocando de tema na borda de cada seção). Shells com `overflow: clip`, nunca `hidden` (senão o sticky quebra).
+- **Virada arredondada só nas 3 seções-âncora** (rodada 5): O que eu faço, Como eu trabalho e Footer sobem 48px sobre a anterior com topo `rounded-t-section` (48px; 28px no mobile): `relative z-10 -mt-12 rounded-t-[28px] md:rounded-t-section` (`ThemeSection sobe`). Sobre, Projetos, Faixa, Trajetória e Frases/CTA ficam retas. O header continua trocando de tema na borda de cada seção. Shells com `overflow: clip`, nunca `hidden` (senão o sticky quebra).
 - Textura: `Grain` (SVG `feTurbulence` em data URI, 3% no escuro, 4% no claro, `mix-blend-mode: overlay`, fixo no body). Sem animação no grão.
 
 ## 6. Componentes

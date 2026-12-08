@@ -1,0 +1,147 @@
+/**
+ * Formas dos símbolos de pontos (DotSymbol de #servicos e as imagens estáticas do CTA final).
+ * Separado do componente para o fast refresh (arquivo de componente só exporta componentes).
+ */
+const LADO = 400 // canvas de rascunho das formas
+
+// ── Formas (unidades de 1/100 do lado) ────────────────────────────────────
+function desenharForma(g: CanvasRenderingContext2D, i: number) {
+  const u = LADO / 100
+  g.clearRect(0, 0, LADO, LADO)
+  g.fillStyle = g.strokeStyle = '#fff'
+  g.lineCap = g.lineJoin = 'round'
+  if (i === 0) {
+    // `</>` em traços (sem depender de fonte): duas setas e a barra.
+    g.lineWidth = 7 * u
+    g.beginPath()
+    g.moveTo(32 * u, 34 * u)
+    g.lineTo(14 * u, 52 * u)
+    g.lineTo(32 * u, 70 * u)
+    g.moveTo(68 * u, 34 * u)
+    g.lineTo(86 * u, 52 * u)
+    g.lineTo(68 * u, 70 * u)
+    g.moveTo(57 * u, 28 * u)
+    g.lineTo(43 * u, 76 * u)
+    g.stroke()
+  } else if (i === 1) {
+    g.lineWidth = 7 * u
+    g.beginPath()
+    g.roundRect(16 * u, 20 * u, 58 * u, 48 * u, 7 * u)
+    g.stroke()
+    g.lineWidth = 5 * u
+    g.beginPath()
+    g.moveTo(16 * u, 32 * u)
+    g.lineTo(74 * u, 32 * u)
+    g.stroke()
+    g.beginPath()
+    g.moveTo(58 * u, 52 * u)
+    g.lineTo(84 * u, 64 * u)
+    g.lineTo(72 * u, 68 * u)
+    g.lineTo(78 * u, 82 * u)
+    g.lineTo(72 * u, 85 * u)
+    g.lineTo(66 * u, 71 * u)
+    g.lineTo(58 * u, 78 * u)
+    g.closePath()
+    g.fill()
+  } else if (i === 2) {
+    const q = [
+      [24, 30],
+      [76, 30],
+      [50, 72],
+      [50, 46],
+    ]
+    g.lineWidth = 4 * u
+    for (const [a, b] of [
+      [0, 3],
+      [1, 3],
+      [2, 3],
+      [0, 2],
+      [1, 2],
+    ]) {
+      g.beginPath()
+      g.moveTo(q[a][0] * u, q[a][1] * u)
+      g.lineTo(q[b][0] * u, q[b][1] * u)
+      g.stroke()
+    }
+    q.forEach(([x, y], k) => {
+      g.beginPath()
+      g.arc(x * u, y * u, (k === 3 ? 11 : 9) * u, 0, Math.PI * 2)
+      g.fill()
+    })
+  } else {
+    g.lineWidth = 8 * u
+    g.beginPath()
+    g.arc(50 * u, 62 * u, 32 * u, Math.PI * 1.05, Math.PI * 1.95)
+    g.stroke()
+    g.lineWidth = 5 * u
+    g.beginPath()
+    g.moveTo(50 * u, 62 * u)
+    g.lineTo(72 * u, 40 * u)
+    g.stroke()
+    g.beginPath()
+    g.arc(50 * u, 62 * u, 7 * u, 0, Math.PI * 2)
+    g.fill()
+    for (let k = 0; k < 5; k++) {
+      const a = Math.PI * (1.1 + k * 0.2)
+      g.lineWidth = 3 * u
+      g.beginPath()
+      g.moveTo(50 * u + Math.cos(a) * 20 * u, 62 * u + Math.sin(a) * 20 * u)
+      g.lineTo(50 * u + Math.cos(a) * 24 * u, 62 * u + Math.sin(a) * 24 * u)
+      g.stroke()
+    }
+  }
+}
+
+const cache = new Map<string, [number, number][]>()
+let rascunho: CanvasRenderingContext2D | null = null
+
+/** Células acesas da forma numa grade n×n, ordenadas pelo ângulo (os pontos "giram" na troca). */
+export function amostrar(forma: number, n: number) {
+  const chave = `${forma}-${n}`
+  const pronto = cache.get(chave)
+  if (pronto) return pronto
+  if (!rascunho) {
+    const c = document.createElement('canvas')
+    c.width = c.height = LADO
+    rascunho = c.getContext('2d', { willReadFrequently: true })
+  }
+  const g = rascunho!
+  desenharForma(g, forma)
+  const d = g.getImageData(0, 0, LADO, LADO).data
+  const out: [number, number][] = []
+  const passo = LADO / n
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const px = Math.floor((x + 0.5) * passo)
+      const py = Math.floor((y + 0.5) * passo)
+      if (d[(py * LADO + px) * 4 + 3] > 110) out.push([x, y])
+    }
+  out.sort(
+    (a, b) => Math.atan2(a[1] - n / 2, a[0] - n / 2) - Math.atan2(b[1] - n / 2, b[0] - n / 2),
+  )
+  cache.set(chave, out)
+  return out
+}
+
+/**
+ * Símbolo de pontos como imagem estática (rodada 5: fundo do CTA final). Mesma amostragem das
+ * formas do bloco de #servicos, desenhada uma vez num canvas e devolvida como data URL (PNG).
+ */
+export function simboloDataURL(forma: number, cor: string, lado = 256, n = 22): string {
+  const pts = amostrar(forma, n)
+  const c = document.createElement('canvas')
+  c.width = c.height = lado
+  const g = c.getContext('2d')!
+  const passo = lado / n
+  const r = passo * 0.3
+  g.fillStyle = cor
+  g.beginPath()
+  for (const [x, y] of pts) {
+    const cx = (x + 0.5) * passo
+    const cy = (y + 0.5) * passo
+    g.moveTo(cx + r, cy)
+    g.arc(cx, cy, r, 0, Math.PI * 2)
+  }
+  g.fill()
+  return c.toDataURL('image/png')
+}

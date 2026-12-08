@@ -223,39 +223,14 @@ export function ProjectWheel() {
                       on && '-translate-y-2.5 scale-[1.04]',
                     )}
                   >
+                    {/* Só a captura (rodada 5): raio 16, borda 1px branca a 8% e sombra escura
+                        estática. Sem barra de cima nem borda colorida. */}
                     <span
                       aria-hidden
-                      className={clsx(
-                        'absolute inset-0 rounded-[18px] shadow-[0_24px_50px_rgb(0_0_0/0.28)] transition-opacity duration-600',
-                        on && 'opacity-0',
-                      )}
+                      className="absolute inset-0 rounded-[16px] shadow-[0_24px_50px_rgb(0_0_0/0.45)]"
                     />
-                    <span
-                      aria-hidden
-                      className={clsx(
-                        'absolute inset-0 rounded-[18px] shadow-[0_0_0_1px_var(--color-azul-claro),0_24px_60px_rgb(43_89_255/0.25)] transition-opacity duration-600',
-                        !on && 'opacity-0',
-                      )}
-                    />
-                    <span
-                      className={clsx(
-                        'absolute inset-0 block overflow-hidden rounded-[18px] border',
-                        on ? 'border-transparent' : 'border-azul-claro/12',
-                      )}
-                      style={{ background: q.cor ?? 'var(--color-grafite)' }}
-                    >
-                      <span
-                        aria-hidden
-                        className="absolute inset-x-2.5 top-2.5 z-[2] flex h-6 items-center gap-[5px] rounded-t-lg bg-grafite px-2.5 max-md:inset-x-2 max-md:top-2 max-md:h-5"
-                      >
-                        <i className="size-1.5 rounded-full bg-linha-escura" />
-                        <i className="size-1.5 rounded-full bg-linha-escura" />
-                        <i className="size-1.5 rounded-full bg-linha-escura" />
-                        <em className="ml-1.5 truncate text-[10px] text-nevoa not-italic">
-                          {q.nome}
-                        </em>
-                      </span>
-                      <picture className="absolute inset-x-2.5 top-[34px] bottom-0 block overflow-hidden bg-preto max-md:inset-x-2 max-md:top-7">
+                    <span className="absolute inset-0 block overflow-hidden rounded-[16px] border border-branco/8 bg-grafite">
+                      <picture className="absolute inset-0 block overflow-hidden bg-preto">
                         <source
                           type="image/avif"
                           srcSet={`/images/projetos/${q.slug}/roda-300.avif 300w, /images/projetos/${q.slug}/roda.avif 600w`}
@@ -267,7 +242,7 @@ export function ProjectWheel() {
                           sizes="(max-width: 767px) 160px, 200px"
                           width={600}
                           height={800}
-                          alt=""
+                          alt={q.nome}
                           draggable={false}
                           // Sem lazy: dentro da roda (girando e cortada) o lazy do navegador
                           // às vezes nunca dispara e o card ficava vazio.

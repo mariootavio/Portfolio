@@ -91,6 +91,7 @@ export function Processo() {
       ref={raiz}
       tema="claro"
       fundo="pontos"
+      sobe
       id="processo"
       aria-labelledby="processo-titulo"
     >

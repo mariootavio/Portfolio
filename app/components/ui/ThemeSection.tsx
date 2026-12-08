@@ -13,6 +13,11 @@ type Props = {
    * ou `liso`.
    */
   fundo?: 'grade' | 'pontos' | 'linhas' | 'liso'
+  /**
+   * Virada arredondada: sobe 48px sobre a anterior com topo de raio 48 (28 no mobile). Só nas 3
+   * seções-âncora (O que eu faço, Como eu trabalho e Footer; rodada 5).
+   */
+  sobe?: boolean
   /** Classe do container interno (`container-site`). */
   containerClassName?: string
   className?: string
@@ -26,6 +31,7 @@ export function ThemeSection({
   tema,
   children,
   fundo = 'grade',
+  sobe,
   containerClassName,
   className,
   ...rest
@@ -36,6 +42,7 @@ export function ThemeSection({
       className={clsx(
         'relative overflow-clip bg-fundo text-texto',
         fundo === 'pontos' && 'fundo-pontos',
+        sobe && 'relative z-10 -mt-12 rounded-t-[28px] md:rounded-t-section',
         className,
       )}
       {...rest}
