@@ -29,7 +29,7 @@ const mono = await b64(
   'node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2',
 )
 
-const pagina = ({ titulo, linha, imagem, cor }) => `<!doctype html><html><head><style>
+const pagina = ({ titulo, linha, imagem }) => `<!doctype html><html><head><style>
 @font-face{font-family:A;src:url(data:font/woff2;base64,${archivo}) format('woff2');font-weight:100 900;font-stretch:62% 125%}
 @font-face{font-family:M;src:url(data:font/woff2;base64,${mono}) format('woff2');font-weight:500}
 *{margin:0;box-sizing:border-box}
