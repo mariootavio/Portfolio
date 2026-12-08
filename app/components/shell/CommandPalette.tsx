@@ -3,20 +3,8 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */
 import clsx from 'clsx'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import {
-  contato,
-  experiencia,
-  header,
-  hero,
-  palette,
-  paginaProjetos,
-  projetosHome,
-  servicos,
-  sobre,
-  stack,
-} from '~/content/copy'
+import { header, palette } from '~/content/copy'
 import { projetos } from '~/content/projetos'
-import { projetosQueUsam, tecnologias } from '~/content/stack'
 import { CV, EMAIL, GITHUB, LINKEDIN, MSG, wa } from '~/lib/config'
 import { getLenis, gsap, prefersReducedMotion } from '~/lib/gsap'
 import { irPara, mostrarToast, PALETTE_EVENT } from '~/lib/navegacao'
@@ -37,26 +25,13 @@ type Item = {
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
-/** `[01] SOBRE` → `SOBRE`: o nome da seção vem do próprio rótulo (COPY §2). */
-const nomeSecao = (rotulo: string) => rotulo.replace(/^\[[^\]]*\]\s*/, '')
-
-const SECOES = [
-  [hero.rotulo, '/#inicio'],
-  [sobre.rotulo, '/#sobre'],
-  [servicos.rotulo, '/#servicos'],
-  [projetosHome.rotulo, '/#projetos'],
-  [stack.rotulo, '/#stack'],
-  [experiencia.rotulo, '/#experiencia'],
-  [contato.rotulo, '/#contato'],
-  [paginaProjetos.rotulo, '/projetos'],
-] as const
-
 const abrirFora = (url: string) => window.open(url, '_blank', 'noopener')
 
 /**
  * Command palette (DESIGN §6.8, COPY §1.4). `<dialog>` modal com combobox + listbox,
  * `aria-activedescendant`. Abre com Ctrl K, ⌘ K, `/` (fora de campos) ou pelo evento `mo:palette`.
- * Escolher uma tecnologia vira o termo da busca e a lista mostra os projetos que a usam.
+ * Só dois grupos (08/12, pedido do Mario): Projetos e Ações. A busca também acha projetos pela
+ * stack, pelo tipo e pela categoria ("react", "landing").
  */
 export function CommandPalette() {
   const dialogo = useRef<HTMLDialogElement>(null)
@@ -86,30 +61,6 @@ export function CommandPalette() {
         meta: p.tipo,
         busca: [p.tipo, p.categoria, ...p.stack].join(' '),
         executar: () => irPara(`/projetos/${p.slug}`),
-      })
-    for (const t of tecnologias) {
-      const n = projetosQueUsam(t).length
-      if (!n) continue
-      out.push({
-        id: `t-${t.nome}`,
-        grupo: 'tecnologias',
-        rotulo: t.nome,
-        meta: String(n).padStart(2, '0'),
-        busca: (t.aliases ?? []).join(' '),
-        manter: true,
-        executar: () => {
-          setTermo(t.nome)
-          setAtivo(0)
-        },
-      })
-    }
-    for (const [rotulo, href] of SECOES)
-      out.push({
-        id: `s-${href}`,
-        grupo: 'secoes',
-        rotulo: nomeSecao(rotulo),
-        meta: href,
-        executar: () => irPara(href),
       })
     const a = palette.acoes
     out.push(

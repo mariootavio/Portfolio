@@ -38,7 +38,7 @@ Todo CTA de WhatsApp abre em nova aba.
 
 ### 1.4 Command palette
 - Placeholder: `buscar projeto, tecnologia ou ação…`
-- Grupos: `Projetos` · `Tecnologias` · `Seções` · `Ações`
+- Grupos: `Projetos` · `Ações` (08/12: `Tecnologias` e `Seções` saíram; a busca ainda acha projetos pela tecnologia)
 - Ações: `Chamar no WhatsApp` · `Baixar CV` · `Copiar e-mail` · `Abrir GitHub` · `Abrir LinkedIn`
 - Feedback de copiar: `e-mail copiado ✓` (toast mono, 2s, `aria-live="polite"`)
 - Sem resultado: `nenhum resultado para "<termo>". tente "react" ou "landing".`

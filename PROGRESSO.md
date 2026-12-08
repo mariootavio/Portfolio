@@ -62,6 +62,8 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 
 - **Header (08/12, pedido do Mario):** a busca virou só a lupa em todas as larguras (o atalho Ctrl K / ⌘ K continua e aparece no `title`), e o botão de WhatsApp saiu da barra do header. O WhatsApp continua no menu mobile, no hero, no CTA final, no rodapé e na busca.
 
+- **Busca (08/12, pedido do Mario):** só os grupos Projetos e Ações; Tecnologias e Seções saíram. Digitar uma tecnologia, tipo ou categoria ("react", "landing") ainda filtra os projetos.
+
 ## Decisões do Claude (revisar)
 - Seção `#projetos` da home virou um **índice `ls -la`** com prévia no hover (prompt 07), para não repetir a roda do hero com outro carrossel.
 - Botão de **pausar** a roda no hero (exigência de acessibilidade para movimento automático > 5s); não estava no primeiro mockup da G.
