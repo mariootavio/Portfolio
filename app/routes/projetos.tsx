@@ -11,7 +11,7 @@ import { initAppear } from '~/lib/appear'
 import { SITE_URL } from '~/lib/config'
 import { Flip, gsap, prefersReducedMotion, useGSAP } from '~/lib/gsap'
 import { seo } from '~/lib/seo'
-import { CtaFinal } from '~/sections/CtaFinal'
+import { Fechamento } from '~/sections/Fechamento'
 
 export const meta = () =>
   seo({
@@ -159,7 +159,7 @@ export default function Projetos() {
           </ul>
         )}
       </ThemeSection>
-      <CtaFinal />
+      <Fechamento />
     </main>
   )
 }

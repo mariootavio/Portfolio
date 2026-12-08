@@ -91,7 +91,6 @@ export function Processo() {
       ref={raiz}
       tema="claro"
       fundo="pontos"
-      sobe
       id="processo"
       aria-labelledby="processo-titulo"
     >
@@ -132,11 +131,6 @@ export function Processo() {
                 {e.titulo}
               </h3>
               <p className="mt-3 text-chumbo">{e.texto}</p>
-              <p className="mt-5 inline-flex rounded-2xl bg-azul-50 px-3.5 py-2 text-sm leading-snug text-azul-700">
-                <span>
-                  <strong className="font-semibold">{processo.recebeRotulo}</strong> {e.recebe}
-                </span>
-              </p>
             </li>
           ))}
         </ol>

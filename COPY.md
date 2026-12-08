@@ -58,7 +58,7 @@ Conversa direta: https://wa.me/5517988160500
 ## 2. Home `/`
 
 ### 2.0 Preloader (boot)
-`MARIO OTAVIO` subindo por máscara + contador `000` → `100` (08/12: as linhas de log `> boot …` saíram). `aria-hidden`; para leitor de tela, `aria-live`: "Carregando".
+Rodada 4 (08/12): só o logo `MO_` (sem texto) desenhando, o `_` vira a barra de progresso e o logo voa até o header. O painel é `aria-hidden`; texto para leitor de tela: "Carregando". (Antes: `MARIO OTAVIO` + contador `000` → `100`.)
 
 ### 2.1 Hero `#inicio` (aprovado em 07/12, `mockup/hero.html`)
 - Rótulo `[00] INÍCIO` e linha de terminal **saíram do hero** (pedido do Mario em 07/12). O rótulo continua como nome da seção na palette.
@@ -98,7 +98,7 @@ Conversa direta: https://wa.me/5517988160500
   - `13` projetos no portfólio (calculado de `projetos.ts`)
   - `2026` Embaixador Google
 
-### 2.3.1 Faixa cruzada (entre o Sobre e O que eu faço, 08/12)
+### 2.3.1 Faixa cruzada (rodada 4: entre Como eu trabalho e Trajetória)
 - Faixa A (azul): `Design e código na mesma mão`, repetida, separada por um ponto branco
 - Faixa B (preta): `UX/UI · Full-stack · Apps · Sistemas · Automação com IA`, repetida
 - Leitor de tela: só `Design e código na mesma mão`, uma vez
@@ -124,24 +124,26 @@ Conversa direta: https://wa.me/5517988160500
 - Intro: `Landing pages, sites institucionais e apps. Cada um com a captura completa, a stack e o que eu fiz.` (o texto do antigo índice, §2.5.1)
 - Card: nome + `Tipo · Categoria`; no hover/foco, pílula `Ver projeto ↗`
 - Fim: `Ver todos os projetos`
-- Destaques (campo `destaque` em `projetos.ts`, 1–6, sem repetir): 1 Amparo (app) · 2 Amparo (landing) · 3 Vision2B · 4 Boi Delivery · 5 Lava Jato Carlinhos · 6 Cardio Dherma
+- Destaques (campo `destaque` em `projetos.ts`, 1–9, sem repetir; grade 3×3 desde a rodada 4): 1 Amparo (app) · 2 Amparo (landing) · 3 Vision2B · 4 Boi Delivery · 5 Lava Jato Carlinhos · 6 Cardio Dherma · 7 Originare · 8 Polimetal · 9 Maestralle
+- Mobile: contador `01 / 09` abaixo do carrossel
 - Saíram (08/12): a pilha de cartas (contador, setas, barrinhas, cursor `arraste`/`ver`, anúncios).
 
 ### 2.5.2 Como eu trabalho `#processo` (claro, 08/12)
 - Rótulo: `Como eu trabalho`
 - H2: `Do primeiro papo ao projeto no ar.`
 - Subtítulo: `Sites, apps, sistemas ou automações: quem desenha é quem programa, então nada se perde entre o design e o código.`
-- Etapas (rótulo da pílula: `Você recebe:`):
-  1. **Entender** — Antes de abrir o Figma, converso com você sobre o negócio, o público e o que o projeto precisa resolver. Olho concorrentes e referências e definimos juntos o que entra agora e o que fica para depois. · Você recebe: escopo, estrutura e prazo combinados.
-  2. **Desenhar** — Wireframe primeiro, para acertar o fluxo. Depois o visual no Figma, com protótipo navegável para você testar e comentar antes de qualquer linha de código. · Você recebe: telas aprovadas em desktop e celular.
-  3. **Desenvolver** — Transformo o design em código: landing page, site, app, sistema com API e banco de dados ou automação com IA, conforme o projeto pede. Você acompanha num link de teste desde o começo. · Você recebe: projeto funcionando, rápido e pronto para crescer.
-  4. **Lançar e acompanhar** — Coloco no ar, configuro domínio, SSL e integrações e confiro velocidade e SEO depois do lançamento. Se algo precisar de ajuste, eu continuo por perto. · Você recebe: projeto no ar e orientação para seguir sozinho.
+- Etapas (rodada 4: sem a pílula "Você recebe"):
+  1. **Entender** — Antes de abrir o Figma, converso com você sobre o negócio, o público e o que o projeto precisa resolver. Olho concorrentes e referências e definimos juntos o que entra agora e o que fica para depois.
+  2. **Desenhar** — Wireframe primeiro, para acertar o fluxo. Depois o visual no Figma, com protótipo navegável para você testar e comentar antes de qualquer linha de código.
+  3. **Desenvolver** — Transformo o design em código: landing page, site, app, sistema com API e banco de dados ou automação com IA, conforme o projeto pede. Você acompanha num link de teste desde o começo.
+  4. **Lançar e acompanhar** — Coloco no ar, configuro domínio, SSL e integrações e confiro velocidade e SEO depois do lançamento. Se algo precisar de ajuste, eu continuo por perto.
 - Botão: `Vamos conversar` (WhatsApp, MSG.padrao)
 
 > A seção **Stack aplicada `#stack`** saiu da home em 08/12 (pedido do Mario). A lista de tecnologias de `stack.ts` continua na faixa de logos do hero.
 
-### 2.7 Experiência `#experiencia` (claro)
-- Rótulo: `Experiência`
+### 2.7 Trajetória `#experiencia` (claro)
+- Rótulo: `Trajetória` (rodada 4; antes `Experiência`)
+- Layout (rodada 4): ano gigante preso + blocos. Ordem: Prime2B · MW Online · Grupo de Embaixadores Estudantis Google · UNIRP (formação por último). Período por extenso: `2025 — hoje`, `2023 — 2025`, `2026`, `Cursando` (o "atual" vira `hoje`). Contador `01 / 04`. Chips: as tecnologias de `stack.ts` marcadas com cada empresa; Google: `Gemini` (do texto); formação: as certificações. O ano grande da formação é `2026` (o do TCC, §4.1), porque o COPY não traz o ano de início.
 - H2: `TRAJETÓRIA.`
 - Itens:
   - `mar/2025 — atual` · **Prime2B** · Web Designer & Desenvolvedor Front-End
@@ -156,18 +158,18 @@ Conversa direta: https://wa.me/5517988160500
 - Certificações (título `Certificações`, lista compacta): `Fundamentos de Programação Web · Rocketseat` · `Intuitive Pixel · UX/UI Design` · `UX/UI na Área Z · imersão presencial` · `Do Figma ao Framer · workshop` · `DevArt · workshop` · `AI Experience Brasil 2026 · participação`
 - Link: `Baixar CV completo (PDF)`
 
-### 2.8 CTA final `#contato`
-- Rótulo: `Contato`
-- H2 (display-xl): `VAMOS CONSTRUIR ALGO?`
-- Texto: `Me conta o que você precisa: site, app, interface ou automação. Respondo pelo WhatsApp.`
+### 2.8 Frases + banner CTA `#contato` (rodada 4, 08/12) — RASCUNHO, o Mario aprova
+- Frase 1: `Tem um projeto em mente?`
+- Frase 2 (H2): `Vamos tirar ele do papel.`
+- Texto do banner: `Me chama no WhatsApp e a gente conversa sobre o seu projeto.`
 - Botão: `Chamar no WhatsApp` (MSG.cta)
-- Secundários: `mariootaviova@gmail.com` (copia ao clicar: `E-mail copiado ✓`) · `LinkedIn ↗` · `GitHub ↗`
+- Saiu (rodada 4): o bloco antigo `VAMOS CONSTRUIR ALGO?` com e-mail/LinkedIn/GitHub (eles estão no rodapé). Também é o fim de `/projetos`.
 
-### 2.9 Rodapé
-- Colunas: **Navegação** (Início, Sobre, Serviços, Projetos, Contato) · **Projetos** (5 primeiros + "Todos") · **Contato** (WhatsApp, E-mail, LinkedIn, GitHub, Baixar CV)
-- Linha: `© 2026 Mario Otavio · feito com React, GSAP e three.js · São José do Rio Preto, SP`
-- Atalho: `aperte / para buscar`
-- Marquee: `MARIO OTAVIO — ` repetido
+### 2.9 Rodapé (rodada 4)
+- Colunas: **Navegação** (Início, Sobre, Serviços, Projetos, Como eu trabalho, Trajetória, Contato) · **Projetos** (4 primeiros destaques) · **Contato** (WhatsApp, E-mail, LinkedIn, GitHub; não há Instagram no COPY) · **Mario Otavio** (`Do layout no Figma ao deploy: interface, API e banco.` + `São José do Rio Preto, SP`)
+- Nome gigante: `MARIO OTAVIO` + o cursor `_`
+- Pé: `© 2026 Mario Otavio` · `Voltar ao topo`
+- Saíram: a linha `… feito com React, GSAP e three.js …`, a dica `aperte / para buscar` e o marquee `MARIO OTAVIO — `.
 
 ## 3. `/projetos`
 - Breadcrumb: `Início / Projetos`

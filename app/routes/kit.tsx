@@ -55,7 +55,7 @@ function Demo({ tema }: { tema: Tema }) {
   const [sel, setSel] = useState('React')
   const front = ['React', 'TypeScript', 'GSAP', 'Tailwind CSS', 'Vite']
   return (
-    <ThemeSection tema={tema} sobe={tema === 'claro'}>
+    <ThemeSection tema={tema}>
       <SectionLabel rotulo={`Tema ${tema}`} />
       <div className="mt-16 grid grid-cols-12 gap-4 md:gap-6">
         <div className="col-span-12 md:col-span-5">

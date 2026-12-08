@@ -30,7 +30,7 @@ export type Projeto = {
   paginas: string[]
   /** Único link externo permitido: a landing do Amparo. */
   link?: string
-  /** Posição no carrossel de destaques da home (1–6, sem repetir). Sem valor = fora da home. */
+  /** Posição na grade de destaques da home (1–9, sem repetir). Sem valor = fora da home. */
   destaque?: number
 }
 
@@ -200,6 +200,7 @@ export const projetos: Projeto[] = [
   },
   {
     slug: 'originare',
+    destaque: 7,
     nome: 'Originare',
     tipo: 'Institucional',
     categoria: 'Móveis planejados',
@@ -211,6 +212,7 @@ export const projetos: Projeto[] = [
   },
   {
     slug: 'polimetal',
+    destaque: 8,
     nome: 'Polimetal',
     tipo: 'Institucional',
     categoria: 'Indústria',
@@ -222,6 +224,7 @@ export const projetos: Projeto[] = [
   },
   {
     slug: 'maestralle',
+    destaque: 9,
     nome: 'Maestralle',
     tipo: 'Institucional',
     categoria: 'Design de interiores',
@@ -303,11 +306,11 @@ export const proximoProjeto = (slug: string) => {
   return projetos[(i + 1) % projetos.length]
 }
 
-/** Máximo de projetos no carrossel da home. */
-export const MAX_DESTAQUES = 6
+/** Máximo de projetos na grade da home (3×3). */
+export const MAX_DESTAQUES = 9
 
 /**
- * Destaques da home, na ordem de `destaque`. Confere a regra (1 a 6, no máximo 6, sem repetir):
+ * Destaques da home, na ordem de `destaque`. Confere a regra (1 a 9, no máximo 9, sem repetir):
  * erro no build/dev em vez de um carrossel quebrado em silêncio.
  */
 export const destaques: Projeto[] = (() => {

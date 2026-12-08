@@ -46,6 +46,7 @@ export function Monogram({ blink, link, className }: Props) {
     <Link
       to="/"
       aria-label="Mario Otavio, início"
+      data-logo
       className="inline-flex min-h-11 items-center rounded-sm text-texto"
     >
       {svg}

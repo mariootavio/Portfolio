@@ -1,6 +1,5 @@
-import clsx from 'clsx'
 import { ArrowUpRight } from 'lucide-react'
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { TelaExplodida } from '~/components/projeto/TelaExplodida'
 import { Button } from '~/components/ui/Button'
@@ -8,21 +7,25 @@ import { SectionLabel } from '~/components/ui/SectionLabel'
 import { projetosHome as t } from '~/content/copy'
 import { destaques, type Projeto } from '~/content/projetos'
 
+const N = destaques.length
+const nn = (n: number) => String(n).padStart(2, '0')
+
 /**
- * Projetos em destaque `#projetos` (08/12, substitui a pilha de cartas, que escondia as capas).
- * Fundo liso preto com um brilho azul estático no topo; cabeçalho centralizado; grade em mosaico
- * com os destaques de `projetos.ts` (`destaque` 1–6):
- * - ≥ 1024px: 1 e 2 grandes (6 colunas, capa 16:10), 3 a 6 menores (3 colunas, capa 4:5);
- * - 768–1023px: 2 colunas, todas 16:10;
- * - < 768px: os 2 grandes em 1 coluna, os 4 menores em 2 colunas (4:5).
- * Card inteiro é link. Hover/foco: capa aproxima (1.04, 0.8s expo), pílula "Ver projeto ↗" no
- * centro e os outros cards a 60%. Entrada: cada capa revela de baixo para cima (clip-path, 1s expo,
- * 80ms entre elas). Tudo em CSS (`index.css`); o IntersectionObserver só põe `data-visto` uma vez.
- * Movimento reduzido: sem revelar nem aproximar.
+ * Projetos em destaque `#projetos` (rodada 4, 08/12). Fundo liso preto com brilho azul estático no
+ * topo, cabeçalho centralizado e os destaques de `projetos.ts` (`destaque` 1–9) numa grade 3×3 de
+ * cards iguais (2 colunas no tablet). No mobile, carrossel horizontal nativo com scroll-snap (card
+ * 84vw) e o contador `01 / 09`.
+ * - Card cheio 16:10, raio 20: o hero do site (recorte da primeira dobra, `npm run heros`) ou a
+ *   TelaExplodida sobre a cor do app; nome e "Tipo · Categoria" por cima, no canto inferior
+ *   esquerdo, sobre um degradê preto.
+ * - Hover/foco, entrada (linha por linha) e o card do centro no carrossel: CSS em `index.css`. Os
+ *   IntersectionObservers só põem atributos (`data-visto` uma vez; `data-centro` quando muda).
  */
 export function Projetos() {
   const grade = useRef<HTMLUListElement>(null)
+  const [centro, setCentro] = useState(0)
 
+  // Entrada: uma vez, quando a grade chega na tela.
   useEffect(() => {
     const el = grade.current
     if (!el) return
@@ -38,12 +41,45 @@ export function Projetos() {
     return () => io.disconnect()
   }, [])
 
+  // Carrossel do mobile: o card mais visível vira o do centro (contador e opacidade).
+  useEffect(() => {
+    const el = grade.current
+    if (!el) return
+    const cards = [...el.querySelectorAll<HTMLElement>('[data-card]')]
+    const mq = window.matchMedia('(max-width: 767.98px)')
+    let io: IntersectionObserver | null = null
+    const marcar = (i: number) => {
+      cards.forEach((c, k) => c.toggleAttribute('data-centro', k === i))
+      setCentro(i)
+    }
+    const ligar = () => {
+      io?.disconnect()
+      io = null
+      if (!mq.matches) return
+      marcar(0)
+      io = new IntersectionObserver(
+        (entradas) => {
+          for (const e of entradas)
+            if (e.isIntersecting) marcar(cards.indexOf(e.target as HTMLElement))
+        },
+        { root: el, threshold: 0.6 },
+      )
+      cards.forEach((c) => io!.observe(c))
+    }
+    ligar()
+    mq.addEventListener('change', ligar)
+    return () => {
+      mq.removeEventListener('change', ligar)
+      io?.disconnect()
+    }
+  }, [])
+
   return (
     <section
       id="projetos"
       data-theme="escuro"
       aria-labelledby="projetos-titulo"
-      className="relative z-10 -mt-12 overflow-clip rounded-t-section bg-fundo text-texto"
+      className="relative overflow-clip bg-fundo text-texto"
     >
       <div
         aria-hidden
@@ -60,19 +96,19 @@ export function Projetos() {
 
         <ul
           ref={grade}
-          className="grade-projetos mt-[clamp(48px,5vw,80px)] grid grid-cols-2 gap-x-4 gap-y-10 md:gap-6 md:gap-y-12 lg:grid-cols-12"
+          className="grade-projetos sem-barra [margin-inline:calc(var(--gutter)*-1)] mt-[clamp(48px,5vw,80px)] flex snap-x snap-mandatory [scroll-padding-inline:var(--gutter)] gap-4 overflow-x-auto px-(--gutter) md:mx-0 md:grid md:snap-none md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-3"
         >
           {destaques.map((p, i) => (
-            <li
-              key={p.slug}
-              className={i < 2 ? 'col-span-2 md:col-span-1 lg:col-span-6' : 'lg:col-span-3'}
-            >
-              <Card projeto={p} grande={i < 2} indice={i} />
+            <li key={p.slug} className="w-[84vw] shrink-0 snap-center md:w-auto">
+              <Card projeto={p} indice={i} />
             </li>
           ))}
         </ul>
+        <p className="mt-5 text-center text-[15px] text-texto-2 tabular-nums md:hidden">
+          {nn(centro + 1)} / {nn(N)}
+        </p>
 
-        <div className="mt-[clamp(48px,5vw,72px)] flex justify-center">
+        <div className="mt-[clamp(40px,5vw,72px)] flex justify-center">
           <Button href="/projetos" variant="secondary">
             {t.verTodos}
           </Button>
@@ -82,83 +118,48 @@ export function Projetos() {
   )
 }
 
-function Card({
-  projeto: p,
-  grande,
-  indice,
-}: {
-  projeto: Projeto
-  grande: boolean
-  indice: number
-}) {
-  const base = `/images/projetos/${p.slug}/capa`
+function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
+  const base = `/images/projetos/${p.slug}/hero`
   const app = p.tipo === 'App'
   return (
     <Link
       to={`/projetos/${p.slug}`}
+      data-card
       className="card-projeto group block rounded-[20px] outline-offset-4"
-      style={{ '--i': indice } as CSSProperties}
+      style={
+        {
+          '--i': indice,
+          '--l2': Math.floor(indice / 2),
+          '--l3': Math.floor(indice / 3),
+        } as CSSProperties
+      }
     >
-      <span
-        className={clsx(
-          'capa-revela relative block overflow-clip rounded-[20px] bg-grafite',
-          grande ? 'aspect-16/10' : 'aspect-4/5 md:aspect-16/10 lg:aspect-4/5',
-        )}
-      >
+      <span className="capa-revela relative block aspect-16/10 overflow-clip rounded-[20px] bg-grafite">
         <span className="capa-zoom absolute inset-0 block">
           {app ? (
             <span
-              className="fundo-pontos absolute inset-0 grid place-items-center pt-[8%]"
+              className="fundo-pontos absolute inset-0 grid place-items-center pb-[10%]"
               style={{
                 backgroundColor: p.cor ?? '#121419',
                 ['--ponto' as string]: 'rgb(0 0 0 / 0.16)',
               }}
             >
-              <TelaExplodida
-                projeto={p}
-                className={grande ? 'w-[20%]' : 'w-[34%] md:w-[20%] lg:w-[34%]'}
-              />
+              <TelaExplodida projeto={p} className="w-[19%]" />
             </span>
-          ) : grande ? (
-            <picture>
-              <source
-                type="image/avif"
-                srcSet={`${base}-640.avif 640w, ${base}-1280.avif 1280w`}
-                sizes="(min-width: 768px) 50vw, 100vw"
-              />
-              <img
-                src={`${base}-640.webp`}
-                srcSet={`${base}-640.webp 640w, ${base}-1280.webp 1280w`}
-                sizes="(min-width: 768px) 50vw, 100vw"
-                alt=""
-                width={640}
-                height={480}
-                loading="lazy"
-                decoding="async"
-                className="size-full object-cover object-top"
-              />
-            </picture>
           ) : (
             <picture>
-              {/* No tablet os menores ficam 16:10: usa a capa larga. */}
               <source
                 type="image/avif"
-                media="(min-width: 768px) and (max-width: 1023.98px)"
-                srcSet={`${base}-640.avif 640w, ${base}-1280.avif 1280w`}
-                sizes="50vw"
-              />
-              <source
-                type="image/avif"
-                srcSet={`${base}-480.avif 480w, ${base}-960.avif 960w`}
-                sizes="(min-width: 1024px) 25vw, 50vw"
+                srcSet={`${base}-600.avif 600w, ${base}-1200.avif 1200w`}
+                sizes="(min-width: 1024px) 31vw, (min-width: 768px) 48vw, 84vw"
               />
               <img
-                src={`${base}-480.webp`}
-                srcSet={`${base}-480.webp 480w, ${base}-960.webp 960w`}
-                sizes="(min-width: 1024px) 25vw, 50vw"
+                src={`${base}-600.webp`}
+                srcSet={`${base}-600.webp 600w, ${base}-1200.webp 1200w`}
+                sizes="(min-width: 1024px) 31vw, (min-width: 768px) 48vw, 84vw"
                 alt=""
-                width={480}
-                height={600}
+                width={600}
+                height={375}
                 loading="lazy"
                 decoding="async"
                 className="size-full object-cover object-top"
@@ -166,27 +167,27 @@ function Card({
             </picture>
           )}
         </span>
+        {/* Degradê do pé (transparente → 70%); clareia no hover. */}
         <span
           aria-hidden
-          className="capa-pilula absolute inset-0 m-auto inline-flex h-11 w-max items-center gap-1.5 rounded-full bg-azul px-5 text-[0.9375rem] font-medium text-branco"
-        >
-          {t.verProjeto}
-          <ArrowUpRight className="size-4" />
-        </span>
-      </span>
-      <span
-        className={clsx(
-          'mt-4 flex min-w-0 gap-x-4 gap-y-1',
-          grande
-            ? 'items-baseline justify-between'
-            : 'flex-col md:flex-row md:items-baseline md:justify-between',
-        )}
-      >
-        <span className="truncate text-[clamp(1.125rem,1.5vw,1.375rem)] leading-tight font-semibold">
-          {p.nome}
-        </span>
-        <span className="truncate text-sm text-nevoa">
-          {p.tipo} · {p.categoria}
+          className="capa-degrade absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-preto/70 via-preto/45 via-35% to-transparent"
+        />
+        <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 md:p-6">
+          <span className="min-w-0">
+            <h3 className="truncate text-[clamp(1.125rem,1.5vw,1.375rem)] leading-tight font-semibold text-branco">
+              {p.nome}
+            </h3>
+            <span className="mt-1 block truncate text-sm text-branco/75">
+              {p.tipo} · {p.categoria}
+            </span>
+          </span>
+          <span
+            aria-hidden
+            className="capa-pilula inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-azul px-4 text-sm font-medium text-branco"
+          >
+            {t.verProjeto}
+            <ArrowUpRight className="size-4" />
+          </span>
         </span>
       </span>
     </Link>

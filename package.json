@@ -19,7 +19,8 @@
     "campo": "node scripts/build-campo.mjs",
     "og": "node scripts/build-og.mjs",
     "capas": "node scripts/build-capas.mjs",
-    "camadas": "node scripts/build-camadas.mjs"
+    "camadas": "node scripts/build-camadas.mjs",
+    "heros": "node scripts/build-heros.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

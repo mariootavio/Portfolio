@@ -23,10 +23,9 @@ export const bootRodouNesteCarregamento = () => bootRodou
 
 export const BOOT_KEY = 'mo:boot'
 
-/** Preloader só na primeira visita da sessão e nunca com movimento reduzido. */
+/** Preloader só na primeira visita da sessão (com movimento reduzido: logo parado + fade). */
 export function shouldShowPreloader(): boolean {
   if (typeof window === 'undefined') return false
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
   if (new URLSearchParams(location.search).has('intro')) return true // forçar (testes)
   try {
     return !sessionStorage.getItem(BOOT_KEY)
@@ -48,13 +47,13 @@ export const BOOT_ATTR = 'data-boot'
 
 /**
  * Script inline do `<head>` (roda antes da primeira pintura): decide se o boot aparece, com a mesma
- * regra de `shouldShowPreloader`, só na home. Se o JS do site não assumir em 4s, desiste e libera a
- * página (o boot nunca prende ninguém).
+ * regra de `shouldShowPreloader`, só na home (também com movimento reduzido: aí é só o logo parado
+ * e um fade). Se o JS do site não assumir em 4s, desiste e libera a página (o boot nunca prende
+ * ninguém).
  */
 export const bootScript = `(function(){try{
 var d=document.documentElement,f=new URLSearchParams(location.search).has('intro');
 if(location.pathname!=='/')return;
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var v=null;try{v=sessionStorage.getItem('${BOOT_KEY}')}catch(e){}
 if(v&&!f)return;
 d.setAttribute('${BOOT_ATTR}','1');

@@ -52,10 +52,8 @@ export const consoleEasterEgg = [
 
 // ── §2 Home ──────────────────────────────────────────────────────────────────
 
-/** Abertura (ajuste de 08/12: saíram as linhas de log em forma de comando). */
+/** Abertura: o logo MO_ (rodada 4, 08/12). */
 export const preloader = {
-  nome: 'MARIO OTAVIO',
-  contador: { de: '000', ate: '100' },
   aria: 'Carregando',
 } as const
 
@@ -163,38 +161,36 @@ export const processo = {
   h2: 'Do primeiro papo ao projeto no ar.',
   subtitulo:
     'Sites, apps, sistemas ou automações: quem desenha é quem programa, então nada se perde entre o design e o código.',
-  recebeRotulo: 'Você recebe:',
   cta: 'Vamos conversar',
   etapas: [
     {
       titulo: 'Entender',
       texto:
         'Antes de abrir o Figma, converso com você sobre o negócio, o público e o que o projeto precisa resolver. Olho concorrentes e referências e definimos juntos o que entra agora e o que fica para depois.',
-      recebe: 'escopo, estrutura e prazo combinados.',
     },
     {
       titulo: 'Desenhar',
       texto:
         'Wireframe primeiro, para acertar o fluxo. Depois o visual no Figma, com protótipo navegável para você testar e comentar antes de qualquer linha de código.',
-      recebe: 'telas aprovadas em desktop e celular.',
     },
     {
       titulo: 'Desenvolver',
       texto:
         'Transformo o design em código: landing page, site, app, sistema com API e banco de dados ou automação com IA, conforme o projeto pede. Você acompanha num link de teste desde o começo.',
-      recebe: 'projeto funcionando, rápido e pronto para crescer.',
     },
     {
       titulo: 'Lançar e acompanhar',
       texto:
         'Coloco no ar, configuro domínio, SSL e integrações e confiro velocidade e SEO depois do lançamento. Se algo precisar de ajuste, eu continuo por perto.',
-      recebe: 'projeto no ar e orientação para seguir sozinho.',
     },
   ],
 } as const
 
 export const experiencia = {
-  rotulo: 'Experiência',
+  /** Rótulo da seção (rodada 4: "Trajetória"). */
+  rotulo: 'Trajetória',
+  /** Período por extenso: o "atual" vira "hoje". */
+  hoje: 'hoje',
   h2: 'TRAJETÓRIA.',
   itens: [
     {
@@ -248,26 +244,41 @@ export const contato = {
   github: 'GitHub ↗',
 } as const
 
+/** Frases + banner CTA antes do footer (rodada 4, 08/12; COPY §2.8). RASCUNHO: o Mario aprova. */
+export const fechamento = {
+  frase1: 'Tem um projeto em mente?',
+  frase2: 'Vamos tirar ele do papel.',
+  texto: 'Me chama no WhatsApp e a gente conversa sobre o seu projeto.',
+  botao: 'Chamar no WhatsApp',
+} as const
+
 export const rodape = {
-  colunas: { navegacao: 'Navegação', projetos: 'Projetos', contato: 'Contato' },
+  colunas: {
+    navegacao: 'Navegação',
+    projetos: 'Projetos',
+    contato: 'Contato',
+    mario: 'Mario Otavio',
+  },
+  /** As seções da home (rodada 4). */
   navegacao: [
     { rotulo: 'Início', href: '/#inicio' },
     { rotulo: 'Sobre', href: '/#sobre' },
     { rotulo: 'Serviços', href: '/#servicos' },
-    { rotulo: 'Projetos', href: '/projetos' },
+    { rotulo: 'Projetos', href: '/#projetos' },
+    { rotulo: 'Como eu trabalho', href: '/#processo' },
+    { rotulo: 'Trajetória', href: '/#experiencia' },
     { rotulo: 'Contato', href: '/#contato' },
   ] satisfies LinkNav[],
-  projetosTodos: 'Todos',
+  cidade: 'São José do Rio Preto, SP',
+  copyright: '© 2026 Mario Otavio',
+  topo: 'Voltar ao topo',
+  nome: 'MARIO OTAVIO',
   contato: {
     whatsapp: 'WhatsApp',
     email: 'E-mail',
     linkedin: 'LinkedIn',
     github: 'GitHub',
-    cv: 'Baixar CV',
   },
-  linha: '© 2026 Mario Otavio · feito com React, GSAP e three.js · São José do Rio Preto, SP',
-  atalho: 'aperte / para buscar',
-  marquee: 'MARIO OTAVIO — ',
 } as const
 
 // ── §3 /projetos ─────────────────────────────────────────────────────────────

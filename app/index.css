@@ -28,7 +28,6 @@
   --radius-sm: 0.75rem;
   --radius-card: 1rem;
   --radius-media: 1.25rem;
-  --radius-section: 3rem;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
@@ -310,9 +309,28 @@ html[data-boot] {
 html[data-boot] [data-preloader] {
   display: block;
 }
-/* Antes do Preloader assumir (hidratação), só o fundo e o contador: o nome entra pelo GSAP. */
-html[data-boot='1'] [data-preloader] [data-nome] {
+/* Preloader MO_ (rodada 4): antes do JS assumir, só o fundo e as bolinhas (que abrem do centro
+   para fora por clip-path, CSS). O logo do header fica escondido até o logo do preloader pousar. */
+html[data-boot='1'] [data-preloader] [data-pre-logo] {
   visibility: hidden;
+}
+html[data-boot] header [data-logo] {
+  opacity: 0;
+}
+.pre-pontos {
+  clip-path: circle(0% at 50% 50%);
+  animation: pre-pontos 1.1s var(--ease-out-expo) 0.05s forwards;
+}
+@keyframes pre-pontos {
+  to {
+    clip-path: circle(75% at 50% 50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pre-pontos {
+    clip-path: none;
+    animation: none;
+  }
 }
 
 /* ── NomeRolante (DESIGN §6.16, prompt 04) ─────────────────────────────── */
@@ -598,17 +616,29 @@ html[data-boot='1'] [data-preloader] [data-nome] {
   }
 }
 
-/* Projetos em destaque (08/12): capa revela de baixo para cima, aproxima no hover; os outros
-   cards escurecem. Só CSS. */
+/* Projetos em destaque (rodada 4, 08/12): grade 3×3 de cards cheios. No hover/foco a imagem
+   aproxima, o degradê clareia, a pílula aparece e os outros cards vão a 55%. No mobile (carrossel),
+   só o card do centro fica inteiro. Revela de baixo para cima, linha por linha. Só CSS. */
 .card-projeto {
   transition: opacity 0.4s ease;
 }
 .grade-projetos:has(.card-projeto:is(:hover, :focus-visible))
   .card-projeto:not(:hover, :focus-visible) {
-  opacity: 0.6;
+  opacity: 0.55;
+}
+@media (max-width: 767.98px) {
+  .grade-projetos .card-projeto:not([data-centro]) {
+    opacity: 0.55;
+  }
 }
 .card-projeto .capa-zoom {
   transition: transform 0.8s var(--ease-out-expo);
+}
+.card-projeto .capa-degrade {
+  transition: opacity 0.5s ease;
+}
+.card-projeto:is(:hover, :focus-visible) .capa-degrade {
+  opacity: 0.55;
 }
 .card-projeto .capa-pilula {
   opacity: 0;
@@ -623,11 +653,21 @@ html[data-boot='1'] [data-preloader] [data-nome] {
 }
 @media (prefers-reduced-motion: no-preference) {
   .card-projeto:is(:hover, :focus-visible) .capa-zoom {
-    transform: scale(1.04);
+    transform: scale(1.05);
   }
   .card-projeto .capa-revela {
     transition: clip-path 1s var(--ease-out-expo);
-    transition-delay: calc(var(--i) * 80ms);
+    transition-delay: calc(var(--i) * 60ms);
+  }
+  @media (min-width: 768px) {
+    .card-projeto .capa-revela {
+      transition-delay: calc(var(--l2) * 120ms);
+    }
+  }
+  @media (min-width: 1024px) {
+    .card-projeto .capa-revela {
+      transition-delay: calc(var(--l3) * 120ms);
+    }
   }
   .grade-projetos:not([data-visto]) .capa-revela {
     clip-path: inset(100% 0 0 0);
@@ -637,6 +677,12 @@ html[data-boot='1'] [data-preloader] [data-nome] {
   .card-projeto .capa-pilula {
     transition: none;
   }
+}
+.sem-barra {
+  scrollbar-width: none;
+}
+.sem-barra::-webkit-scrollbar {
+  display: none;
 }
 
 /* Como eu trabalho (08/12): número em contorno que se preenche quando a etapa é atingida. */
@@ -670,4 +716,42 @@ html[data-boot='1'] [data-preloader] [data-nome] {
   border-color: var(--color-azul);
   background: var(--color-azul);
   box-shadow: 0 0 0 5px rgb(43 89 255 / 0.18);
+}
+
+/* Trajetória (rodada 4, 08/12): ano gigante em contorno azul-200 com o preenchimento azul
+   subindo (clip-path no preenchimento); blocos fora do ativo a 40% (só no desktop, com JS). */
+.ano-contorno {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-azul-200);
+}
+.ano-cheio {
+  color: var(--color-azul);
+}
+@media (min-width: 1024px) {
+  [data-trajetoria][data-ativa] [data-bloco] {
+    transition: opacity 0.5s ease;
+  }
+  [data-trajetoria][data-ativa] [data-bloco]:not([data-ativo]) {
+    opacity: 0.4;
+  }
+}
+[data-bloco] .bloco-barra {
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.5s var(--ease-out-expo);
+}
+[data-bloco][data-ativo] .bloco-barra {
+  transform: none;
+}
+/* Mobile: o ano de cada bloco preenche ao entrar. */
+.ano-bloco .ano-cheio {
+  clip-path: inset(0 0 0 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ano-bloco .ano-cheio {
+    transition: clip-path 1.1s var(--ease-out-expo) 0.15s;
+  }
+  .ano-bloco:not([data-visto]) .ano-cheio {
+    clip-path: inset(100% 0 0 0);
+  }
 }

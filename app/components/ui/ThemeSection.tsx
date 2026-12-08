@@ -13,8 +13,6 @@ type Props = {
    * ou `liso`.
    */
   fundo?: 'grade' | 'pontos' | 'linhas' | 'liso'
-  /** Seção que sobe 48px sobre a anterior com topo arredondado (claras e #projetos). */
-  sobe?: boolean
   /** Classe do container interno (`container-site`). */
   containerClassName?: string
   className?: string
@@ -28,7 +26,6 @@ export function ThemeSection({
   tema,
   children,
   fundo = 'grade',
-  sobe,
   containerClassName,
   className,
   ...rest
@@ -39,7 +36,6 @@ export function ThemeSection({
       className={clsx(
         'relative overflow-clip bg-fundo text-texto',
         fundo === 'pontos' && 'fundo-pontos',
-        sobe && 'z-10 -mt-12 rounded-t-section',
         className,
       )}
       {...rest}

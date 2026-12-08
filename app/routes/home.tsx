@@ -1,9 +1,9 @@
 import { seoTextos } from '~/content/copy'
 import { GITHUB, LINKEDIN, SITE_URL } from '~/lib/config'
 import { seo } from '~/lib/seo'
-import { CtaFinal } from '~/sections/CtaFinal'
 import { Experiencia } from '~/sections/Experiencia'
 import { Faixa } from '~/sections/Faixa'
+import { Fechamento } from '~/sections/Fechamento'
 import { Hero } from '~/sections/Hero'
 import { Preloader } from '~/sections/Preloader'
 import { Processo } from '~/sections/Processo'
@@ -34,7 +34,7 @@ export const meta = () =>
     },
   })
 
-/** Home: boot, hero, sobre, faixa, serviços, projetos, como eu trabalho, experiência e CTA final. O rodapé vem do Shell. */
+/** Home (rodada 4): boot, hero, sobre, serviços, projetos, como eu trabalho, faixa, trajetória e frases + banner CTA. O rodapé vem do Shell. */
 export default function Home() {
   return (
     <>
@@ -42,12 +42,12 @@ export default function Home() {
       <main id="conteudo">
         <Hero />
         <Sobre />
-        <Faixa />
         <Servicos />
         <Projetos />
         <Processo />
+        <Faixa />
         <Experiencia />
-        <CtaFinal />
+        <Fechamento />
       </main>
     </>
   )

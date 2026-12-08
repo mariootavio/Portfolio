@@ -1,6 +1,7 @@
 import { Fragment, useRef } from 'react'
 import { faixa } from '~/content/copy'
-import { getLenis, gsap, useGSAP } from '~/lib/gsap'
+import { gsap, useGSAP } from '~/lib/gsap'
+import { registrarLoop } from '~/lib/loop'
 
 const ROT_A = -3
 const ROT_B = 2.5
@@ -13,9 +14,9 @@ const REPETICOES = 4 // por metade (a outra metade é a cópia que fecha o loop)
  * frentes de trabalho, correndo em sentidos opostos.
  * - Loop sem emenda: o conteúdo é duplicado e volta ao chegar em 50% (a metade é medida na
  *   montagem e no resize, nunca por quadro).
- * - Um só callback no `gsap.ticker` para as duas: a velocidade soma a do Lenis (suavizada) e o
- *   sentido inverte quando a rolagem sobe. O callback sai do ticker com a faixa fora da tela; com a
- *   aba oculta o ticker inteiro dorme (`gsap.ts`).
+ * - Roda no loop único do site (`lib/loop.ts`, um callback no `gsap.ticker`): a velocidade soma
+ *   a do Lenis (suavizada) e o sentido inverte quando a rolagem sobe; parada fora da tela e com a
+ *   aba oculta.
  * - Ao entrar, as faixas chegam girando de 0° até a rotação final com o scroll (scrub curto).
  * - Texto acessível único (`sr-only`); as faixas são `aria-hidden`. Movimento reduzido: paradas,
  *   já giradas.
@@ -38,29 +39,16 @@ export function Faixa() {
         ro.observe(el)
 
         const pos = [0, 0]
-        let vel = 0
-        let sentido = 1
-        const passo = (_: number, dt: number) => {
-          const v = getLenis()?.velocity ?? 0
-          if (Math.abs(v) > 0.5) sentido = Math.sign(v)
-          vel += (Math.abs(v) - vel) * 0.08
+        const parar = registrarLoop(el, (_t, dt, vel, sentido) => {
           const desloc = ((VEL_BASE + vel * 25) * sentido * dt) / 1000
-          // A anda para a esquerda, B para a direita (rolando para cima, o contrário).
+          // B anda para um lado e A para o outro (rolando para cima, o contrário).
           for (let i = 0; i < 2; i++) {
             const m = metade[i] || 1
             pos[i] += i === 0 ? -desloc : desloc
             pos[i] = ((pos[i] % m) - m) % m // sempre em (−m, 0]
             set[i](pos[i])
           }
-        }
-
-        let ligado = false
-        const io = new IntersectionObserver(([e]) => {
-          if (e.isIntersecting && !ligado) gsap.ticker.add(passo)
-          else if (!e.isIntersecting && ligado) gsap.ticker.remove(passo)
-          ligado = e.isIntersecting
         })
-        io.observe(el)
 
         // Chegam girando de 0° até a rotação final junto com a rolagem.
         gsap.fromTo(
@@ -74,8 +62,7 @@ export function Faixa() {
         )
 
         return () => {
-          gsap.ticker.remove(passo)
-          io.disconnect()
+          parar()
           ro.disconnect()
         }
       })
@@ -103,10 +90,10 @@ export function Faixa() {
     <section
       ref={raiz}
       data-theme="claro"
-      className="fundo-pontos relative z-10 -mt-12 overflow-x-clip rounded-t-section bg-fundo pb-7 md:pb-12"
+      className="fundo-pontos relative overflow-x-clip bg-fundo"
     >
       <p className="sr-only">{faixa.frase}</p>
-      {/* Área das faixas; o pb da seção fica por baixo da borda arredondada de O que eu faço. */}
+      {/* Área das faixas: alta o bastante para as faixas giradas não cortarem. */}
       <div className="relative h-[34vw] min-h-[180px] lg:h-[20vw] lg:min-h-[260px]">
         {/* B (atrás) e A (frente): o posicionamento fica no wrapper; o giro, na faixa. */}
         <div aria-hidden className="absolute inset-x-[-10vw] top-1/2 -translate-y-1/2">
