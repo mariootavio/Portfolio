@@ -147,7 +147,8 @@ Contador: `000` → `100`. `aria-hidden`; para leitor de tela, `aria-live`: "Car
     TCC: Amparo, plataforma com IA para proteção de mulheres, apresentada no XXIII Congresso Científico da UNIRP.
   - `2026` · **Grupo de Embaixadores Estudantis Google** · Embaixador no campus
     Workshops de IA generativa e do ecossistema Google (Gemini).
-- Certificações (lista mono compacta): `Fundamentos de Programação Web · Rocketseat` · `Intuitive Pixel · UX/UI Design` · `UX/UI na Área Z · imersão presencial` · `Do Figma ao Framer · workshop` · `DevArt · workshop` · `AI Experience Brasil 2026 · participação`
+- Selo do item atual (Prime2B): `atual`
+- Certificações (título `Certificações`, lista mono compacta): `Fundamentos de Programação Web · Rocketseat` · `Intuitive Pixel · UX/UI Design` · `UX/UI na Área Z · imersão presencial` · `Do Figma ao Framer · workshop` · `DevArt · workshop` · `AI Experience Brasil 2026 · participação`
 - Link: `Baixar CV completo (PDF)`
 
 ### 2.8 CTA final `#contato`

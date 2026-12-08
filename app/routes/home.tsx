@@ -1,5 +1,6 @@
 import { seoTextos } from '~/content/copy'
 import { seo } from '~/lib/seo'
+import { Experiencia } from '~/sections/Experiencia'
 import { Hero } from '~/sections/Hero'
 import { Preloader } from '~/sections/Preloader'
 import { Projetos } from '~/sections/Projetos'
@@ -9,7 +10,7 @@ import { Sobre } from '~/sections/Sobre'
 
 export const meta = () => seo({ ...seoTextos.home, path: '/' })
 
-/** Home: boot, hero, sobre, serviços, projetos e stack (prompts 03 a 08). As outras entram nos prompts 09 e 10. */
+/** Home: boot, hero, sobre, serviços, projetos, stack e experiência (prompts 03 a 09). O CTA final e o rodapé entram no prompt 10. */
 export default function Home() {
   return (
     <>
@@ -20,6 +21,7 @@ export default function Home() {
         <Servicos />
         <Projetos />
         <Stack />
+        <Experiencia />
       </main>
     </>
   )

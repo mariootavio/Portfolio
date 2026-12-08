@@ -201,6 +201,8 @@ export const experiencia = {
     'DevArt · workshop',
     'AI Experience Brasil 2026 · participação',
   ],
+  certificacoesTitulo: 'Certificações',
+  atual: 'atual',
   cv: 'Baixar CV completo (PDF)',
 } as const
 

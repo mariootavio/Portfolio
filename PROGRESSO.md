@@ -5,8 +5,8 @@
 Última atualização: 07/12/2026 · Repositório: [mariootavio/Portfolio](https://github.com/mariootavio/Portfolio) (branch `main`) · Deploy: [PREENCHER] `*.netlify.app`
 
 ## Situação atual
-Prompt 08 pronto: Stack aplicada (`#stack`) com abas por área, chips com contagem calculada e o painel "Aplicada em" (projetos com miniatura + experiências). `npm run check:stack` confere as 31 contagens.
-Próximo passo: **prompt 09 (Experiência, `#experiencia`, clara)**.
+Prompt 09 pronto: Experiência (`#experiencia`, clara) com timeline que se desenha no scroll, pontos que acendem, selo `atual`, certificações e o botão do CV.
+Próximo passo: **prompt 10 (CTA final + rodapé + DitherField)**.
 
 ## Mapa
 **Fase 1, para começar:** 00 → 04. Termina com o hero aprovado (`mockup/hero.html`) rodando no site. Só depois siga para a fase 2.
@@ -27,7 +27,7 @@ Próximo passo: **prompt 09 (Experiência, `#experiencia`, clara)**.
 | 06 | O que eu faço | `#servicos` (claro) | ✅ |
 | 07 | Projetos (home) | `#projetos` índice `ls -la` | ✅ |
 | 08 | Stack aplicada | `#stack` | ✅ |
-| 09 | Experiência | `#experiencia` (claro) | ⬜ |
+| 09 | Experiência | `#experiencia` (claro) | ✅ |
 | 10 | CTA final + rodapé + DitherField | `#contato` | ⬜ |
 | 11 | Página /projetos | lista + filtros | ⬜ |
 | 12 | Case de site | `/projetos/:slug` + SiteViewer | ⬜ |
@@ -173,13 +173,19 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **Conferência:** `npm run check:stack` (`scripts/check-stack.mjs`) carrega `stack.ts`/`projetos.ts` pelo Vite, recalcula cada contagem e compara com `projetosQueUsam`. As 31 bateram.
 - **Tecnologias com 0 projeto** (Laravel, PHP, MySQL, DNS/SSL, Design system, Framer, OpenAI, Claude, Gemini, n8n) aparecem com `0` e o texto "sem case". **Conferir** o `[CONFIRMAR por tecnologia]` do COPY §2.6.
 
+### Prompt 09 (07/12)
+- **Timeline:** duas linhas SVG de 1px na col 3 (no mobile, à esquerda): o trilho em `linha-clara` e, por cima, a linha `azul` que se desenha com DrawSVG + scrub entre `top 70%` e `bottom 70%` da lista. Cada ponto (9px) acende `azul` quando cruza os mesmos 70% da tela. Sem JS ou com movimento reduzido: linha azul inteira e pontos acesos.
+- **Textos novos no COPY/`copy.ts`:** o selo `atual` (pedido no prompt) e o título `Certificações` acima da lista (não havia rótulo). **Conferir.**
+- **CV:** link para `/cv/mario-otavio-cv.pdf` com `download="mario-otavio-cv.pdf"` e ícone de download; a cortina de rota ignora links com `download`.
+- Certificações em 2 colunas mono (col 3–12) com divisórias, título em `label` azul na col 1–2.
+
 ## Plano da seção atual
-**Prompt 08 · Stack aplicada**
-1. Referência: "Habilidades" do Nasck (chips por área e o painel "Aplicada em" mostrando onde cada ferramenta entrou).
-2. Composição: escura; abas das 5 áreas em linha (mono, indicador azul embaixo); chips com contagem nas col 1–7; painel `grafite` nas col 8–12 (no mobile, abaixo) com o nome da tecnologia, os projetos com miniatura e as experiências.
-3. Memorável: o painel funciona como um `grep` no portfólio: o nome da tecnologia embaralha ao trocar e os projetos entram em sequência, cada um com a miniatura real.
-4. Contagens calculadas por `projetosQueUsam` (a mesma da palette) e conferidas por `npm run check:stack`.
-5. Não vai ter: barras de porcentagem, nível "avançado/intermediário", nuvem de logos.
+**Prompt 09 · Experiência (clara)**
+1. Referência: timeline com linha que se desenha no scroll (DESIGN §7 "Linha desenhando"), no tom de log do resto do site.
+2. Composição: clara, sobe 48px; período col 1–2, linha + ponto na col 3, empresa/cargo/texto col 4–10; certificações em 2 colunas mono com divisórias; botão do CV.
+3. Memorável: a linha de 1px se desenha presa ao scroll e cada ponto acende azul exatamente quando ela passa; o item atual ganha o selo `atual` com borda azul.
+4. Legível sem animação: sem JS, a linha está inteira e os pontos acesos.
+5. Não vai ter: logos de empresas, cards, ícones de maleta/capelo, datas inventadas.
 
 ## Ajustes pendentes
 (o Mario escreve aqui o que quer mudar)
