@@ -100,7 +100,7 @@ export const sobre = {
 /** Faixa cruzada entre o Sobre e O que eu faço (08/12; COPY §2.3.1). */
 export const faixa = {
   frase: 'Design e código na mesma mão',
-  apoio: 'UX/UI · Full-stack · Apps · Sistemas · Agentes de IA',
+  apoio: 'UX/UI · Full-stack · Apps · Sistemas · IA e automação',
 } as const
 
 export const servicos = {
@@ -135,10 +135,16 @@ export const servicos = {
       tags: ['Figma', 'Design system', 'Protótipo', 'UX Research', 'Framer'],
     },
     {
-      titulo: 'Agentes de IA & Chatbots',
+      titulo: 'IA & Automação',
       texto:
-        'Crio e orquestro agentes de IA e chatbots voltados ao desenvolvimento e ao dia a dia do produto, conectados às APIs do sistema.',
-      tags: ['Agentes de IA', 'Chatbots', 'Orquestração de agentes', 'Integração com APIs'],
+        'Automatizo processos e crio agentes de IA e chatbots integrados ao produto: atendimento, triagem, fluxos internos e tarefas repetitivas, conectados às APIs e ao banco de dados do sistema.',
+      tags: [
+        'Automação de processos',
+        'Agentes de IA',
+        'Chatbots',
+        'Orquestração de agentes',
+        'Integração com APIs',
+      ],
     },
     {
       titulo: 'SEO & Performance',
@@ -198,28 +204,51 @@ export const experiencia = {
   /** Período por extenso: o "atual" vira "hoje". */
   hoje: 'hoje',
   h2: 'DO WORDPRESS AOS AGENTES DE IA.',
-  /** Da mais antiga para a mais recente (rodada 7; ordem final no componente Experiencia). */
+  /**
+   * Ordem cronológica crescente (ajuste de conteúdo pós-rodada 10): é a ordem da tela. `ano` é o ano
+   * do ano gigante; `atual` marca o selo "Atual"; `formacao` mostra as certificações e o CV.
+   */
   itens: [
     {
-      periodo: 'jun/2023 — fev/2025',
+      ano: '2023',
+      periodo: '2023',
+      onde: 'UNIRP',
+      cargo: 'Início do Bacharelado em Ciência da Computação',
+      texto: '',
+    },
+    {
+      ano: '2023',
+      periodo: 'jun/2023',
       onde: 'MW Online',
-      cargo: 'Desenvolvedor WordPress',
+      cargo: 'Estagiário de Desenvolvimento',
+      texto:
+        'Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP.',
+    },
+    {
+      ano: '2024',
+      periodo: '2024 — fev/2025',
+      onde: 'MW Online',
+      cargo: 'Desenvolvedor WordPress (PJ)',
       texto:
         'Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP. SEO on-page, performance, hospedagem, DNS, SSL e segurança básica.',
     },
     {
+      ano: '2025',
       periodo: 'mar/2025 — atual',
       onde: 'Prime2B',
       cargo: 'Web Designer & Desenvolvedor Front-End',
       texto:
         'Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Criação e orquestração de agentes de IA de desenvolvimento, conectados a APIs internas, e prototipação rápida com IA (Cursor, Lovable e Bolt).',
+      atual: true,
     },
     {
-      periodo: '2023 — 2026',
+      ano: '2026',
+      periodo: '2026',
       onde: 'UNIRP',
-      cargo: 'Bacharelado em Ciência da Computação (concluído)',
+      cargo: 'Bacharelado em Ciência da Computação concluído',
       texto:
         'TCC: Amparo, plataforma com IA para proteção de mulheres, apresentada no XXIII Congresso Científico da UNIRP.',
+      formacao: true,
     },
   ],
   certificacoes: [
@@ -259,7 +288,7 @@ export const faq = {
     {
       pergunta: 'Que tipos de projeto você faz?',
       resposta:
-        'Landing pages, sites institucionais, apps, sistemas com API e banco de dados e agentes de IA e chatbots. Do design no Figma até o projeto no ar.',
+        'Landing pages, sites institucionais, apps, sistemas com API e banco de dados, e IA e automação. Do design no Figma até o projeto no ar.',
     },
     {
       pergunta: 'Quanto tempo leva um projeto?',

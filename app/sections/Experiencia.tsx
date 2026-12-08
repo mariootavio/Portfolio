@@ -21,7 +21,6 @@ type Bloco = {
   atual?: boolean
 }
 
-const [mw, prime, unirp] = experiencia.itens
 const ano = (periodo: string) => periodo.match(/\d{4}/)?.[0] ?? ''
 const extenso = (periodo: string) =>
   periodo
@@ -32,28 +31,20 @@ const stackDe = (onde: string) =>
   tecnologias.filter((t) => t.experiencias?.includes(onde as 'Prime2B')).map((t) => t.nome)
 
 /**
- * Tudo do COPY §2.7, em ordem crescente pelo ano de início (o ano gigante só sobe com a rolagem):
- * MW Online (2023) → UNIRP (2023–2026, formação concluída; chips = certificações) → Prime2B (2025,
- * atual, por último). Chips das experiências = tecnologias de `stack.ts` marcadas com a empresa.
- * Rodada de conteúdo: a formação é concluída (2023–2026).
+ * Tudo do COPY §2.7, em ordem cronológica crescente (o ano gigante só sobe: 2023 → 2023 → 2024 →
+ * 2025 → 2026). Chips: na formação, as certificações; nas experiências, as tecnologias de
+ * `stack.ts` marcadas com a empresa; o início da graduação não tem chips nem texto.
  */
-const BLOCOS: Bloco[] = [
-  { ...mw, ano: ano(mw.periodo), periodo: extenso(mw.periodo), chips: stackDe('MW Online') },
-  {
-    ...unirp,
-    ano: ano(unirp.periodo),
-    periodo: extenso(unirp.periodo),
-    chips: experiencia.certificacoes,
-    formacao: true,
-  },
-  {
-    ...prime,
-    ano: ano(prime.periodo),
-    periodo: extenso(prime.periodo),
-    chips: stackDe('Prime2B'),
-    atual: true,
-  },
-]
+const BLOCOS: Bloco[] = experiencia.itens.map((it) => {
+  const formacao = 'formacao' in it && it.formacao
+  return {
+    ...it,
+    periodo: extenso(it.periodo),
+    chips: formacao ? experiencia.certificacoes : it.onde === 'UNIRP' ? [] : stackDe(it.onde),
+    formacao,
+    atual: 'atual' in it && it.atual,
+  }
+})
 const N = BLOCOS.length
 const nn = (n: number) => String(n).padStart(2, '0')
 const DIGITOS = '0123456789'.split('')
@@ -218,7 +209,7 @@ export function Experiencia({ virada }: { virada?: boolean }) {
         >
           {BLOCOS.map((x) => (
             <li
-              key={x.onde}
+              key={x.cargo}
               data-bloco
               className="relative lg:flex lg:min-h-[62vh] lg:flex-col lg:justify-center lg:pl-8"
             >
@@ -248,22 +239,24 @@ export function Experiencia({ virada }: { virada?: boolean }) {
                   </span>
                 )}
               </p>
-              <p className="mt-5 max-w-[56ch] text-chumbo">{x.texto}</p>
+              {x.texto && <p className="mt-5 max-w-[56ch] text-chumbo">{x.texto}</p>}
               {x.formacao && (
                 <p className="mt-6 text-sm font-semibold text-texto">
                   {experiencia.certificacoesTitulo}
                 </p>
               )}
-              <ul className={clsx('flex flex-wrap gap-2', x.formacao ? 'mt-3' : 'mt-5')}>
-                {x.chips.map((c) => (
-                  <li
-                    key={c}
-                    className="inline-flex h-[30px] items-center rounded-lg bg-azul-100 px-2.5 text-xs font-medium text-azul-700"
-                  >
-                    {c}
-                  </li>
-                ))}
-              </ul>
+              {x.chips.length > 0 && (
+                <ul className={clsx('flex flex-wrap gap-2', x.formacao ? 'mt-3' : 'mt-5')}>
+                  {x.chips.map((c) => (
+                    <li
+                      key={c}
+                      className="inline-flex h-[30px] items-center rounded-lg bg-azul-100 px-2.5 text-xs font-medium text-azul-700"
+                    >
+                      {c}
+                    </li>
+                  ))}
+                </ul>
+              )}
               {x.formacao && (
                 <a
                   href={CV}

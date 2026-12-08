@@ -97,7 +97,7 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 
 ### 2.3.1 Faixa cruzada (rodada 4: entre Como eu trabalho e Trajetória)
 - Faixa A (azul): `Design e código na mesma mão`, repetida, separada por um ponto branco
-- Faixa B (preta): `UX/UI · Full-stack · Apps · Sistemas · Agentes de IA`, repetida
+- Faixa B (preta): `UX/UI · Full-stack · Apps · Sistemas · IA e automação`, repetida
 - Leitor de tela: só `Design e código na mesma mão`, uma vez
 
 ### 2.4 O que eu faço `#servicos` (claro)
@@ -108,8 +108,8 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
      tags: `Sites` `Landing pages` `React` `TypeScript` `React Native` `Node.js` `NestJS` `PostgreSQL`
   2. **UX/UI Design** — Pesquisa, jornada, wireframe e protótipo no Figma, com design system e componentes pensados para virar código sem retrabalho.
      tags: `Figma` `Design system` `Protótipo` `UX Research` `Framer`
-  3. **Agentes de IA & Chatbots** — Crio e orquestro agentes de IA e chatbots voltados ao desenvolvimento e ao dia a dia do produto, conectados às APIs do sistema.
-     tags: `Agentes de IA` `Chatbots` `Orquestração de agentes` `Integração com APIs`
+  3. **IA & Automação** — Automatizo processos e crio agentes de IA e chatbots integrados ao produto: atendimento, triagem, fluxos internos e tarefas repetitivas, conectados às APIs e ao banco de dados do sistema.
+     tags: `Automação de processos` `Agentes de IA` `Chatbots` `Orquestração de agentes` `Integração com APIs`
   4. **SEO & Performance** — HTML semântico, dados estruturados, Core Web Vitals, DNS e SSL. Site rápido e que o buscador entende.
      tags: `SEO técnico` `JSON-LD` `Core Web Vitals` `DNS/SSL`
 
@@ -141,15 +141,19 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 
 ### 2.7 Trajetória `#experiencia` (claro)
 - Rótulo: `Trajetória` (rodada 4; antes `Experiência`)
-- Layout (rodada 4): ano gigante preso + blocos. Ordem (rodada de conteúdo, 08/12: crescente pelo ano de início): MW Online (2023) · UNIRP (2023) · Prime2B (2025, selo `Atual`). Período por extenso: `2023 — 2025`, `2023 — 2026`, `2025 — hoje` (o "atual" vira `hoje`). Contador `01 / 03`. Chips: as tecnologias de `stack.ts` marcadas com cada empresa; formação: as certificações.
+- Layout (rodada 4): ano gigante preso + blocos. Ordem cronológica crescente (ajuste de conteúdo pós-rodada 10), igual à lista de itens abaixo; o ano gigante rola 2023 → 2023 → 2024 → 2025 → 2026 e o contador vai até `05`. Período por extenso (só anos): `2023`, `2023`, `2024 — 2025`, `2025 — hoje` (o "atual" vira `hoje`), `2026`. Selo `Atual` só na Prime2B. Chips: as tecnologias de `stack.ts` marcadas com cada empresa (MW Online nos dois itens dela); o início da graduação sem chips nem texto; a conclusão com as certificações e o link do CV.
 - H2: `DO WORDPRESS AOS AGENTES DE IA.` (rodada 10; antes `TRAJETÓRIA.`). O rótulo continua `Trajetória`.
-- Itens (texto; a ordem de exibição está no Layout acima):
-  - `jun/2023 — fev/2025` · **MW Online** · Desenvolvedor WordPress
-    Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP. SEO on-page, performance, hospedagem, DNS, SSL e segurança básica.
-  - `mar/2025 — atual` · **Prime2B** · Web Designer & Desenvolvedor Front-End
-    Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Criação e orquestração de agentes de IA de desenvolvimento, conectados a APIs internas, e prototipação rápida com IA (Cursor, Lovable e Bolt).
-  - `2023 — 2026` · **UNIRP** · Bacharelado em Ciência da Computação (concluído)
-    TCC: Amparo, plataforma com IA para proteção de mulheres, apresentada no XXIII Congresso Científico da UNIRP.
+- Itens (ordem cronológica, é a ordem da tela):
+  1. `2023` · **UNIRP** · Início do Bacharelado em Ciência da Computação (sem texto)
+  2. `jun/2023` · **MW Online** · Estagiário de Desenvolvimento
+     Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP.
+  3. `2024 — fev/2025` · **MW Online** · Desenvolvedor WordPress (PJ)
+     Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP. SEO on-page, performance, hospedagem, DNS, SSL e segurança básica.
+  4. `mar/2025 — atual` · **Prime2B** · Web Designer & Desenvolvedor Front-End (selo `Atual`)
+     Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Criação e orquestração de agentes de IA de desenvolvimento, conectados a APIs internas, e prototipação rápida com IA (Cursor, Lovable e Bolt).
+  5. `2026` · **UNIRP** · Bacharelado em Ciência da Computação concluído
+     TCC: Amparo, plataforma com IA para proteção de mulheres, apresentada no XXIII Congresso Científico da UNIRP.
+  - [CONFIRMAR] mês em que o estágio na MW Online virou PJ em 2024 (hoje o período mostra só os anos).
 - Selo do item atual (Prime2B): `Atual`
 - Certificações (título `Certificações`, lista compacta): `Fundamentos de Programação Web · Rocketseat` · `Intuitive Pixel · UX/UI Design` · `UX/UI na Área Z · imersão presencial` · `Do Figma ao Framer · workshop` · `DevArt · workshop` · `AI Experience Brasil 2026 · participação`
 - Link: `Baixar CV completo (PDF)`
@@ -157,7 +161,7 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 ### 2.7.1 Perguntas frequentes `#perguntas` (escuro, rodada 8; em formato de conversa desde a rodada 9, mesmos textos)
 - Rótulo: `Perguntas frequentes` · H2: `Antes da gente conversar` · texto: `Se a sua dúvida não estiver aqui, é só me chamar.` · botão: `Chamar no WhatsApp` (MSG.padrao)
 - Itens (trechos [CONFIRMAR] aparecem com o selo `a confirmar` e ficam fora do JSON-LD):
-  1. **Que tipos de projeto você faz?** — Landing pages, sites institucionais, apps, sistemas com API e banco de dados e agentes de IA e chatbots. Do design no Figma até o projeto no ar.
+  1. **Que tipos de projeto você faz?** — Landing pages, sites institucionais, apps, sistemas com API e banco de dados, e IA e automação. Do design no Figma até o projeto no ar.
   2. **Quanto tempo leva um projeto?** — Depende do tamanho: uma landing page leva menos tempo que um site institucional, e um app ou sistema leva mais. O prazo é combinado no início, depois que eu entendo o escopo. [CONFIRMAR: prazos médios por tipo]
   3. **Como funciona o orçamento?** — Você me conta a ideia pelo WhatsApp, eu faço algumas perguntas e envio uma proposta com escopo, prazo e valor. [CONFIRMAR: forma de pagamento e entrada]
   4. **Você faz só o design ou só o desenvolvimento?** — Dá para contratar só o UX/UI no Figma ou só o desenvolvimento a partir de um layout pronto. O resultado costuma ser melhor quando faço os dois. [CONFIRMAR]
