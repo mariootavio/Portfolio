@@ -146,15 +146,15 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 - Rótulo: `Trajetória` (rodada 4; antes `Experiência`)
 - Layout (rodada 4): ano gigante preso + blocos. Ordem (rodada 7, da mais antiga para a mais recente, formação por último): MW Online · Prime2B (selo `Atual`) · Grupo de Embaixadores Estudantis Google · UNIRP. Período por extenso: `2025 — hoje`, `2023 — 2025`, `2026`, `Cursando` (o "atual" vira `hoje`). Contador `01 / 04`. Chips: as tecnologias de `stack.ts` marcadas com cada empresa; Google: `Gemini` (do texto); formação: as certificações. O ano grande da formação é `2026` (o do TCC, §4.1), porque o COPY não traz o ano de início.
 - H2: `TRAJETÓRIA.`
-- Itens:
-  - `mar/2025 — atual` · **Prime2B** · Web Designer & Desenvolvedor Front-End
-    Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Prototipação rápida com IA (Cursor, Lovable, Bolt), integração com as APIs da OpenAI e do Claude e automações em n8n para triagem de contatos e fluxos internos.
+- Itens (da mais antiga para a mais recente, formação por último; rodada 7):
   - `jun/2023 — fev/2025` · **MW Online** · Desenvolvedor WordPress
     Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP. SEO on-page, performance, hospedagem, DNS, SSL e segurança básica.
-  - `cursando` · **UNIRP** · Bacharelado em Ciência da Computação
-    TCC: Amparo, plataforma com IA para proteção de mulheres, apresentada no XXIII Congresso Científico da UNIRP.
+  - `mar/2025 — atual` · **Prime2B** · Web Designer & Desenvolvedor Front-End
+    Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Prototipação rápida com IA (Cursor, Lovable, Bolt), integração com as APIs da OpenAI e do Claude e automações em n8n para triagem de contatos e fluxos internos.
   - `2026` · **Grupo de Embaixadores Estudantis Google** · Embaixador no campus
     Workshops de IA generativa e do ecossistema Google (Gemini).
+  - `cursando` · **UNIRP** · Bacharelado em Ciência da Computação
+    TCC: Amparo, plataforma com IA para proteção de mulheres, apresentada no XXIII Congresso Científico da UNIRP.
 - Selo do item atual (Prime2B): `Atual`
 - Certificações (título `Certificações`, lista compacta): `Fundamentos de Programação Web · Rocketseat` · `Intuitive Pixel · UX/UI Design` · `UX/UI na Área Z · imersão presencial` · `Do Figma ao Framer · workshop` · `DevArt · workshop` · `AI Experience Brasil 2026 · participação`
 - Link: `Baixar CV completo (PDF)`
