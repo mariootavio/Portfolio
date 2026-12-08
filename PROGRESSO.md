@@ -69,6 +69,7 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 - **#servicos e #projetos remodelados (08/12, aprovado pelo Mario; substitui os prompts 06 e 07):** acordeão das 4 frentes com símbolo de pontos ao fundo e carrossel horizontal de projetos (preso no desktop, scroll nativo com snap no mobile).
 
 ## Decisões do Claude (revisar)
+- **08/12 · #servicos e #projetos no mockup `mockup/secoes.html` (versão A)**: medidas, textos, símbolo de pontos e card copiados do mockup. Desvios: título inativo do acordeão em `#7a808a` (o `#9aa0a9` do mockup dá 2,41:1 no gelo, abaixo do AA) e contagem dos filtros em `#7a808a` (o `#5b616b` dá ~3:1 no fundo escuro); no modo preso o card usa `(100svh − 650px) × 1,4545` (o mockup usa 560px, mas não tem o header fixo de 84px) e as tags ficam em 1 linha; o trilho continua parando com cada card alinhado à esquerda, para todos serem alcançáveis.
 - Seção `#projetos` da home virou um **índice `ls -la`** com prévia no hover (prompt 07), para não repetir a roda do hero com outro carrossel.
 - Botão de **pausar** a roda no hero (exigência de acessibilidade para movimento automático > 5s); não estava no primeiro mockup da G.
 - "Baixar CV" saiu do hero (fica no header/palette e no Sobre).

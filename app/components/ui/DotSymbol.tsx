@@ -2,17 +2,16 @@ import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '~/lib/gsap'
 
 /**
- * Símbolo de pontos do "O que eu faço" (remodelagem de 08/12). Um <canvas> que cobre a seção
- * inteira, atrás do conteúdo e sem moldura: uma grade fraca de pontos no fundo e, à direita, os
- * pontos (partículas) que se reorganizam na forma da frente ativa:
+ * Símbolo de pontos do "O que eu faço" (`mockup/secoes.html`, versão A). Um <canvas> que cobre a
+ * seção inteira, atrás do conteúdo e sem moldura: grade fraca de pontos no fundo e, à direita, os
+ * pontos que se reorganizam na forma da frente ativa:
  * 01 `</>` · 02 janela + cursor · 03 grafo de 4 nós · 04 velocímetro.
  *
- * - Formas desenhadas num canvas 400×400 fora da tela e amostradas numa grade n×n (alfa > 110),
- *   ordenadas pelo ângulo em relação ao centro (os pontos se reorganizam girando). Cache por forma
- *   e tamanho.
- * - Mola por partícula (v = v·0.72 + d·0.1 por quadro), atraso escalonado até 380ms, as que sobram
- *   se espalham e somem, cintilar leve (±25%), o mouse empurra num raio de 90px.
- * - No desktop a opacidade cai por baixo do texto da lista; abaixo de 1024px fica fixa em 0.28.
+ * - Formas desenhadas num canvas 400×400 fora da tela, amostradas numa grade n×n (alfa > 110) e
+ *   ordenadas pelo ângulo em relação ao centro. Cache por forma e tamanho.
+ * - Mola (v = v·0.72 + d·0.1 por quadro), atraso escalonado até 380ms; as partículas que sobram se
+ *   espalham e somem; cintilar leve; o mouse empurra num raio de 90px.
+ * - Desktop: a opacidade cai por baixo do texto da lista; abaixo de 1024px, fixa em 0.28.
  * - rAF só com a seção visível; DPR ≤ 2. Movimento reduzido: a forma aparece direto, parada.
  */
 
@@ -25,113 +24,108 @@ type Props = {
   lista: React.RefObject<HTMLElement | null>
 }
 
-const COR_FUNDO = '#d9dde4'
-const CORES = ['#2b59ff', '#2b59ff', '#2b59ff', '#8fb0ff', '#0a0b0d'] // azul peso 3, claro 1, preto 1
 const LADO = 400
+const CORES = ['#2b59ff', '#2b59ff', '#2b59ff', '#8fb0ff', '#0a0b0d'] // azul peso 3, claro 1, preto 1
 const RAIO_MOUSE = 90
 
-type Ponto = { x: number; y: number }
 type Particula = {
   x: number
   y: number
   vx: number
   vy: number
-  a: number
-  alvo: Ponto | null
-  cor: string
-  inicio: number
-  fase: number
-  sobra: boolean
+  tx: number
+  ty: number
+  al: number
+  h: number
+  ini: number
+  on: boolean
 }
 
-// ── Formas ────────────────────────────────────────────────────────────────
-function desenhar(ctx: CanvasRenderingContext2D, forma: number) {
-  ctx.clearRect(0, 0, LADO, LADO)
-  ctx.fillStyle = '#000'
-  ctx.strokeStyle = '#000'
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
-  if (forma === 0) {
-    ctx.font = '600 150px "IBM Plex Mono", ui-monospace, monospace'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('</>', LADO / 2, LADO / 2 + 6)
-  } else if (forma === 1) {
-    // Janela com barra de título + cursor de seta.
-    ctx.lineWidth = 22
-    ctx.beginPath()
-    ctx.roundRect(48, 70, 270, 210, 26)
-    ctx.stroke()
-    ctx.fillRect(48, 70, 270, 52)
-    ctx.beginPath()
-    ctx.moveTo(250, 230)
-    ctx.lineTo(250, 360)
-    ctx.lineTo(282, 330)
-    ctx.lineTo(304, 376)
-    ctx.lineTo(326, 366)
-    ctx.lineTo(304, 320)
-    ctx.lineTo(346, 318)
-    ctx.closePath()
-    ctx.fill()
-  } else if (forma === 2) {
-    // Grafo: nó central maior ligado a 3 nós.
-    const c = { x: 200, y: 210 }
-    const nos = [
-      { x: 80, y: 90 },
-      { x: 330, y: 110 },
-      { x: 150, y: 340 },
+// ── Formas (mesma geometria do mockup, em unidades de 1/100 do lado) ──────
+function desenhar(g: CanvasRenderingContext2D, i: number) {
+  const u = LADO / 100
+  g.clearRect(0, 0, LADO, LADO)
+  g.fillStyle = g.strokeStyle = '#fff'
+  g.lineCap = g.lineJoin = 'round'
+  if (i === 0) {
+    g.font = `600 ${44 * u}px "IBM Plex Mono", ui-monospace, monospace`
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.fillText('</>', 50 * u, 52 * u)
+  } else if (i === 1) {
+    g.lineWidth = 7 * u
+    g.beginPath()
+    g.roundRect(16 * u, 20 * u, 58 * u, 48 * u, 7 * u)
+    g.stroke()
+    g.lineWidth = 5 * u
+    g.beginPath()
+    g.moveTo(16 * u, 32 * u)
+    g.lineTo(74 * u, 32 * u)
+    g.stroke()
+    g.beginPath()
+    g.moveTo(58 * u, 52 * u)
+    g.lineTo(84 * u, 64 * u)
+    g.lineTo(72 * u, 68 * u)
+    g.lineTo(78 * u, 82 * u)
+    g.lineTo(72 * u, 85 * u)
+    g.lineTo(66 * u, 71 * u)
+    g.lineTo(58 * u, 78 * u)
+    g.closePath()
+    g.fill()
+  } else if (i === 2) {
+    const q = [
+      [24, 30],
+      [76, 30],
+      [50, 72],
+      [50, 46],
     ]
-    ctx.lineWidth = 16
-    for (const n of nos) {
-      ctx.beginPath()
-      ctx.moveTo(c.x, c.y)
-      ctx.lineTo(n.x, n.y)
-      ctx.stroke()
+    g.lineWidth = 4 * u
+    for (const [a, b] of [
+      [0, 3],
+      [1, 3],
+      [2, 3],
+      [0, 2],
+      [1, 2],
+    ]) {
+      g.beginPath()
+      g.moveTo(q[a][0] * u, q[a][1] * u)
+      g.lineTo(q[b][0] * u, q[b][1] * u)
+      g.stroke()
     }
-    ctx.beginPath()
-    ctx.moveTo(nos[0].x, nos[0].y)
-    ctx.lineTo(nos[1].x, nos[1].y)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.arc(c.x, c.y, 62, 0, Math.PI * 2)
-    ctx.fill()
-    for (const n of nos) {
-      ctx.beginPath()
-      ctx.arc(n.x, n.y, 38, 0, Math.PI * 2)
-      ctx.fill()
-    }
+    q.forEach(([x, y], k) => {
+      g.beginPath()
+      g.arc(x * u, y * u, (k === 3 ? 11 : 9) * u, 0, Math.PI * 2)
+      g.fill()
+    })
   } else {
-    // Velocímetro: arco, marcações, ponteiro e eixo.
-    const c = { x: 200, y: 250 }
-    ctx.lineWidth = 24
-    ctx.beginPath()
-    ctx.arc(c.x, c.y, 150, Math.PI * 0.9, Math.PI * 2.1)
-    ctx.stroke()
-    ctx.lineWidth = 12
-    for (let i = 0; i <= 6; i++) {
-      const ang = Math.PI * 0.9 + (i / 6) * Math.PI * 1.2
-      ctx.beginPath()
-      ctx.moveTo(c.x + Math.cos(ang) * 104, c.y + Math.sin(ang) * 104)
-      ctx.lineTo(c.x + Math.cos(ang) * 124, c.y + Math.sin(ang) * 124)
-      ctx.stroke()
+    g.lineWidth = 8 * u
+    g.beginPath()
+    g.arc(50 * u, 62 * u, 32 * u, Math.PI * 1.05, Math.PI * 1.95)
+    g.stroke()
+    g.lineWidth = 5 * u
+    g.beginPath()
+    g.moveTo(50 * u, 62 * u)
+    g.lineTo(72 * u, 40 * u)
+    g.stroke()
+    g.beginPath()
+    g.arc(50 * u, 62 * u, 7 * u, 0, Math.PI * 2)
+    g.fill()
+    for (let k = 0; k < 5; k++) {
+      const a = Math.PI * (1.1 + k * 0.2)
+      g.lineWidth = 3 * u
+      g.beginPath()
+      g.moveTo(50 * u + Math.cos(a) * 20 * u, 62 * u + Math.sin(a) * 20 * u)
+      g.lineTo(50 * u + Math.cos(a) * 24 * u, 62 * u + Math.sin(a) * 24 * u)
+      g.stroke()
     }
-    const ang = Math.PI * 1.72
-    ctx.lineWidth = 18
-    ctx.beginPath()
-    ctx.moveTo(c.x, c.y)
-    ctx.lineTo(c.x + Math.cos(ang) * 120, c.y + Math.sin(ang) * 120)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.arc(c.x, c.y, 30, 0, Math.PI * 2)
-    ctx.fill()
   }
 }
 
-const cache = new Map<string, Ponto[]>()
+const cache = new Map<string, [number, number][]>()
 let rascunho: CanvasRenderingContext2D | null = null
 
-/** Pontos da forma numa grade n×n, em coordenadas 0..1, ordenados pelo ângulo. */
-function amostrar(forma: number, n: number): Ponto[] {
+/** Células acesas da forma numa grade n×n, ordenadas pelo ângulo. */
+function amostrar(forma: number, n: number) {
   const chave = `${forma}-${n}`
   const pronto = cache.get(chave)
   if (pronto) return pronto
@@ -140,231 +134,194 @@ function amostrar(forma: number, n: number): Ponto[] {
     c.width = c.height = LADO
     rascunho = c.getContext('2d', { willReadFrequently: true })
   }
-  const ctx = rascunho!
-  desenhar(ctx, forma)
-  const dados = ctx.getImageData(0, 0, LADO, LADO).data
-  const pts: Ponto[] = []
-  for (let j = 0; j < n; j++)
-    for (let i = 0; i < n; i++) {
-      const px = Math.floor(((i + 0.5) / n) * LADO)
-      const py = Math.floor(((j + 0.5) / n) * LADO)
-      if (dados[(py * LADO + px) * 4 + 3] > 110) pts.push({ x: i / n, y: j / n })
+  const g = rascunho!
+  desenhar(g, forma)
+  const d = g.getImageData(0, 0, LADO, LADO).data
+  const out: [number, number][] = []
+  const passo = LADO / n
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const px = Math.floor((x + 0.5) * passo)
+      const py = Math.floor((y + 0.5) * passo)
+      if (d[(py * LADO + px) * 4 + 3] > 110) out.push([x, y])
     }
-  pts.sort((a, b) => Math.atan2(a.y - 0.5, a.x - 0.5) - Math.atan2(b.y - 0.5, b.x - 0.5))
-  cache.set(chave, pts)
-  return pts
+  out.sort(
+    (a, b) => Math.atan2(a[1] - n / 2, a[0] - n / 2) - Math.atan2(b[1] - n / 2, b[0] - n / 2),
+  )
+  cache.set(chave, out)
+  return out
 }
 
 export function DotSymbol({ ativo, secao, lista }: Props) {
   const tela = useRef<HTMLCanvasElement>(null)
   const ativoRef = useRef(ativo)
-  const trocar = useRef<(f: number) => void>(() => {})
+  const mostrarRef = useRef<(f: number) => void>(() => {})
 
   useEffect(() => {
     ativoRef.current = ativo
-    trocar.current(ativo)
+    mostrarRef.current(ativo)
   }, [ativo])
 
   useEffect(() => {
     const cv = tela.current
     const sec = secao.current
     if (!cv || !sec) return
-    const ctx = cv.getContext('2d')
-    if (!ctx) return
+    const cx = cv.getContext('2d')
+    if (!cx) return
     const reduz = prefersReducedMotion()
 
     let W = 0
     let H = 0
     let G = 13
-    let desktop = true
-    let S = 0
-    let ox = 0 // canto superior esquerdo do símbolo
-    let oy = 0
-    let listaDireita = 0
-    let particulas: Particula[] = []
-    let fundo: HTMLCanvasElement | null = null
-    let visivel = false
+    let celular = false
+    let slot = { x: 0, y: 0, S: 0 }
+    let borda = 0
+    let pts: Particula[] = []
+    let vivo = false
     let raf = 0
-    let ultimaForma = -1
-    const mouse = { x: -9999, y: -9999, ativo: false }
+    let mx = -1e3
+    let my = -1e3
+
+    const alvos = (i: number) => {
+      const n = Math.round(slot.S / G)
+      return amostrar(i, n).map(([x, y]) => [slot.x + (x + 0.5) * G, slot.y + (y + 0.5) * G])
+    }
+
+    const mostra = (i: number, ja = false) => {
+      if (!W) return
+      const a = alvos(i)
+      const t = performance.now()
+      while (pts.length < a.length + 60)
+        pts.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: 0,
+          vy: 0,
+          tx: 0,
+          ty: 0,
+          al: 0,
+          h: Math.random(),
+          ini: 0,
+          on: false,
+        })
+      pts.forEach((p, k) => {
+        p.ini = t + (reduz || ja ? 0 : ((k % 50) / 50) * 380)
+        if (k < a.length) {
+          p.tx = a[k][0]
+          p.ty = a[k][1]
+          p.on = true
+        } else {
+          // Sobras: espalham um pouco e somem.
+          p.on = false
+          p.tx = p.x + (Math.random() - 0.5) * 80
+          p.ty = p.y + (Math.random() - 0.5) * 80
+        }
+        if (reduz || ja) {
+          p.x = p.tx
+          p.y = p.ty
+          p.al = p.on ? 1 : 0
+        }
+      })
+      if (reduz) desenharQuadro(t)
+    }
+    mostrarRef.current = (f) => mostra(f)
 
     const medir = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
       const r = sec.getBoundingClientRect()
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
       W = r.width
       H = r.height
-      desktop = window.innerWidth >= 1024
-      G = desktop ? 13 : 10
+      if (!W || !H) return
       cv.width = Math.round(W * dpr)
       cv.height = Math.round(H * dpr)
       cv.style.width = `${W}px`
       cv.style.height = `${H}px`
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-
-      const l = lista.current?.getBoundingClientRect()
-      const lTop = l ? l.top - r.top : H * 0.4
-      const lAlt = l ? l.height : H * 0.4
-      listaDireita = l ? l.right - r.left : W * 0.5
-      let cx: number
-      let cy: number
-      if (desktop) {
-        S = Math.min(H * 0.9, W * 0.6, 900)
-        cx = W * 0.62
-        cy = Math.max(lTop + lAlt / 2, lTop + S * 0.45)
-      } else {
-        S = Math.min(W * 1.05, 560)
-        cx = W * 0.62
-        cy = lTop + lAlt / 2
-      }
-      ox = Math.round((cx - S / 2) / G) * G
-      oy = Math.round((cy - S / 2) / G) * G
-
-      // Grade fraca de pontos (pré-desenhada).
-      fundo = document.createElement('canvas')
-      fundo.width = cv.width
-      fundo.height = cv.height
-      const f = fundo.getContext('2d')!
-      f.setTransform(dpr, 0, 0, dpr, 0, 0)
-      f.fillStyle = COR_FUNDO
-      for (let y = G / 2; y < H; y += G)
-        for (let x = G / 2; x < W; x += G) f.fillRect(x - 0.75, y - 0.75, 1.5, 1.5)
-
-      ir(ativoRef.current, true)
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      celular = W < 1024
+      G = celular ? 10 : 13
+      const S = celular ? Math.min(W * 1.05, 560) : Math.min(H * 0.9, W * 0.6, 900)
+      const lr = lista.current?.getBoundingClientRect()
+      const lTop = lr ? lr.top - r.top : H * 0.4
+      const lAlt = lr ? lr.height : H * 0.4
+      const cy = celular ? lTop + lAlt * 0.5 : lTop + Math.max(lAlt * 0.5, S * 0.45)
+      const cxx = W * 0.62
+      const snap = (v: number) => Math.round(v / G) * G
+      slot = { x: snap(cxx - S / 2), y: snap(cy - S / 2), S }
+      borda = lr ? lr.right - r.left : W * 0.5
+      mostra(ativoRef.current, true)
     }
 
-    const alvoAbs = (p: Ponto): Ponto => ({ x: ox + p.x * S + G / 2, y: oy + p.y * S + G / 2 })
+    const alfa = (x: number) =>
+      celular ? 0.28 : Math.max(0.16, Math.min(0.9, (x - borda + 40) / 260))
 
-    /** Leva as partículas para a forma `forma`. */
-    const ir = (forma: number, remedir = false) => {
-      if (forma === ultimaForma && !remedir) return
-      ultimaForma = forma
-      const n = Math.max(8, Math.round(S / G))
-      const alvos = amostrar(forma, n).map(alvoAbs)
-      const agora = performance.now()
-      const vivas = particulas.filter((p) => !p.sobra)
-      // Cria as que faltam (nascem no centro do símbolo).
-      while (vivas.length < alvos.length) {
-        const nova: Particula = {
-          x: ox + S / 2 + (Math.random() - 0.5) * 40,
-          y: oy + S / 2 + (Math.random() - 0.5) * 40,
-          vx: 0,
-          vy: 0,
-          a: reduz ? 1 : 0,
-          alvo: null,
-          cor: CORES[Math.floor(Math.random() * CORES.length)],
-          inicio: 0,
-          fase: Math.random() * Math.PI * 2,
-          sobra: false,
-        }
-        vivas.push(nova)
-        particulas.push(nova)
-      }
-      vivas.forEach((p, i) => {
-        if (i < alvos.length) {
-          p.alvo = alvos[i]
-          p.inicio = agora + (reduz ? 0 : (i / alvos.length) * 380)
-          if (reduz || remedir) {
-            p.x = p.alvo.x
-            p.y = p.alvo.y
-            p.vx = p.vy = 0
-            if (reduz) p.a = 1
+    const desenharQuadro = (now: number) => {
+      cx.clearRect(0, 0, W, H)
+      cx.fillStyle = '#d9dde4'
+      for (let y = 0; y < H; y += G)
+        for (let x = 0; x < W; x += G) cx.fillRect(x + G / 2 - 0.75, y + G / 2 - 0.75, 1.5, 1.5)
+      const sz = G * 0.46
+      for (const p of pts) {
+        if (!reduz) {
+          if (now >= p.ini) {
+            p.vx = p.vx * 0.72 + (p.tx - p.x) * 0.1
+            p.vy = p.vy * 0.72 + (p.ty - p.y) * 0.1
           }
-        } else {
-          // Sobras: espalham um pouco e somem.
-          p.sobra = true
-          p.alvo = null
-          p.vx = (Math.random() - 0.5) * 3
-          p.vy = (Math.random() - 0.5) * 3
-        }
-      })
-      if (reduz) {
-        particulas = particulas.filter((p) => !p.sobra)
-        pintar(performance.now())
-      }
-    }
-    trocar.current = (f) => ir(f)
-
-    const alfaPorX = (x: number) =>
-      desktop ? Math.min(0.9, Math.max(0.16, (x - listaDireita + 40) / 260)) : 0.28
-
-    const pintar = (t: number) => {
-      ctx.clearRect(0, 0, W, H)
-      if (fundo) ctx.drawImage(fundo, 0, 0, W, H)
-      const lado = G * 0.46
-      for (const p of particulas) {
-        const cint = reduz ? 1 : 1 + 0.25 * Math.sin(t / 600 + p.fase)
-        const a = p.a * alfaPorX(p.x) * cint
-        if (a <= 0.01) continue
-        ctx.globalAlpha = Math.min(1, a)
-        ctx.fillStyle = p.cor
-        ctx.fillRect(p.x - lado / 2, p.y - lado / 2, lado, lado)
-      }
-      ctx.globalAlpha = 1
-    }
-
-    const passo = (t: number) => {
-      raf = 0
-      for (const p of particulas) {
-        if (p.sobra) {
-          p.vx *= 0.94
-          p.vy *= 0.94
+          const dx = p.x - mx
+          const dy = p.y - my
+          const d = Math.hypot(dx, dy)
+          if (d < RAIO_MOUSE && d > 0) {
+            const f = (1 - d / RAIO_MOUSE) * 2.2
+            p.vx += (dx / d) * f
+            p.vy += (dy / d) * f
+          }
           p.x += p.vx
           p.y += p.vy
-          p.a = Math.max(0, p.a - 0.03)
-          continue
+          p.al += ((p.on ? 1 : 0) - p.al) * 0.08
         }
-        if (p.alvo && t >= p.inicio) {
-          p.vx = p.vx * 0.72 + (p.alvo.x - p.x) * 0.1
-          p.vy = p.vy * 0.72 + (p.alvo.y - p.y) * 0.1
-          p.a = Math.min(1, p.a + 0.06)
-        }
-        if (mouse.ativo) {
-          const dx = p.x - mouse.x
-          const dy = p.y - mouse.y
-          const d = Math.hypot(dx, dy)
-          if (d < RAIO_MOUSE && d > 0.01) {
-            const forca = (1 - d / RAIO_MOUSE) * 2.2
-            p.vx += (dx / d) * forca
-            p.vy += (dy / d) * forca
-          }
-        }
-        p.x += p.vx
-        p.y += p.vy
+        if (p.al < 0.02) continue
+        const tw = reduz ? 0 : (Math.sin(now / 700 + p.h * 12) * 0.5 + 0.5) * 0.25
+        cx.globalAlpha = Math.max(0, Math.min(1, p.al * alfa(p.x) * (0.75 + tw)))
+        cx.fillStyle = CORES[Math.floor(p.h * CORES.length)]
+        cx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz)
       }
-      particulas = particulas.filter((p) => !p.sobra || p.a > 0)
-      pintar(t)
-      if (visivel) raf = requestAnimationFrame(passo)
+      cx.globalAlpha = 1
+    }
+
+    const quadro = (now: number) => {
+      raf = 0
+      if (!vivo) return
+      desenharQuadro(now)
+      raf = requestAnimationFrame(quadro)
     }
 
     const io = new IntersectionObserver(([e]) => {
-      visivel = e.isIntersecting
-      if (visivel && !reduz && !raf) raf = requestAnimationFrame(passo)
+      vivo = e.isIntersecting
+      if (vivo && !reduz && !raf) raf = requestAnimationFrame(quadro)
     })
-    io.observe(sec)
+    io.observe(cv)
 
     const onMove = (e: PointerEvent) => {
-      if (reduz || e.pointerType !== 'mouse') return
-      const r = sec.getBoundingClientRect()
-      mouse.x = e.clientX - r.left
-      mouse.y = e.clientY - r.top
-      mouse.ativo = true
+      if (reduz) return
+      const r = cv.getBoundingClientRect()
+      mx = e.clientX - r.left
+      my = e.clientY - r.top
     }
     const onLeave = () => {
-      mouse.ativo = false
+      mx = my = -1e3
     }
     sec.addEventListener('pointermove', onMove)
     sec.addEventListener('pointerleave', onLeave)
 
-    // Remede ao redimensionar e quando um item do acordeão termina de abrir (a lista muda de altura).
+    // Remede ao redimensionar e quando um item do acordeão termina de abrir.
     const ro = new ResizeObserver(() => medir())
     ro.observe(sec)
+    const listaEl = lista.current
     const onFim = (e: TransitionEvent) => {
       if (e.propertyName === 'grid-template-rows') medir()
     }
-    lista.current?.addEventListener('transitionend', onFim)
-    const listaEl = lista.current
+    listaEl?.addEventListener('transitionend', onFim)
 
-    void document.fonts?.load('600 150px "IBM Plex Mono"').finally(() => {
+    void document.fonts?.load('600 176px "IBM Plex Mono"').finally(() => {
       cache.clear()
       medir()
     })
@@ -377,7 +334,7 @@ export function DotSymbol({ ativo, secao, lista }: Props) {
       sec.removeEventListener('pointermove', onMove)
       sec.removeEventListener('pointerleave', onLeave)
       listaEl?.removeEventListener('transitionend', onFim)
-      trocar.current = () => {}
+      mostrarRef.current = () => {}
     }
   }, [secao, lista])
 

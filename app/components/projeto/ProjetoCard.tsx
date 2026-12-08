@@ -4,41 +4,34 @@ import { Link } from 'react-router'
 import { manifestApp } from '~/content/capturas'
 import { projetosHome } from '~/content/copy'
 import type { Projeto } from '~/content/projetos'
-import { PhoneFrame } from './PhoneFrame'
 import { TelaImg } from './TelaImg'
 
 type Props = {
   projeto: Projeto
   /** Número na ordem de `projetos.ts` (01–13). */
   numero: number
-  /** Card atual do carrossel (os outros ficam apagados no modo preso). */
+  /** Card atual do carrossel. */
   atual: boolean
-  /** Modo preso (desktop): resumo em 1 linha e cards fora de foco apagados. */
+  /** Apaga os cards fora de foco (desktop/tablet; no celular todos ficam inteiros). */
+  apagar: boolean
+  /** Modo preso (desktop): resumo em 1 linha. */
   preso: boolean
   onFocus?: () => void
 }
 
 const nn = (i: number) => String(i).padStart(2, '0')
 
-const CANTOS = [
-  'top-(--c) left-(--c) border-t border-l',
-  'top-(--c) right-(--c) border-t border-r',
-  'bottom-(--c) left-(--c) border-b border-l',
-  'bottom-(--c) right-(--c) border-b border-r',
-]
-
 /**
- * Card do carrossel de projetos da home (remodelagem de 08/12). O card inteiro é um link para o
- * case. Mídia 16:11 na cor do projeto, com brilho em cima e colchetes que abrem no hover.
- * Site: barra de navegador + capa; no hover a captura longa rola para baixo (4s).
+ * Card do carrossel de projetos (`mockup/secoes.html`). O card inteiro é um link para o case.
+ * Mídia 16:11 na cor do projeto, com brilho radial em cima e colchetes de mira que abrem no hover.
+ * Site: barra de navegador + captura; no hover a captura longa rola para baixo (4s).
  * App: duas telas de celular levemente giradas que sobem no hover.
  */
-export function ProjetoCard({ projeto: p, numero, atual, preso, onFocus }: Props) {
+export function ProjetoCard({ projeto: p, numero, atual, apagar, preso, onFocus }: Props) {
   const app = p.tipo === 'App'
   // A captura longa só entra no 1º hover (não pesa o carregamento).
   const [longa, setLonga] = useState(false)
   const telas = app ? manifestApp(p.slug)?.fluxos[0]?.telas : undefined
-  const segunda = telas?.[1] ?? telas?.[0]
 
   return (
     <Link
@@ -48,106 +41,110 @@ export function ProjetoCard({ projeto: p, numero, atual, preso, onFocus }: Props
       onMouseEnter={() => setLonga(true)}
       draggable={false}
       className={clsx(
-        'group/card block shrink-0 snap-start transition-[opacity,scale] duration-500 ease-[cubic-bezier(.16,1,.3,1)]',
-        preso && !atual ? 'scale-[0.97] opacity-45' : 'scale-100 opacity-100',
+        'group/card flex origin-bottom-left flex-col gap-4 transition-[opacity,scale] duration-[500ms,600ms] ease-[ease,cubic-bezier(.16,1,.3,1)]',
+        apagar && !atual ? 'scale-[0.97] opacity-45' : 'scale-100 opacity-100',
       )}
     >
       {/* Mídia */}
-      <div className="relative [--c:0px] group-hover/card:[--c:-5px] group-focus-visible/card:[--c:-5px]">
-        <div
-          className="relative aspect-[16/11] overflow-hidden rounded-[20px] border border-branco/8"
-          style={{ background: p.cor ?? 'var(--color-grafite)' }}
-        >
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(120%_70%_at_50%_0%,rgb(255_255_255/0.22),transparent_60%)]"
-          />
-          {app ? (
-            <div className="absolute inset-0 flex items-end justify-center gap-[6%] pt-[8%]">
+      <div
+        className="relative aspect-[16/11] overflow-hidden rounded-[20px] border border-branco/8"
+        style={{ background: p.cor ?? 'var(--color-grafite)' }}
+      >
+        {app ? (
+          <>
+            {telas?.[0] && (
+              <div className="absolute -bottom-11 left-[15%] aspect-[9/19] w-[33%] -rotate-4 overflow-hidden rounded-[26px] border-[7px] border-grafite bg-[#0e1014] transition-transform duration-[800ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:-translate-y-3">
+                <TelaImg slug={p.slug} tela={telas[0]} />
+              </div>
+            )}
+            {telas?.[1] && (
+              <div className="absolute right-[15%] -bottom-[74px] aspect-[9/19] w-[33%] rotate-3 overflow-hidden rounded-[26px] border-[7px] border-grafite bg-[#0e1014] transition-transform duration-[800ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:-translate-y-[18px]">
+                <TelaImg slug={p.slug} tela={telas[1]} />
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="absolute inset-x-[18px] top-[18px] z-[2] flex h-[30px] items-center gap-1.5 rounded-t-[10px] bg-grafite px-3">
+              <i className="size-[7px] rounded-full bg-linha-escura" />
+              <i className="size-[7px] rounded-full bg-linha-escura" />
+              <i className="size-[7px] rounded-full bg-linha-escura" />
+              <span className="ml-2.5 truncate font-mono text-[11px] text-nevoa">
+                projeto/{p.slug}
+              </span>
+            </div>
+            <div className="[container-type:size] absolute inset-x-[18px] top-12 bottom-0 overflow-hidden bg-[#0e1014]">
               <img
-                src={`/images/projetos/${p.slug}/roda-300.webp`}
+                src={`/images/projetos/${p.slug}/capa-900.webp`}
                 alt=""
-                width={300}
-                height={400}
+                width={900}
+                height={600}
                 loading="lazy"
                 draggable={false}
-                className="w-[34%] translate-y-[18%] -rotate-6 rounded-[18px] transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:translate-y-[8%]"
+                className="absolute inset-x-0 top-0 w-full"
               />
-              {segunda && (
-                <PhoneFrame className="w-[30%] translate-y-[22%] rotate-6 rounded-[22px] border-[6px] transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:translate-y-[10%]">
-                  <TelaImg slug={p.slug} tela={segunda} />
-                </PhoneFrame>
+              {longa && (
+                <img
+                  src={`/images/projetos/${p.slug}/desktop/home-01.webp`}
+                  alt=""
+                  width={1440}
+                  height={2000}
+                  draggable={false}
+                  className="absolute inset-x-0 top-0 w-full opacity-0 transition-[opacity,translate] duration-[300ms,4s] ease-[cubic-bezier(.45,0,.2,1)] group-hover/card:-translate-y-[calc(100%-100cqh)] group-hover/card:opacity-100"
+                />
               )}
             </div>
-          ) : (
-            <div className="absolute inset-x-[6%] top-[9%] bottom-0 flex flex-col overflow-hidden rounded-t-[12px] bg-grafite shadow-[0_20px_40px_rgb(0_0_0/0.35)]">
-              <div className="flex h-7 shrink-0 items-center gap-1.5 px-3">
-                <i className="size-1.5 rounded-full bg-linha-escura" />
-                <i className="size-1.5 rounded-full bg-linha-escura" />
-                <i className="size-1.5 rounded-full bg-linha-escura" />
-                <span className="ml-2 truncate font-mono text-[10px] text-nevoa">
-                  projeto/{p.slug}
-                </span>
-              </div>
-              <div className="[container-type:size] relative flex-1 overflow-hidden bg-preto">
-                <img
-                  src={`/images/projetos/${p.slug}/capa-900.webp`}
-                  alt=""
-                  width={900}
-                  height={600}
-                  loading="lazy"
-                  draggable={false}
-                  className="absolute inset-x-0 top-0 w-full"
-                />
-                {longa && (
-                  <img
-                    src={`/images/projetos/${p.slug}/desktop/home-01.webp`}
-                    alt=""
-                    width={1440}
-                    height={2000}
-                    draggable={false}
-                    className="absolute inset-x-0 top-0 w-full opacity-0 transition-[opacity,translate] duration-[4s] ease-[cubic-bezier(.7,0,.3,1)] group-hover/card:-translate-y-[calc(100%-100cqh)] group-hover/card:opacity-100"
-                  />
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-        {CANTOS.map((c) => (
-          <span
-            key={c}
-            aria-hidden
-            className={clsx(
-              'pointer-events-none absolute size-3.5 border-azul-claro transition-[top,right,bottom,left] duration-500 ease-[cubic-bezier(.16,1,.3,1)]',
-              c,
-            )}
-          />
-        ))}
+          </>
+        )}
+        {/* Brilho radial em cima */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(120%_80%_at_50%_0%,rgb(255_255_255/0.12),transparent_60%)]"
+        />
+        {/* Colchetes de mira: abrem 5px no hover */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-2.5 left-2.5 z-[3] size-3.5 border-t border-l border-azul-claro transition-[top,left] duration-400 ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:top-[5px] group-hover/card:left-[5px]"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute right-2.5 bottom-2.5 z-[3] size-3.5 border-r border-b border-azul-claro transition-[right,bottom] duration-400 ease-[cubic-bezier(.16,1,.3,1)] group-hover/card:right-[5px] group-hover/card:bottom-[5px]"
+        />
       </div>
 
       {/* Texto */}
-      <div className="mt-5 flex items-center gap-3">
-        <p className="min-w-0 truncate label text-texto-2">
-          <span className="text-azul-claro">{nn(numero)} /</span> {p.tipo} · {p.categoria}
-        </p>
+      <div className="flex justify-between gap-3 font-mono text-xs font-medium tracking-[0.06em] text-nevoa uppercase">
+        <span className="min-w-0 truncate">
+          <b className="font-medium text-azul-claro">{nn(numero)} /</b> {p.tipo} · {p.categoria}
+        </span>
         {p.status === 'em-desenvolvimento' && (
-          <span className="shrink-0 rounded-md border border-linha-escura px-2 py-0.5 font-mono text-[10px] text-nevoa">
+          <span className="shrink-0 rounded-md border border-linha-escura px-[7px] py-[3px] text-[10px] tracking-normal">
             {projetosHome.selo}
           </span>
         )}
       </div>
-      <h3 className="mt-2 h3">{p.nome}</h3>
-      <p className={clsx('mt-2 small text-nevoa', preso ? 'truncate' : 'line-clamp-2')}>
+      <h3 className="-mt-1 font-sans text-[clamp(1.375rem,1.8vw,1.75rem)] leading-[1.15] font-semibold">
+        {p.nome}
+      </h3>
+      <p
+        className={clsx('-mt-1.5 text-[15px] text-nevoa', preso ? 'line-clamp-1' : 'line-clamp-2')}
+      >
         {p.resumo}
       </p>
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <ul className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-texto-2">
+      <div className="flex items-center justify-between gap-3">
+        <ul className="flex min-w-0 gap-1.5 overflow-clip">
           {p.stack.slice(0, 3).map((t) => (
-            <li key={t}>{t}</li>
+            <li
+              key={t}
+              className="inline-flex h-[26px] shrink-0 items-center rounded-md border border-linha-escura px-2 font-mono text-[11px] text-[#c9ccd2]"
+            >
+              {t}
+            </li>
           ))}
         </ul>
-        <span className="shrink-0 font-mono text-xs text-texto-2 transition-colors duration-300 group-hover/card:text-azul-claro">
-          <span className="text-azul-claro">&gt;</span> {projetosHome.verProjeto}
+        <span className="shrink-0 font-mono text-[13px] font-medium whitespace-nowrap text-branco transition-colors duration-300 group-hover/card:text-azul-claro">
+          <span className="text-azul-claro">&gt; </span>
+          {projetosHome.verProjeto}
         </span>
       </div>
     </Link>

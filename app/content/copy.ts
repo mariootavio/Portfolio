@@ -112,8 +112,8 @@ export const servicos = {
   h2: 'UM PROJETO INTEIRO, DO FIGMA AO SERVIDOR.',
   /** As 3 linhas do H2 (entram por máscara, uma a uma). */
   h2Linhas: ['UM PROJETO INTEIRO,', 'DO FIGMA', 'AO SERVIDOR.'],
-  /** Subtítulo nas col 9–12 (a frase do COPY §2.1 que saiu do hero). */
-  subtitulo: 'Do layout no Figma ao deploy: interface, API e banco.',
+  /** Subtítulo nas col 9–12 (texto do mockup/secoes.html, 08/12). */
+  subtitulo: 'Quatro frentes que se encaixam no mesmo projeto. Passe o mouse ou toque em cada uma.',
   /** Selo mono à direita de cada frente. */
   selos: ['</>', '◇', '○—○', '◔'],
   itens: [

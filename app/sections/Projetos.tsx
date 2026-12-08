@@ -48,6 +48,7 @@ export function Projetos() {
   const [altura, setAltura] = useState<number | null>(null)
   const [sobreCard, setSobreCard] = useState(false)
   const [comBolha, setComBolha] = useState(false)
+  const [largo, setLargo] = useState(false)
 
   const visiveis = useMemo(
     () => projetos.filter((p) => filtro === 'Todos' || p.tipo === filtro),
@@ -60,14 +61,18 @@ export function Projetos() {
   useEffect(() => {
     const mq = window.matchMedia(MQ_PRESO)
     const fino = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const md = window.matchMedia('(min-width: 768px)')
     const on = () => {
       setPreso(mq.matches)
       setComBolha(fino.matches)
+      setLargo(md.matches)
     }
     const t = window.setTimeout(on, 0)
     mq.addEventListener('change', on)
     fino.addEventListener('change', on)
+    md.addEventListener('change', on)
     return () => {
+      md.removeEventListener('change', on)
       clearTimeout(t)
       mq.removeEventListener('change', on)
       fino.removeEventListener('change', on)
@@ -288,14 +293,14 @@ export function Projetos() {
       data-theme="escuro"
       aria-roledescription="carrossel"
       aria-label={projetosHome.ariaCarrossel}
-      className="relative z-10 -mt-12 rounded-t-[28px] bg-fundo text-texto md:rounded-t-section"
+      className="relative z-10 -mt-7 rounded-t-[28px] bg-fundo text-texto md:-mt-12 md:rounded-t-section"
       style={altura !== null ? { height: altura } : undefined}
     >
       <div
         ref={palco}
         className={clsx(
           'relative flex flex-col overflow-clip rounded-t-[inherit]',
-          preso ? 'sticky top-0 h-[max(720px,100svh)]' : 'py-20 md:py-28',
+          preso ? 'sticky top-0 h-[max(720px,100svh)] pb-10' : 'pt-[clamp(64px,7vw,104px)] pb-14',
         )}
       >
         {/* Grade de 12 colunas em #16191f */}
@@ -319,24 +324,24 @@ export function Projetos() {
           <div className="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
             <h2 className="font-display text-[clamp(3.5rem,8vw,8rem)] leading-[0.85] font-extrabold uppercase [font-stretch:62%]">
               {projetosHome.h2}
-              <sup className="ml-2 align-top font-mono text-[clamp(14px,1.4vw,20px)] font-normal tracking-normal text-azul-claro normal-case [font-stretch:100%]">
+              <sup className="mt-[0.4em] ml-2 inline-block align-top font-mono text-[clamp(14px,1.4vw,20px)] font-normal tracking-normal text-azul-claro normal-case [font-stretch:100%]">
                 ({total})
               </sup>
             </h2>
             <div className="flex items-center gap-4">
               <p
                 aria-live="polite"
-                className="flex items-center gap-1 font-mono text-sm tabular-nums"
+                className="flex items-center gap-1 font-mono text-[13px] text-nevoa tabular-nums"
               >
                 <span className="inline-block h-[1.3em] overflow-clip">
                   <span
                     key={atual}
-                    className="block animate-[contador_0.5s_cubic-bezier(.7,0,.3,1)] text-texto motion-reduce:animate-none"
+                    className="block animate-[contador_0.5s_cubic-bezier(.7,0,.3,1)] text-branco motion-reduce:animate-none"
                   >
                     {nn(Math.min(atual, total - 1) + 1)}
                   </span>
                 </span>
-                <span className="text-texto-2">/ {nn(total)}</span>
+                <span>/ {nn(total)}</span>
               </p>
               <button
                 type="button"
@@ -375,20 +380,23 @@ export function Projetos() {
                     aria-pressed={on}
                     onClick={() => filtrar(c)}
                     className={clsx(
-                      'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 font-mono text-xs transition-colors',
-                      on ? 'bg-[#16191f] text-texto' : 'text-texto-2 hover:text-texto',
+                      'inline-flex min-h-9 items-center rounded-lg px-3 py-2 font-mono text-[13px] transition-colors duration-250',
+                      on ? 'bg-[#16191f] text-branco' : 'text-nevoa hover:text-branco',
                     )}
                   >
-                    {on && <span className="text-azul-claro">--</span>}
+                    {on && <span className="mr-1 text-azul-claro">--</span>}
                     {ROTULO[c]}
-                    <span className="text-texto-2">{CONTAGEM[c]}</span>
+                    <i className="ml-1.5 text-[#7a808a] not-italic">{CONTAGEM[c]}</i>
                   </button>
                 )
               })}
             </div>
             {cardAtual && (
-              <p className="hidden truncate font-mono text-xs text-texto-2 md:block">
-                {projetosHome.comandoAtual(nn(numeroDe(cardAtual.slug)), cardAtual.slug)}
+              <p className="hidden truncate font-mono text-[13px] text-nevoa md:block">
+                <b className="font-normal text-azul-claro">$</b>
+                {projetosHome
+                  .comandoAtual(nn(numeroDe(cardAtual.slug)), cardAtual.slug)
+                  .replace(/^\$/, '')}
               </p>
             )}
           </div>
@@ -420,7 +428,7 @@ export function Projetos() {
         >
           <div
             ref={trilho}
-            className="flex w-max gap-7 px-[max(var(--gutter),calc((100vw-var(--container))/2))]"
+            className="flex w-max gap-4 px-[max(var(--gutter),calc((100vw-var(--container))/2))]"
           >
             {visiveis.map((p, i) => (
               <div
@@ -428,7 +436,7 @@ export function Projetos() {
                 className={clsx(
                   'shrink-0 snap-start [scroll-margin-inline-start:max(var(--gutter),calc((100vw-var(--container))/2))]',
                   preso
-                    ? 'w-[clamp(280px,calc((max(720px,100svh)-700px)*1.4545),520px)]'
+                    ? 'w-[clamp(280px,calc((max(720px,100svh)-650px)*1.4545),520px)]'
                     : 'w-[84vw] md:w-[min(60vw,520px)]',
                 )}
                 data-slot
@@ -437,6 +445,7 @@ export function Projetos() {
                   projeto={p}
                   numero={numeroDe(p.slug)}
                   atual={i === atual}
+                  apagar={largo}
                   preso={preso}
                   onFocus={() => {
                     if (i !== atual) irPara(i)
@@ -450,19 +459,26 @@ export function Projetos() {
             <div
               ref={bolha}
               aria-hidden
-              className={clsx(
-                'pointer-events-none absolute top-0 left-0 z-10 grid size-[88px] place-items-center rounded-full font-mono text-xs opacity-0 transition-[opacity,background-color,color] duration-200 data-viva:opacity-100',
-                sobreCard ? 'bg-branco text-preto' : 'bg-azul text-branco',
-              )}
+              className={clsx('pointer-events-none absolute top-0 left-0 z-10 size-[88px]')}
             >
-              {sobreCard ? projetosHome.bolha.ver : projetosHome.bolha.arraste}
+              <span
+                className={clsx(
+                  'grid size-full scale-0 place-items-center rounded-full font-mono text-xs transition-[scale,background-color,color] duration-[350ms,250ms,250ms] ease-[cubic-bezier(.16,1,.3,1)] [[data-viva]>&]:scale-100',
+                  sobreCard ? 'bg-branco text-preto' : 'bg-azul text-branco',
+                )}
+              >
+                {sobreCard ? projetosHome.bolha.ver : projetosHome.bolha.arraste}
+              </span>
             </div>
           )}
         </div>
 
         {/* Régua + dica */}
-        <div className="relative container-site mt-6 flex items-end justify-between gap-6">
-          <ol aria-hidden className="flex h-[22px] items-end gap-2">
+        <div className="relative container-site mt-7 flex items-end gap-4">
+          <ol
+            aria-hidden
+            className="relative flex h-[22px] flex-1 items-end justify-between after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-[#1b1f27]"
+          >
             {visiveis.map((p, i) => (
               <li
                 key={p.slug}
@@ -472,19 +488,20 @@ export function Projetos() {
                     ? 'h-[22px] bg-azul-claro'
                     : i < atual
                       ? 'h-2 bg-[#4a5060]'
-                      : 'h-2 bg-[#2a2f38]',
+                      : 'h-2 bg-[#2a2f3a]',
                 )}
               />
             ))}
           </ol>
-          <p className="hidden font-mono text-xs text-texto-2 md:block">{projetosHome.dica}</p>
+          <p className="hidden font-mono text-xs whitespace-nowrap text-nevoa md:block">
+            {projetosHome.dica}
+          </p>
         </div>
 
         {/* Rodapé da seção */}
         <div
           className={clsx(
-            'relative container-site mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between',
-            preso && 'pb-8',
+            'relative container-site mt-[22px] flex flex-col gap-4 md:flex-row md:items-center md:justify-between',
           )}
         >
           <p className="font-mono text-xs text-texto-2">{projetosHome.rodape}</p>
