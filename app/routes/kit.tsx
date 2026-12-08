@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Bracketed } from '~/components/ui/Bracketed'
 import { Button } from '~/components/ui/Button'
+import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
 import { Chip } from '~/components/ui/Chip'
 import { Monogram } from '~/components/ui/Monogram'
 import { SectionLabel } from '~/components/ui/SectionLabel'
@@ -64,7 +65,7 @@ function Demo({ tema }: { tema: Tema }) {
           <p className="mt-6 body text-texto-2">{sobre.destaque}</p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Button href={wa(MSG.padrao)} external>
+            <Button href={wa(MSG.padrao)} external iconeInicio={<IconeWhatsApp />}>
               {hero.botoes.whatsapp}
             </Button>
             <Button href="/projetos" variant="secondary">

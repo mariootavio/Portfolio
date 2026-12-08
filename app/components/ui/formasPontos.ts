@@ -1,5 +1,6 @@
 /**
- * Formas dos símbolos de pontos (DotSymbol de #servicos e as imagens estáticas do CTA final).
+ * Formas dos símbolos de pontos (DotSymbol de #servicos e de #perguntas, e as imagens estáticas do
+ * CTA final). 0–3: frentes de "O que eu faço"; 4–6 (rodada 9, FAQ): "?", três pontos e balão de fala.
  * Separado do componente para o fast refresh (arquivo de componente só exporta componentes).
  */
 const LADO = 400 // canvas de rascunho das formas
@@ -68,6 +69,42 @@ function desenharForma(g: CanvasRenderingContext2D, i: number) {
       g.arc(x * u, y * u, (k === 3 ? 11 : 9) * u, 0, Math.PI * 2)
       g.fill()
     })
+  } else if (i === 4) {
+    // "?" em traços: gancho, haste e ponto.
+    g.lineWidth = 9 * u
+    g.beginPath()
+    g.arc(50 * u, 34 * u, 17 * u, Math.PI * 1.05, Math.PI * 0.5)
+    g.lineTo(50 * u, 62 * u)
+    g.stroke()
+    g.beginPath()
+    g.arc(50 * u, 80 * u, 6.5 * u, 0, Math.PI * 2)
+    g.fill()
+  } else if (i === 5) {
+    // Três pontos ("digitando").
+    for (const x of [24, 50, 76]) {
+      g.beginPath()
+      g.arc(x * u, 52 * u, 10 * u, 0, Math.PI * 2)
+      g.fill()
+    }
+  } else if (i === 6) {
+    // Balão de fala com duas linhas de texto.
+    g.lineWidth = 7 * u
+    g.beginPath()
+    g.roundRect(14 * u, 18 * u, 72 * u, 52 * u, 12 * u)
+    g.stroke()
+    g.beginPath()
+    g.moveTo(28 * u, 66 * u)
+    g.lineTo(22 * u, 86 * u)
+    g.lineTo(46 * u, 66 * u)
+    g.closePath()
+    g.fill()
+    g.lineWidth = 6 * u
+    g.beginPath()
+    g.moveTo(30 * u, 36 * u)
+    g.lineTo(70 * u, 36 * u)
+    g.moveTo(30 * u, 52 * u)
+    g.lineTo(56 * u, 52 * u)
+    g.stroke()
   } else {
     g.lineWidth = 8 * u
     g.beginPath()

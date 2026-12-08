@@ -10,6 +10,8 @@
 >
 > **Rodada 8 (08/12):** virada só onde a cor muda (`lib/viradas.ts`); seção nova Perguntas frequentes entre Trajetória e o CTA; fundo preto liso nas frases do CTA; roda com borda 1px branca 10%, sem sombra nem brilho; nome do footer a 8px das barras.
 >
+> **Rodada 9 (08/12):** Perguntas frequentes em formato de conversa (pergunta em balão #16191f à esquerda; resposta em balão azul 10% à direita, recuada até a coluna 4, com avatar `MO_` de 32px; "digitando" de 450ms; símbolo de pontos ao fundo: "?" → três pontos → balão de fala). Ano da Trajetória sempre preenchido em azul. Todo CTA/link de WhatsApp com o ícone `bi-whatsapp` (Bootstrap Icons) à esquerda do rótulo, 16px (18px nos botões grandes). Nenhuma linha entre seções.
+>
 > **Rodada 5 (08/12):** roda do hero só com a captura (raio 16, borda branca 8%, sombra estática); Projetos com 6 destaques em 3×2 (entrada em pontos, inclinação 3D, brilho, número em contorno e painel no hover); virada arredondada só em O que eu faço, Como eu trabalho e Footer; fundo do CTA final com bolinhas, brilho, símbolos de pontos e assets flutuando; barras do footer sempre em movimento.
 
 ## 1. Conceito: "terminal editorial"
@@ -154,7 +156,7 @@ Regras: títulos display **sempre em caixa alta** e sem palavra destacada em out
 - 12 colunas, gap 24px (16px no mobile). Composição padrão: texto nas colunas 1–5, mídia 7–12. Evitar tudo centralizado.
 - **Grade visível**: componente `GridLines` absoluto em cada seção, 12 linhas verticais de 1px na cor da linha do tema, alinhadas às colunas do container. Opacidade 1 no escuro, 0.7 no claro. `aria-hidden`.
 - **Rótulo de seção** (`SectionLabel`): no topo de cada seção, à esquerda, `[03] PROJETOS`, e à direita, alinhado à coluna 12, um índice técnico (`0x03 · 13 itens`). Mono `label`.
-- **Virada arredondada só onde a cor muda** (rodada 8): quando o fundo da seção de baixo é diferente do fundo com que a de cima termina (claro ↔ escuro, ou o azul do banner → o preto do footer), a de baixo sobe 48px (28px no mobile) com topo de raio 48 (28): `VIRADA` em `app/lib/viradas.ts`. Com a mesma cor, emenda reta. O tema de cada seção é declarado num único lugar (a lista `SECOES` da home; o `handle.temaFim` de cada rota para o footer) e `temVirada()` decide; nada de classe à mão. Os cantos mostram o fundo da seção de cima (ela continua por baixo). O header continua trocando de tema na borda de cada seção. Shells com `overflow: clip`, nunca `hidden` (senão o sticky quebra).
+- **Virada arredondada só onde a cor muda** (rodada 8): quando o fundo da seção de baixo é diferente do fundo com que a de cima termina (claro ↔ escuro, ou o azul do banner → o preto do footer), a de baixo sobe 48px (28px no mobile) com topo de raio 48 (28): `VIRADA` em `app/lib/viradas.ts`. Com a mesma cor, emenda reta. O tema de cada seção é declarado num único lugar (a lista `SECOES` da home; o `handle.temaFim` de cada rota para o footer) e `temVirada()` decide; nada de classe à mão. Os cantos mostram o fundo da seção de cima (ela continua por baixo). **Emendas retas** (rodada 9): a seção de baixo sobe 1px sobre a de cima (regra de CSS por `data-tema`), para não abrir fresta de subpixel com zoom; nenhuma borda, `hr` ou pseudo-elemento divide seções; o preto é sempre o token `preto`. O header continua trocando de tema na borda de cada seção. Shells com `overflow: clip`, nunca `hidden` (senão o sticky quebra).
 - Textura: `Grain` (SVG `feTurbulence` em data URI, 3% no escuro, 4% no claro, `mix-blend-mode: overlay`, fixo no body). Sem animação no grão.
 
 ## 6. Componentes

@@ -8,6 +8,7 @@ import { NextProject } from '~/components/projeto/NextProject'
 import { SiteViewer } from '~/components/projeto/SiteViewer'
 import { TelaExplodida } from '~/components/projeto/TelaExplodida'
 import { Button } from '~/components/ui/Button'
+import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
 import { SectionLabel } from '~/components/ui/SectionLabel'
 import { ThemeSection } from '~/components/ui/ThemeSection'
 import { jornada, manifestApp, manifestSite } from '~/content/capturas'
@@ -277,7 +278,7 @@ export default function Projeto({ params }: Route.ComponentProps) {
             <Button href="/projetos" variant="secondary" icon={null}>
               {r.voltar}
             </Button>
-            <Button href={wa(MSG.case(p.nome))} external>
+            <Button href={wa(MSG.case(p.nome))} external iconeInicio={<IconeWhatsApp />}>
               {r.cta}
             </Button>
           </div>

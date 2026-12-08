@@ -20,12 +20,17 @@ import { amostrar } from './formasPontos'
  */
 
 type Props = {
-  /** Frente ativa (0–3). */
+  /** Forma ativa (índice de `formasPontos`). */
   ativo: number
-  /** Seção dona da grade de pontos (origem do `background`). */
-  secao: React.RefObject<HTMLElement | null>
+  /** Seção dona da grade de pontos (origem do `background`). Sem ela (fundo liso, rodada 9: FAQ),
+   *  os pontos usam a grade do próprio bloco. */
+  secao?: React.RefObject<HTMLElement | null>
+  /** Formas usadas (pré-amostradas no ocioso). Padrão: as 4 frentes de "O que eu faço". */
+  formas?: readonly number[]
   className?: string
 }
+
+const FORMAS_SERVICOS = [0, 1, 2, 3] as const
 
 const AZUL = '#2b59ff'
 const MARGEM = 48
@@ -53,7 +58,7 @@ const quandoOcioso = (fn: () => void) => {
   return () => clearTimeout(id)
 }
 
-export function DotSymbol({ ativo, secao, className }: Props) {
+export function DotSymbol({ ativo, secao, formas = FORMAS_SERVICOS, className }: Props) {
   const bloco = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
   const ativoRef = useRef(ativo)
@@ -67,8 +72,8 @@ export function DotSymbol({ ativo, secao, className }: Props) {
   useEffect(() => {
     const cv = tela.current
     const bl = bloco.current
-    const sec = secao.current
-    if (!cv || !bl || !sec) return
+    const sec = secao ? secao.current : null
+    if (!cv || !bl || (secao && !sec)) return
     const cx = cv.getContext('2d')
     if (!cx) return
     const reduz = prefersReducedMotion()
@@ -210,7 +215,8 @@ export function DotSymbol({ ativo, secao, className }: Props) {
      *  cada abertura do acordeão, mas o símbolo não sai do lugar: a troca em curso continua). */
     const medir = (forcar = false) => {
       const b = bl.getBoundingClientRect()
-      const s = sec.getBoundingClientRect()
+      // Sem seção: a "grade" começa no próprio bloco (o primeiro ponto fica a G/2 da borda).
+      const s = sec ? sec.getBoundingClientRect() : b
       if (!b.width) return
       const novoDpr = Math.min(window.devicePixelRatio || 1, 2)
       const novoL = b.width + MARGEM * 2
@@ -238,11 +244,11 @@ export function DotSymbol({ ativo, secao, className }: Props) {
       cx.setTransform(dpr, 0, 0, dpr, 0, 0)
       n = Math.floor(b.width / G)
       mostra(ativoRef.current, true)
-      // As outras 3 formas deste tamanho ficam prontas num momento livre.
+      // As outras formas deste tamanho ficam prontas num momento livre.
       cancelarOcioso()
       const tam = n
       cancelarOcioso = quandoOcioso(() => {
-        for (let i = 0; i < 4; i++) amostrar(i, tam)
+        for (const i of formas) amostrar(i, tam)
       })
     }
 
@@ -276,7 +282,7 @@ export function DotSymbol({ ativo, secao, className }: Props) {
       espera = window.setTimeout(() => medir(), 150)
     })
     ro.observe(bl)
-    ro.observe(sec)
+    if (sec) ro.observe(sec)
 
     medir()
 
@@ -290,7 +296,7 @@ export function DotSymbol({ ativo, secao, className }: Props) {
       bl.removeEventListener('pointerleave', onLeave)
       mostrarRef.current = () => {}
     }
-  }, [secao])
+  }, [secao, formas])
 
   return (
     <div ref={bloco} aria-hidden className={className}>

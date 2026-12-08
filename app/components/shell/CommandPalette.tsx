@@ -2,7 +2,8 @@
    no campo (aria-activedescendant). O teclado é tratado no campo, o clique é só atalho do mouse. */
 /* oxlint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */
 import clsx from 'clsx'
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
 import { header, palette } from '~/content/copy'
 import { projetos } from '~/content/projetos'
 import { CV, EMAIL, GITHUB, LINKEDIN, MSG, wa } from '~/lib/config'
@@ -16,6 +17,8 @@ type Item = {
   rotulo: string
   /** Texto à direita (tipo do projeto, contagem, rota). */
   meta?: string
+  /** Ícone à esquerda do rótulo (rodada 9: o do WhatsApp). */
+  icone?: ReactNode
   /** Texto extra só para a busca. */
   busca?: string
   /** `true` = a palette continua aberta depois de executar. */
@@ -68,6 +71,7 @@ export function CommandPalette() {
         id: 'a-wa',
         grupo: 'acoes',
         rotulo: a.whatsapp,
+        icone: <IconeWhatsApp />,
         meta: '↗',
         executar: () => abrirFora(wa(MSG.palette)),
       },
@@ -311,7 +315,10 @@ export function CommandPalette() {
                         sel ? 'opacity-100' : 'opacity-0',
                       )}
                     />
-                    <span className="truncate">{it.rotulo}</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      {it.icone}
+                      <span className="truncate">{it.rotulo}</span>
+                    </span>
                     {it.meta && (
                       <span className="shrink-0 truncate tag text-texto-2">{it.meta}</span>
                     )}

@@ -159,7 +159,7 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 - Certificações (título `Certificações`, lista compacta): `Fundamentos de Programação Web · Rocketseat` · `Intuitive Pixel · UX/UI Design` · `UX/UI na Área Z · imersão presencial` · `Do Figma ao Framer · workshop` · `DevArt · workshop` · `AI Experience Brasil 2026 · participação`
 - Link: `Baixar CV completo (PDF)`
 
-### 2.7.1 Perguntas frequentes `#perguntas` (escuro, rodada 8)
+### 2.7.1 Perguntas frequentes `#perguntas` (escuro, rodada 8; em formato de conversa desde a rodada 9, mesmos textos)
 - Rótulo: `Perguntas frequentes` · H2: `Antes da gente conversar` · texto: `Se a sua dúvida não estiver aqui, é só me chamar.` · botão: `Chamar no WhatsApp` (MSG.padrao)
 - Itens (trechos [CONFIRMAR] aparecem com o selo `a confirmar` e ficam fora do JSON-LD):
   1. **Que tipos de projeto você faz?** — Landing pages, sites institucionais, apps, sistemas com API e banco de dados e automações com IA. Do design no Figma até o projeto no ar.

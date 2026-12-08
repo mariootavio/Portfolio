@@ -280,12 +280,14 @@ export function Fechamento({ virada }: { virada?: boolean }) {
                 className="ml-[0.04em] inline-block h-[0.12em] w-[0.42em] bg-azul align-baseline"
               />
             </h2>
-            <div data-cta className="mt-8 flex flex-col items-center gap-8">
-              <p className="max-w-[40ch] text-lg text-branco/90 md:text-xl">{fechamento.texto}</p>
+            {/* Rodada 9: frase, subtítulo e botão num bloco só, em fluxo: 28px (20px no mobile) entre o
+                título e o subtítulo, 32px até o botão. */}
+            <div data-cta className="mt-5 flex flex-col items-center gap-8 md:mt-7">
+              <p className="max-w-[46ch] text-lg text-branco/85 md:text-xl">{fechamento.texto}</p>
               <Button
                 href={wa(MSG.cta)}
                 external
-                iconeInicio={<IconeWhatsApp />}
+                iconeInicio={<IconeWhatsApp className="size-[18px]" />}
                 className="h-14! px-7! text-base!"
                 style={BOTAO_BRANCO}
               >

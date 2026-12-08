@@ -3,6 +3,7 @@ import { Menu, Search, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Button } from '~/components/ui/Button'
+import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
 import { Monogram } from '~/components/ui/Monogram'
 import type { Tema } from '~/components/ui/ThemeSection'
 import { header } from '~/content/copy'
@@ -293,6 +294,7 @@ export function Header() {
           href={wa(MSG.padrao)}
           external
           aria-label={header.whatsapp.ariaLabel}
+          iconeInicio={<IconeWhatsApp />}
           className="mt-10 w-full"
         >
           {header.whatsapp.rotulo}

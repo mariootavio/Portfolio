@@ -117,8 +117,26 @@ const ITENS: Item[] = [
   { tipo: 'pilula', id: 'Vite', x: '82%', y: '88%', rot: -3, prof: 2 },
 ]
 
-const SIMBOLOS = [
-  { forma: 0, cor: '#2b59ff', lado: 240, pos: 'top-[-3%] left-[-2%]', mobile: true },
+/**
+ * Rodada 9: o `</>` de cima à esquerda só aparece no mobile. No desktop ele ficava atrás da
+ * miniatura do Amparo e só a ponta da barra escapava acima dela, como um ponto solto.
+ */
+const SIMBOLOS: {
+  forma: number
+  cor: string
+  lado: number
+  pos: string
+  mobile?: boolean
+  soMobile?: boolean
+}[] = [
+  {
+    forma: 0,
+    cor: '#2b59ff',
+    lado: 240,
+    pos: 'top-[-3%] left-[-2%]',
+    mobile: true,
+    soMobile: true,
+  },
   { forma: 1, cor: '#8fb0ff', lado: 200, pos: 'top-[-2%] right-[-1%]' },
   { forma: 2, cor: '#8fb0ff', lado: 170, pos: 'bottom-[-3%] left-[1%]' },
   { forma: 3, cor: '#2b59ff', lado: 260, pos: 'bottom-[-4%] right-[-2%]', mobile: true },
@@ -174,7 +192,12 @@ export function FechamentoFundo() {
             alt=""
             width={s.lado}
             height={s.lado}
-            className={clsx('absolute opacity-35', s.pos, !s.mobile && 'max-md:hidden')}
+            className={clsx(
+              'absolute opacity-35',
+              s.pos,
+              !s.mobile && 'max-md:hidden',
+              s.soMobile && 'md:hidden',
+            )}
             style={{
               width: `clamp(${Math.round(s.lado * 0.55)}px, ${s.lado / 14.4}vw, ${s.lado}px)`,
             }}

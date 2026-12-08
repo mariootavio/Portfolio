@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ProjectWheel } from '~/components/projeto/ProjectWheel'
 import { Button } from '~/components/ui/Button'
+import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
 import { CampoEstatico } from '~/components/three/campo'
 import { quandoPuder3D } from '~/lib/tres'
 import { NomeRolante } from '~/components/ui/NomeRolante'
@@ -210,7 +211,7 @@ export function Hero() {
               data-hero-item
               className="flex flex-col gap-2.5 max-md:w-full md:flex-row md:flex-wrap max-md:[&>*]:w-full"
             >
-              <Button href={wa(MSG.padrao)} external>
+              <Button href={wa(MSG.padrao)} external iconeInicio={<IconeWhatsApp />}>
                 {hero.botoes.whatsapp}
               </Button>
               <Button href="/#projetos" variant="secondary">

@@ -7,6 +7,7 @@ import { EMAIL, GITHUB, LINKEDIN, MSG, wa } from '~/lib/config'
 import { getLenis, gsap, MQ, ScrollTrigger, useGSAP } from '~/lib/gsap'
 import { registrarLoop } from '~/lib/loop'
 import { VIRADA } from '~/lib/viradas'
+import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
 import { mostrarToast } from '~/lib/navegacao'
 
 const QUADRO = 20 // px de cada quadrado do xadrez
@@ -202,11 +203,12 @@ export function Footer({ virada }: { virada?: boolean }) {
     ScrollTrigger.update()
   }
 
-  const externo = (href: string, rotulo: string) => (
+  const externo = (href: string, rotulo: string, icone?: ReactNode) => (
     <li>
       <a href={href} target="_blank" rel="noopener" className={itemCls}>
         <Conector />
         <Rotulo>
+          {icone && <span className="mr-2 inline-flex align-[-2px]">{icone}</span>}
           {rotulo}
           <span className="sr-only"> (abre em nova aba)</span>
         </Rotulo>
@@ -259,7 +261,7 @@ export function Footer({ virada }: { virada?: boolean }) {
           ))}
         </Coluna>
         <Coluna titulo={rodape.colunas.contato}>
-          {externo(wa(MSG.padrao), rodape.contato.whatsapp)}
+          {externo(wa(MSG.padrao), rodape.contato.whatsapp, <IconeWhatsApp />)}
           <li>
             <button type="button" onClick={copiarEmail} className={itemCls}>
               <Conector />
