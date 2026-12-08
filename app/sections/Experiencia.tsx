@@ -20,7 +20,7 @@ type Bloco = {
   atual?: boolean
 }
 
-const [mw, prime, google, unirp] = experiencia.itens
+const [mw, prime, unirp] = experiencia.itens
 const ano = (periodo: string) => periodo.match(/\d{4}/)?.[0] ?? ''
 const extenso = (periodo: string) =>
   periodo
@@ -31,27 +31,26 @@ const stackDe = (onde: string) =>
   tecnologias.filter((t) => t.experiencias?.includes(onde as 'Prime2B')).map((t) => t.nome)
 
 /**
- * Tudo do COPY §2.7, da mais antiga para a mais recente (rodada 7; o ano gigante sobe com a
- * rolagem): as experiências (chips = tecnologias de `stack.ts` marcadas com a empresa) e, por
- * último, a formação (chips = certificações). A formação não tem ano de início no COPY: o ano
- * grande dela é o do TCC (2026, COPY §4.1), com o período "cursando".
+ * Tudo do COPY §2.7, em ordem crescente pelo ano de início (o ano gigante só sobe com a rolagem):
+ * MW Online (2023) → UNIRP (2023–2026, formação concluída; chips = certificações) → Prime2B (2025,
+ * atual, por último). Chips das experiências = tecnologias de `stack.ts` marcadas com a empresa.
+ * Rodada de conteúdo: a formação é concluída (2023–2026).
  */
 const BLOCOS: Bloco[] = [
   { ...mw, ano: ano(mw.periodo), periodo: extenso(mw.periodo), chips: stackDe('MW Online') },
+  {
+    ...unirp,
+    ano: ano(unirp.periodo),
+    periodo: extenso(unirp.periodo),
+    chips: experiencia.certificacoes,
+    formacao: true,
+  },
   {
     ...prime,
     ano: ano(prime.periodo),
     periodo: extenso(prime.periodo),
     chips: stackDe('Prime2B'),
     atual: true,
-  },
-  { ...google, ano: ano(google.periodo), periodo: google.periodo, chips: ['Gemini'] },
-  {
-    ...unirp,
-    ano: '2026',
-    periodo: unirp.periodo.charAt(0).toUpperCase() + unirp.periodo.slice(1),
-    chips: experiencia.certificacoes,
-    formacao: true,
   },
 ]
 const N = BLOCOS.length
@@ -267,7 +266,7 @@ export function Experiencia({ virada }: { virada?: boolean }) {
               {x.formacao && (
                 <a
                   href={CV}
-                  download="mario-otavio-cv.pdf"
+                  download="mario-otavio-cv-2026.pdf"
                   className="mt-8 inline-flex min-h-11 items-center gap-2 font-medium text-azul-700 underline decoration-azul-200 underline-offset-4 hover:decoration-azul-700"
                 >
                   <Download aria-hidden className="size-4" />

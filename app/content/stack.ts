@@ -4,7 +4,7 @@
  */
 import { projetos, type Tipo } from './projetos'
 
-export type Area = 'Front-end' | 'Back-end & APIs' | 'Banco & Infra' | 'Design' | 'IA & Automação'
+export type Area = 'Front-end' | 'Back-end & APIs' | 'Banco & Infra' | 'Design' | 'IA'
 export type Experiencia = 'Prime2B' | 'MW Online'
 
 export type Tecnologia = {
@@ -51,12 +51,8 @@ export const tecnologias: Tecnologia[] = [
   { nome: 'Design system', area: 'Design', experiencias: ['Prime2B'] },
   { nome: 'Framer', area: 'Design' },
 
-  // IA & Automação
-  { nome: 'OpenAI', area: 'IA & Automação', experiencias: ['Prime2B'] },
-  { nome: 'Claude', area: 'IA & Automação', experiencias: ['Prime2B'] },
-  { nome: 'Gemini', area: 'IA & Automação' },
-  { nome: 'n8n', area: 'IA & Automação', experiencias: ['Prime2B'] },
-  { nome: 'scikit-learn', area: 'IA & Automação' },
+  // IA
+  { nome: 'scikit-learn', area: 'IA' },
 ]
 
 export type Categoria = 'Todos' | Tipo

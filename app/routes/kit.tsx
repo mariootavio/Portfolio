@@ -62,7 +62,7 @@ function Demo({ tema }: { tema: Tema }) {
         <div className="col-span-12 md:col-span-5">
           <Monogram blink className="h-12" />
           <p className="mt-10 display-l">{servicos.h2}</p>
-          <p className="mt-6 body text-texto-2">{sobre.destaque}</p>
+          <p className="mt-6 body text-texto-2">{sobre.bio}</p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <Button href={wa(MSG.padrao)} external iconeInicio={<IconeWhatsApp />}>

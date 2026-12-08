@@ -11,5 +11,5 @@ export const MSG = {
 export const EMAIL = 'mariootaviova@gmail.com'
 export const LINKEDIN = 'https://www.linkedin.com/in/mario-otavio'
 export const GITHUB = 'https://github.com/mariootavio'
-export const CV = '/cv/mario-otavio-cv.pdf'
+export const CV = '/cv/mario-otavio-cv-2026.pdf'
 export const SITE_URL = 'https://mariootavio.netlify.app' // [CONFIRMAR] trocar pelo domínio quando comprar

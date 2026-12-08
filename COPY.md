@@ -22,7 +22,7 @@ export const MSG = {
 export const EMAIL = 'mariootaviova@gmail.com'
 export const LINKEDIN = 'https://www.linkedin.com/in/mario-otavio'
 export const GITHUB = 'https://github.com/mariootavio'
-export const CV = '/cv/mario-otavio-cv.pdf'
+export const CV = '/cv/mario-otavio-cv-2026.pdf'
 export const SITE_URL = 'https://mariootavio.netlify.app' // [CONFIRMAR] trocar pelo domínio quando comprar
 ```
 Todo CTA de WhatsApp abre em nova aba.
@@ -79,16 +79,14 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 - Rótulo: `Sobre`
 - H2: `EU DESENHO A INTERFACE E ESCREVO O CÓDIGO QUE FAZ ELA FUNCIONAR.`
 - Bio (letra por letra):
-  > Estudo Ciência da Computação na UNIRP e trabalho com tecnologia há 4 anos. Comecei montando sites em WordPress, passei para o front-end com React e GSAP e hoje cuido do caminho inteiro: pesquisa e protótipo no Figma, interface, API, banco e deploy. Também coloco IA para trabalhar nos projetos, com APIs de LLMs e automações em n8n.
-- Destaque (parágrafo curto abaixo):
-  > Em 2026, faço parte do Grupo de Embaixadores Estudantis Google: represento o programa no campus da UNIRP e conduzo workshops de IA generativa com o Gemini.
+  > Sou formado em Ciência da Computação pela UNIRP e trabalho com tecnologia há 4 anos. Começo pelas pessoas: pesquiso o público, desenho a jornada, faço wireframes e protótipos no Figma e monto design systems pensados para virar código sem retrabalho. Depois desenvolvo a interface, a API e o banco de dados, e coloco no ar. Comecei com sites em WordPress, passei para React e GSAP e hoje também crio e orquestro agentes de IA e chatbots dentro dos produtos.
+- (Rodada de conteúdo, 08/12: saiu o parágrafo de destaque abaixo da bio.)
 - Ficha técnica (lista de 2 colunas, sem `$ whoami` nem dois-pontos desde 08/12):
   ```
   Local       São José do Rio Preto, SP
-  Formação    Ciência da Computação · UNIRP (8º período)
+  Formação    Ciência da Computação · UNIRP (formado em 2026)
   Na área     4 anos
   Hoje        Prime2B · Web Designer & Dev Front-End
-  Destaque    Embaixador Estudantil Google 2026
   Idiomas     português (nativo) · inglês (intermediário)
   ```
 - Foto: `sobre.webp`, alt `Mario Otavio`. **Entra depois**; enquanto não existir, o Sobre fica sem foto.
@@ -96,23 +94,22 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
   - `4` anos em tecnologia
   - `2` empresas desde 2023
   - `13` projetos no portfólio (calculado de `projetos.ts`)
-  - `2026` Embaixador Google
 
 ### 2.3.1 Faixa cruzada (rodada 4: entre Como eu trabalho e Trajetória)
 - Faixa A (azul): `Design e código na mesma mão`, repetida, separada por um ponto branco
-- Faixa B (preta): `UX/UI · Full-stack · Apps · Sistemas · Automação com IA`, repetida
+- Faixa B (preta): `UX/UI · Full-stack · Apps · Sistemas · Agentes de IA`, repetida
 - Leitor de tela: só `Design e código na mesma mão`, uma vez
 
 ### 2.4 O que eu faço `#servicos` (claro)
 - Rótulo: `O que eu faço`
 - H2: `UM PROJETO INTEIRO, DO FIGMA AO SERVIDOR.`
 - Itens:
-  1. **Desenvolvimento Full-stack** — Front-end em React e TypeScript, apps em React Native, APIs em Node.js, NestJS e Laravel, bancos MySQL e PostgreSQL. Do componente ao endpoint.
-     tags: `React` `TypeScript` `React Native` `Node.js` `NestJS` `Laravel` `PostgreSQL`
+  1. **Sites & Desenvolvimento** — Sites, landing pages e sistemas web: front-end em React e TypeScript, apps em React Native, APIs em Node.js, NestJS e Laravel e bancos MySQL e PostgreSQL. Do componente ao endpoint.
+     tags: `Sites` `Landing pages` `React` `TypeScript` `React Native` `Node.js` `NestJS` `PostgreSQL`
   2. **UX/UI Design** — Pesquisa, jornada, wireframe e protótipo no Figma, com design system e componentes pensados para virar código sem retrabalho.
      tags: `Figma` `Design system` `Protótipo` `UX Research` `Framer`
-  3. **IA & Automação** — Integração com APIs de LLMs (OpenAI, Claude e Gemini) e fluxos em n8n com webhooks para triagem de contatos e processos internos.
-     tags: `OpenAI` `Claude` `Gemini` `n8n` `Webhooks`
+  3. **Agentes de IA & Chatbots** — Crio e orquestro agentes de IA e chatbots voltados ao desenvolvimento e ao dia a dia do produto, conectados às APIs do sistema.
+     tags: `Agentes de IA` `Chatbots` `Orquestração de agentes` `Integração com APIs`
   4. **SEO & Performance** — HTML semântico, dados estruturados, Core Web Vitals, DNS e SSL. Site rápido e que o buscador entende.
      tags: `SEO técnico` `JSON-LD` `Core Web Vitals` `DNS/SSL`
 
@@ -132,11 +129,11 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 ### 2.5.2 Como eu trabalho `#processo` (claro, 08/12)
 - Rótulo: `Como eu trabalho`
 - H2: `Do primeiro papo ao projeto no ar.`
-- Subtítulo: `Sites, apps, sistemas ou automações: quem desenha é quem programa, então nada se perde entre o design e o código.`
+- Subtítulo: `Sites, apps, sistemas ou agentes de IA: quem desenha é quem programa, então nada se perde entre o design e o código.`
 - Etapas (rodada 4: sem a pílula "Você recebe"):
   1. **Entender** — Antes de abrir o Figma, converso com você sobre o negócio, o público e o que o projeto precisa resolver. Olho concorrentes e referências e definimos juntos o que entra agora e o que fica para depois.
   2. **Desenhar** — Wireframe primeiro, para acertar o fluxo. Depois o visual no Figma, com protótipo navegável para você testar e comentar antes de qualquer linha de código.
-  3. **Desenvolver** — Transformo o design em código: landing page, site, app, sistema com API e banco de dados ou automação com IA, conforme o projeto pede. Você acompanha num link de teste desde o começo.
+  3. **Desenvolver** — Transformo o design em código: landing page, site, app, sistema com API e banco de dados ou agentes de IA, conforme o projeto pede. Você acompanha num link de teste desde o começo.
   4. **Lançar e acompanhar** — Coloco no ar, configuro domínio, SSL e integrações e confiro velocidade e SEO depois do lançamento. Se algo precisar de ajuste, eu continuo por perto.
 - Botão: `Vamos conversar` (WhatsApp, MSG.padrao)
 
@@ -144,16 +141,14 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 
 ### 2.7 Trajetória `#experiencia` (claro)
 - Rótulo: `Trajetória` (rodada 4; antes `Experiência`)
-- Layout (rodada 4): ano gigante preso + blocos. Ordem (rodada 7, da mais antiga para a mais recente, formação por último): MW Online · Prime2B (selo `Atual`) · Grupo de Embaixadores Estudantis Google · UNIRP. Período por extenso: `2025 — hoje`, `2023 — 2025`, `2026`, `Cursando` (o "atual" vira `hoje`). Contador `01 / 04`. Chips: as tecnologias de `stack.ts` marcadas com cada empresa; Google: `Gemini` (do texto); formação: as certificações. O ano grande da formação é `2026` (o do TCC, §4.1), porque o COPY não traz o ano de início.
+- Layout (rodada 4): ano gigante preso + blocos. Ordem (rodada de conteúdo, 08/12: crescente pelo ano de início): MW Online (2023) · UNIRP (2023) · Prime2B (2025, selo `Atual`). Período por extenso: `2023 — 2025`, `2023 — 2026`, `2025 — hoje` (o "atual" vira `hoje`). Contador `01 / 03`. Chips: as tecnologias de `stack.ts` marcadas com cada empresa; formação: as certificações.
 - H2: `TRAJETÓRIA.`
-- Itens (da mais antiga para a mais recente, formação por último; rodada 7):
+- Itens (texto; a ordem de exibição está no Layout acima):
   - `jun/2023 — fev/2025` · **MW Online** · Desenvolvedor WordPress
     Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP. SEO on-page, performance, hospedagem, DNS, SSL e segurança básica.
   - `mar/2025 — atual` · **Prime2B** · Web Designer & Desenvolvedor Front-End
-    Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Prototipação rápida com IA (Cursor, Lovable, Bolt), integração com as APIs da OpenAI e do Claude e automações em n8n para triagem de contatos e fluxos internos.
-  - `2026` · **Grupo de Embaixadores Estudantis Google** · Embaixador no campus
-    Workshops de IA generativa e do ecossistema Google (Gemini).
-  - `cursando` · **UNIRP** · Bacharelado em Ciência da Computação
+    Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Criação e orquestração de agentes de IA de desenvolvimento, conectados a APIs internas, e prototipação rápida com IA (Cursor, Lovable e Bolt).
+  - `2023 — 2026` · **UNIRP** · Bacharelado em Ciência da Computação (concluído)
     TCC: Amparo, plataforma com IA para proteção de mulheres, apresentada no XXIII Congresso Científico da UNIRP.
 - Selo do item atual (Prime2B): `Atual`
 - Certificações (título `Certificações`, lista compacta): `Fundamentos de Programação Web · Rocketseat` · `Intuitive Pixel · UX/UI Design` · `UX/UI na Área Z · imersão presencial` · `Do Figma ao Framer · workshop` · `DevArt · workshop` · `AI Experience Brasil 2026 · participação`
@@ -162,7 +157,7 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 ### 2.7.1 Perguntas frequentes `#perguntas` (escuro, rodada 8; em formato de conversa desde a rodada 9, mesmos textos)
 - Rótulo: `Perguntas frequentes` · H2: `Antes da gente conversar` · texto: `Se a sua dúvida não estiver aqui, é só me chamar.` · botão: `Chamar no WhatsApp` (MSG.padrao)
 - Itens (trechos [CONFIRMAR] aparecem com o selo `a confirmar` e ficam fora do JSON-LD):
-  1. **Que tipos de projeto você faz?** — Landing pages, sites institucionais, apps, sistemas com API e banco de dados e automações com IA. Do design no Figma até o projeto no ar.
+  1. **Que tipos de projeto você faz?** — Landing pages, sites institucionais, apps, sistemas com API e banco de dados e agentes de IA e chatbots. Do design no Figma até o projeto no ar.
   2. **Quanto tempo leva um projeto?** — Depende do tamanho: uma landing page leva menos tempo que um site institucional, e um app ou sistema leva mais. O prazo é combinado no início, depois que eu entendo o escopo. [CONFIRMAR: prazos médios por tipo]
   3. **Como funciona o orçamento?** — Você me conta a ideia pelo WhatsApp, eu faço algumas perguntas e envio uma proposta com escopo, prazo e valor. [CONFIRMAR: forma de pagamento e entrada]
   4. **Você faz só o design ou só o desenvolvimento?** — Dá para contratar só o UX/UI no Figma ou só o desenvolvimento a partir de um layout pronto. O resultado costuma ser melhor quando faço os dois. [CONFIRMAR]
@@ -289,4 +284,4 @@ Desafio: **TODO** nos quatro (não há fato no handoff para o problema de cada u
 | `/projetos/:slug` | `<nome> · <tipo> · Mario Otavio` | `<resumo>` (≤ 155 caracteres) |
 | 404 | `Página não encontrada · Mario Otavio` | — (`noindex`) |
 
-JSON-LD: `Person` na home (`name`, `jobTitle`, `address` São José do Rio Preto/SP, `alumniOf` UNIRP, `worksFor` Prime2B, `sameAs` LinkedIn e GitHub) e `CreativeWork` em cada case (`name`, `description`, `creator`, `image`).
+JSON-LD: `Person` na home (`name`, `jobTitle`, `address` São José do Rio Preto/SP, `alumniOf` UNIRP, `worksFor` Prime2B, `knowsAbout` React · TypeScript · Node.js · React Native · Figma · UX/UI Design · SEO · Agentes de IA, `sameAs` LinkedIn e GitHub; + `FAQPage` desde a rodada 8) e `CreativeWork` em cada case (`name`, `description`, `creator`, `image`).

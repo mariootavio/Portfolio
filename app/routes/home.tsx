@@ -37,6 +37,16 @@ const PESSOA = {
     addressCountry: 'BR',
   },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'UNIRP' },
+  knowsAbout: [
+    'React',
+    'TypeScript',
+    'Node.js',
+    'React Native',
+    'Figma',
+    'UX/UI Design',
+    'SEO',
+    'Agentes de IA',
+  ],
   worksFor: { '@type': 'Organization', name: 'Prime2B' },
   sameAs: [LINKEDIN, GITHUB],
 }

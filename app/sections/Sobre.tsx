@@ -11,10 +11,6 @@ import { gsap, SplitText, useGSAP } from '~/lib/gsap'
  *  para `true`: ela aparece em `Bracketed` acima da ficha. */
 const TEM_FOTO = false
 
-/** "Grupo de Embaixadores Estudantis Google" em `azul-claro` dentro do destaque. */
-const GRUPO = 'Grupo de Embaixadores Estudantis Google'
-const [destaqueAntes, destaqueDepois] = sobre.destaque.split(GRUPO)
-
 const NUMEROS = sobre.numeros(projetos.length)
 
 /**
@@ -104,11 +100,6 @@ export function Sobre({ virada }: { virada?: boolean }) {
           </p>
           {/* O texto animado letra por letra fica escondido do leitor de tela; ele lê esta cópia. */}
           <p className="sr-only">{sobre.bio}</p>
-          <p data-appear className="mt-10 body text-texto-2">
-            {destaqueAntes}
-            <span className="text-azul-claro">{GRUPO}</span>
-            {destaqueDepois}
-          </p>
         </div>
 
         <div className="col-span-12 flex flex-col gap-10 md:col-span-8 lg:col-span-4 lg:col-start-9">
@@ -146,7 +137,7 @@ export function Sobre({ virada }: { virada?: boolean }) {
         {NUMEROS.map((n) => (
           <li
             key={n.rotulo}
-            className="col-span-6 flex flex-col gap-4 border-l border-linha pl-4 md:col-span-3 md:pl-5"
+            className="col-span-6 flex flex-col gap-4 border-l border-linha pl-4 md:col-span-4 md:pl-5"
           >
             <span data-numero={n.valor} className="numero tabular-nums">
               {n.valor}

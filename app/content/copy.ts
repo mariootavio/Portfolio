@@ -80,15 +80,12 @@ export const fraseResumo = 'Do layout no Figma ao deploy: interface, API e banco
 export const sobre = {
   rotulo: 'Sobre',
   h2: 'EU DESENHO A INTERFACE E ESCREVO O CÓDIGO QUE FAZ ELA FUNCIONAR.',
-  bio: 'Estudo Ciência da Computação na UNIRP e trabalho com tecnologia há 4 anos. Comecei montando sites em WordPress, passei para o front-end com React e GSAP e hoje cuido do caminho inteiro: pesquisa e protótipo no Figma, interface, API, banco e deploy. Também coloco IA para trabalhar nos projetos, com APIs de LLMs e automações em n8n.',
-  destaque:
-    'Em 2026, faço parte do Grupo de Embaixadores Estudantis Google: represento o programa no campus da UNIRP e conduzo workshops de IA generativa com o Gemini.',
+  bio: 'Sou formado em Ciência da Computação pela UNIRP e trabalho com tecnologia há 4 anos. Começo pelas pessoas: pesquiso o público, desenho a jornada, faço wireframes e protótipos no Figma e monto design systems pensados para virar código sem retrabalho. Depois desenvolvo a interface, a API e o banco de dados, e coloco no ar. Comecei com sites em WordPress, passei para React e GSAP e hoje também crio e orquestro agentes de IA e chatbots dentro dos produtos.',
   ficha: [
     ['Local', 'São José do Rio Preto, SP'],
-    ['Formação', 'Ciência da Computação · UNIRP (8º período)'],
+    ['Formação', 'Ciência da Computação · UNIRP (formado em 2026)'],
     ['Na área', '4 anos'],
     ['Hoje', 'Prime2B · Web Designer & Dev Front-End'],
-    ['Destaque', 'Embaixador Estudantil Google 2026'],
     ['Idiomas', 'português (nativo) · inglês (intermediário)'],
   ] as const,
   foto: { src: '/images/eu/sobre.webp', alt: 'Mario Otavio' },
@@ -96,14 +93,13 @@ export const sobre = {
     { valor: 4, rotulo: 'anos em tecnologia' },
     { valor: 2, rotulo: 'empresas desde 2023' },
     { valor: totalProjetos, rotulo: 'projetos no portfólio' },
-    { valor: 2026, rotulo: 'Embaixador Google' },
   ],
 } as const
 
 /** Faixa cruzada entre o Sobre e O que eu faço (08/12; COPY §2.3.1). */
 export const faixa = {
   frase: 'Design e código na mesma mão',
-  apoio: 'UX/UI · Full-stack · Apps · Sistemas · Automação com IA',
+  apoio: 'UX/UI · Full-stack · Apps · Sistemas · Agentes de IA',
 } as const
 
 export const servicos = {
@@ -117,10 +113,19 @@ export const servicos = {
   subtitulo: 'Quatro frentes que se encaixam no mesmo projeto. Passe o mouse ou toque em cada uma.',
   itens: [
     {
-      titulo: 'Desenvolvimento Full-stack',
+      titulo: 'Sites & Desenvolvimento',
       texto:
-        'Front-end em React e TypeScript, apps em React Native, APIs em Node.js, NestJS e Laravel, bancos MySQL e PostgreSQL. Do componente ao endpoint.',
-      tags: ['React', 'TypeScript', 'React Native', 'Node.js', 'NestJS', 'Laravel', 'PostgreSQL'],
+        'Sites, landing pages e sistemas web: front-end em React e TypeScript, apps em React Native, APIs em Node.js, NestJS e Laravel e bancos MySQL e PostgreSQL. Do componente ao endpoint.',
+      tags: [
+        'Sites',
+        'Landing pages',
+        'React',
+        'TypeScript',
+        'React Native',
+        'Node.js',
+        'NestJS',
+        'PostgreSQL',
+      ],
     },
     {
       titulo: 'UX/UI Design',
@@ -129,10 +134,10 @@ export const servicos = {
       tags: ['Figma', 'Design system', 'Protótipo', 'UX Research', 'Framer'],
     },
     {
-      titulo: 'IA & Automação',
+      titulo: 'Agentes de IA & Chatbots',
       texto:
-        'Integração com APIs de LLMs (OpenAI, Claude e Gemini) e fluxos em n8n com webhooks para triagem de contatos e processos internos.',
-      tags: ['OpenAI', 'Claude', 'Gemini', 'n8n', 'Webhooks'],
+        'Crio e orquestro agentes de IA e chatbots voltados ao desenvolvimento e ao dia a dia do produto, conectados às APIs do sistema.',
+      tags: ['Agentes de IA', 'Chatbots', 'Orquestração de agentes', 'Integração com APIs'],
     },
     {
       titulo: 'SEO & Performance',
@@ -160,7 +165,7 @@ export const processo = {
   rotulo: 'Como eu trabalho',
   h2: 'Do primeiro papo ao projeto no ar.',
   subtitulo:
-    'Sites, apps, sistemas ou automações: quem desenha é quem programa, então nada se perde entre o design e o código.',
+    'Sites, apps, sistemas ou agentes de IA: quem desenha é quem programa, então nada se perde entre o design e o código.',
   cta: 'Vamos conversar',
   etapas: [
     {
@@ -176,7 +181,7 @@ export const processo = {
     {
       titulo: 'Desenvolver',
       texto:
-        'Transformo o design em código: landing page, site, app, sistema com API e banco de dados ou automação com IA, conforme o projeto pede. Você acompanha num link de teste desde o começo.',
+        'Transformo o design em código: landing page, site, app, sistema com API e banco de dados ou agentes de IA, conforme o projeto pede. Você acompanha num link de teste desde o começo.',
     },
     {
       titulo: 'Lançar e acompanhar',
@@ -192,7 +197,7 @@ export const experiencia = {
   /** Período por extenso: o "atual" vira "hoje". */
   hoje: 'hoje',
   h2: 'TRAJETÓRIA.',
-  /** Da mais antiga para a mais recente (rodada 7); a formação por último. */
+  /** Da mais antiga para a mais recente (rodada 7; ordem final no componente Experiencia). */
   itens: [
     {
       periodo: 'jun/2023 — fev/2025',
@@ -206,18 +211,12 @@ export const experiencia = {
       onde: 'Prime2B',
       cargo: 'Web Designer & Desenvolvedor Front-End',
       texto:
-        'Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Prototipação rápida com IA (Cursor, Lovable, Bolt), integração com as APIs da OpenAI e do Claude e automações em n8n para triagem de contatos e fluxos internos.',
+        'Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Criação e orquestração de agentes de IA de desenvolvimento, conectados a APIs internas, e prototipação rápida com IA (Cursor, Lovable e Bolt).',
     },
     {
-      periodo: '2026',
-      onde: 'Grupo de Embaixadores Estudantis Google',
-      cargo: 'Embaixador no campus',
-      texto: 'Workshops de IA generativa e do ecossistema Google (Gemini).',
-    },
-    {
-      periodo: 'cursando',
+      periodo: '2023 — 2026',
       onde: 'UNIRP',
-      cargo: 'Bacharelado em Ciência da Computação',
+      cargo: 'Bacharelado em Ciência da Computação (concluído)',
       texto:
         'TCC: Amparo, plataforma com IA para proteção de mulheres, apresentada no XXIII Congresso Científico da UNIRP.',
     },
@@ -259,7 +258,7 @@ export const faq = {
     {
       pergunta: 'Que tipos de projeto você faz?',
       resposta:
-        'Landing pages, sites institucionais, apps, sistemas com API e banco de dados e automações com IA. Do design no Figma até o projeto no ar.',
+        'Landing pages, sites institucionais, apps, sistemas com API e banco de dados e agentes de IA e chatbots. Do design no Figma até o projeto no ar.',
     },
     {
       pergunta: 'Quanto tempo leva um projeto?',

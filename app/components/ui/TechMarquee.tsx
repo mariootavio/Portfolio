@@ -24,7 +24,6 @@ const LOGOS: Record<string, string> = {
   Python: 'python',
   WordPress: 'wordpress',
   Figma: 'figma',
-  Claude: 'claude',
 }
 
 const ITENS = tecnologias
