@@ -13,7 +13,7 @@ import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
 
 const nn = (i: number) => String(i + 1).padStart(2, '0')
 const TEMPO = 6 // s por frente
-/** Símbolo de cada frente (rodada 11): navegador, `</>`, caneta de vetor, grafo, velocímetro. */
+/** Símbolo de cada frente: navegador, `</>`, wireframe com seleção (rodada 12), grafo, velocímetro. */
 const FORMAS = servicos.itens.map((s) => s.forma)
 
 /**

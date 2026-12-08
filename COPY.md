@@ -79,7 +79,7 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 - Rótulo: `Sobre`
 - H2: `EU DESENHO A INTERFACE E ESCREVO O CÓDIGO QUE FAZ ELA FUNCIONAR.`
 - Bio (letra por letra):
-  > Sou formado em Ciência da Computação pela UNIRP e trabalho com tecnologia há 4 anos. Começo pelas pessoas: pesquiso o público, desenho a jornada, faço wireframes e protótipos no Figma e monto design systems pensados para virar código sem retrabalho. Depois desenvolvo a interface, a API e o banco de dados, e coloco no ar. Comecei com sites em WordPress, passei para React e GSAP e hoje também crio e orquestro agentes de IA e chatbots dentro dos produtos.
+  > Sou formado em Ciência da Computação pela UNIRP e trabalho com tecnologia há 4 anos. Começo pelas pessoas: pesquiso o público, desenho a jornada, faço wireframes e protótipos no Figma e monto design systems pensados para virar código sem retrabalho. Depois desenvolvo a interface, a API e o banco de dados, e coloco no ar. Gosto de projetos em que design e código andam juntos: o que eu desenho é o que vai para a tela. Hoje também crio e orquestro agentes de IA e chatbots dentro dos produtos.
 - (Rodada de conteúdo, 08/12: saiu o parágrafo de destaque abaixo da bio.)
 - Ficha técnica (lista de 2 colunas, sem `$ whoami` nem dois-pontos desde 08/12):
   ```
@@ -90,17 +90,12 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
   Idiomas     português (nativo) · inglês (intermediário)
   ```
 - Foto (rodada 10): `assets/sobre/mario.webp` → `public/images/sobre/mario-480.webp` e `mario-960.webp`, alt `Mario Otavio`. **Pendente**; até chegar, placeholder grafite com o monograma `MO_`.
-- Certificações e cursos (rodada 11; abaixo da ficha, um por linha com ponto azul):
-  - `Fundamentos de Programação Web — Rocketseat`
-  - `Intuitive Pixel (UX/UI Design)`
-  - `UX/UI na Área Z — imersão presencial`
-  - `Workshop do Figma ao Framer`
-  - `Workshop DevArt`
-  - `AI Experience Brasil 2026 — participação`
-- Números (contagem):
+- Números (rodada 12: faixa final da seção, em largura total abaixo da bio, da ficha e da foto; 4 colunas no desktop, 2×2 no mobile, com divisores; contam até o valor, o "+" é fixo):
   - `4` anos em tecnologia
-  - `2` empresas desde 2023
-  - `13` projetos no portfólio (calculado de `projetos.ts`)
+  - `+300` projetos entregues
+  - `+20` tecnologias na stack
+  - `+10` cursos e certificações
+- (Rodada 12: as certificações saíram do Sobre e voltaram para o fim da Trajetória, §2.7.)
 
 ### 2.3.1 Faixa cruzada (rodada 4: entre Como eu trabalho e Trajetória)
 - Faixa A (azul): `Design e código na mesma mão`, repetida, separada por um ponto branco
@@ -116,7 +111,7 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
      tags: `WordPress` `Elementor` `React` `GSAP` `Landing pages`
   2. **Desenvolvimento Full-stack** — Sistemas web e apps do front ao back: interfaces em React e TypeScript, apps em React Native, APIs em Node.js, NestJS e Laravel e bancos MySQL e PostgreSQL. Do componente ao endpoint. (`</>`)
      tags: `React` `TypeScript` `React Native` `Node.js` `NestJS` `Laravel` `PostgreSQL`
-  3. **UX/UI Design** — Pesquisa, jornada, wireframe e protótipo no Figma, com design system e componentes pensados para virar código sem retrabalho. (caneta de vetor)
+  3. **UX/UI Design** — Pesquisa, jornada, wireframe e protótipo no Figma, com design system e componentes pensados para virar código sem retrabalho. (wireframe de tela com seleção pontilhada, 4 alças e cursor; rodada 12)
      tags: `Figma` `Design system` `Protótipo` `UX Research` `Framer`
   4. **IA & Automação** — Automatizo processos e crio agentes de IA e chatbots integrados ao produto: atendimento, triagem, fluxos internos e tarefas repetitivas, conectados às APIs e ao banco de dados do sistema. (grafo)
      tags: `Automação de processos` `Agentes de IA` `Chatbots` `Orquestração de agentes` `Integração com APIs`
@@ -152,7 +147,7 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 ### 2.7 Trajetória `#experiencia` (claro)
 - Rótulo: `Trajetória` (rodada 4; antes `Experiência`)
 - Layout (rodada 4): ano gigante preso + blocos. Ordem cronológica crescente, igual à lista abaixo; o ano gigante rola 2023 → 2023 → 2024 → 2025 → 2026 e o contador vai até `05`. Período por extenso (só anos): `2023`, `2023 — 2024`, `2024 — 2025`, `2025 — hoje` (o "atual" vira `hoje`), `2026`. Selo `Atual` só na Prime2B. Chips: os do estágio (`PHP` `Laravel` `MySQL` `WordPress`, do texto dele); no PJ e na Prime2B, as tecnologias de `stack.ts` marcadas com a empresa; nos itens da UNIRP, nenhum. A conclusão tem o link do CV.
-- H2 (rodada 11): `Trajetória` (caixa alta pelo estilo). Texto: `Uma caminhada construída aos poucos.` Sem lista de tecnologias nem agentes de IA no cabeçalho. O rótulo continua `Trajetória`.
+- Headline (rodada 12, `h2-secao`): `Uma caminhada construída aos poucos.` (saiu o H2 `Trajetória`; o rótulo continua `Trajetória`). Subheadline: `Da faculdade ao mercado, cada etapa somou algo ao que eu entrego hoje.`
 - Itens (rodada 11; ordem cronológica, é a ordem da tela):
   1. `2023` · **Início do Bacharelado** · UNIRP — Centro Universitário de São José do Rio Preto
      Comecei a graduação em Ciência da Computação na UNIRP, o Centro Universitário de São José do Rio Preto. Foi o início da jornada: lógica, algoritmos e as primeiras linhas de código que viraram profissão.
@@ -164,7 +159,14 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
      Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Criação e orquestração de agentes de IA de desenvolvimento, conectados a APIs internas, e prototipação rápida com IA (Cursor, Lovable e Bolt).
   5. `2026` · **Conclusão do Bacharelado** · UNIRP — Centro Universitário de São José do Rio Preto
      Conclusão da graduação em Ciência da Computação. Quatro anos de base em computação que hoje sustentam cada projeto, do design ao código.
-- Sem TCC e sem certificações na Trajetória (rodada 11; as certificações foram para o Sobre, §2.3).
+- Sem TCC na Trajetória.
+- Certificações e cursos (rodada 12: no fim da Trajetória, depois de "Conclusão do Bacharelado"; 2 colunas no desktop, 1 no mobile, ponto azul):
+  - `Fundamentos de Programação Web — Rocketseat`
+  - `Intuitive Pixel (UX/UI Design)`
+  - `UX/UI na Área Z — imersão presencial`
+  - `Workshop do Figma ao Framer`
+  - `Workshop DevArt`
+  - `AI Experience Brasil 2026 — participação`
 - Link: `Baixar CV completo (PDF)`
 
 ### 2.7.1 Perguntas frequentes `#perguntas` (escuro, rodada 8; em formato de conversa desde a rodada 9, mesmos textos)

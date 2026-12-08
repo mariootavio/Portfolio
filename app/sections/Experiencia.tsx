@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { Download } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SectionLabel } from '~/components/ui/SectionLabel'
 import { ThemeSection } from '~/components/ui/ThemeSection'
 import { experiencia } from '~/content/copy'
@@ -171,6 +171,22 @@ export function Experiencia({ virada }: { virada?: boolean }) {
     { scope: raiz },
   )
 
+  // Entrada das certificações: fade + y, uma vez (data-visto + CSS).
+  useEffect(() => {
+    const el = raiz.current?.querySelector<HTMLElement>('[data-certificacoes]')
+    if (!el) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        el.setAttribute('data-visto', '')
+        io.disconnect()
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   const b = BLOCOS[ativo]
 
   return (
@@ -186,10 +202,12 @@ export function Experiencia({ virada }: { virada?: boolean }) {
         {/* Coluna presa (desktop) */}
         <div className="col-span-12 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
           <SectionLabel rotulo={experiencia.rotulo} />
-          <h2 id="experiencia-titulo" className="mt-6 h2-secao">
+          {/* Rodada 12: headline no lugar do H2 "Trajetória" (o rótulo fica) e a subheadline. A
+              headline pode ocupar a coluna 6 (o vão antes dos blocos) para ficar em menos linhas. */}
+          <h2 id="experiencia-titulo" className="mt-6 h2-secao text-balance lg:w-[calc(120%+4px)]">
             {experiencia.h2}
           </h2>
-          <p className="mt-6 max-w-[40ch] text-lg text-chumbo">{experiencia.texto}</p>
+          <p className="mt-8 max-w-[40ch] text-lg text-texto-2">{experiencia.texto}</p>
           <div data-ano-fixo aria-hidden className="mt-10 hidden lg:block">
             <div className="font-display text-[min(16vw,15rem)] font-extrabold [font-stretch:62%] tabular-nums">
               <Ano valor={BLOCOS[0].ano} className="ano-cheio" />
@@ -265,6 +283,24 @@ export function Experiencia({ virada }: { virada?: boolean }) {
               )}
             </li>
           ))}
+          {/* Rodada 12: certificações e cursos no fim, depois da conclusão do bacharelado. Mesma
+              coluna e recuo dos blocos (não entram na conta do bloco ativo). Entra uma vez. */}
+          <li data-certificacoes className="entra-y lg:pt-4 lg:pl-8">
+            <h3 className="text-xl leading-tight font-semibold">
+              {experiencia.certificacoesTitulo}
+            </h3>
+            <ul className="mt-5 grid gap-x-8 gap-y-3 md:grid-cols-2">
+              {experiencia.certificacoes.map((c) => (
+                <li key={c} className="flex items-baseline gap-3 font-sans text-sm text-texto-2">
+                  <span
+                    aria-hidden
+                    className="size-1.5 shrink-0 translate-y-[-2px] rounded-full bg-azul"
+                  />
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </li>
         </ol>
       </div>
     </ThemeSection>

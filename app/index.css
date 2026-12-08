@@ -852,14 +852,17 @@ html[data-boot] header [data-logo] {
   }
 }
 
-/* Foto do Sobre (rodada 10): fade + y 24px uma vez ao entrar (data-visto); sem paralaxe. */
+/* Foto do Sobre (rodada 10) e certificações da Trajetória (rodada 12, .entra-y): fade + y 24px
+   uma vez ao entrar (data-visto); sem paralaxe. */
 @media (prefers-reduced-motion: no-preference) {
-  .foto-entra {
+  .foto-entra,
+  .entra-y {
     transition:
       opacity 0.8s ease,
       transform 0.8s var(--ease-out-expo);
   }
-  .foto-entra:not([data-visto]) {
+  .foto-entra:not([data-visto]),
+  .entra-y:not([data-visto]) {
     opacity: 0;
     transform: translateY(24px);
   }

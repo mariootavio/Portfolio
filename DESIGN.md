@@ -12,6 +12,8 @@
 >
 > **Rodada 9 (08/12):** Perguntas frequentes em formato de conversa (pergunta em balão #16191f à esquerda; resposta em balão azul 10% à direita, recuada até a coluna 4, com avatar `MO_` de 32px; "digitando" de 450ms; símbolo de pontos ao fundo: "?" → três pontos → balão de fala). Ano da Trajetória sempre preenchido em azul. Todo CTA/link de WhatsApp com o ícone `bi-whatsapp` (Bootstrap Icons) à esquerda do rótulo, 16px (18px nos botões grandes). Nenhuma linha entre seções.
 >
+> **Rodada 12 (08/12):** símbolo do UX/UI virou um wireframe de tela com seleção pontilhada, 4 alças e cursor; Trajetória abre com a headline "Uma caminhada construída aos poucos." + subheadline e termina com as certificações (2 colunas); Sobre com os 4 big numbers de volta na faixa final, em largura total.
+>
 > **Rodada 11 (08/12):** roda do hero toda em preto e branco (cor e subida só no card sob o mouse/foco); O que eu faço com 5 frentes (símbolos novos: navegador e caneta de vetor) e altura constante; FAQ começa fechado; certificações no Sobre; Trajetória com cabeçalho novo; páginas recalculam o ScrollTrigger quando a altura muda (pins sem salto).
 >
 > **Rodada 10 (08/12):** o Sobre perdeu as 12 linhas verticais (a exceção `linhas` saiu do `ThemeSection`): fundo preto liso, como as outras seções escuras da home; 2 colunas no desktop (bio, ficha e números nas col 1–7; foto 4:5 nas col 8–12, raio 20, borda 1px branca 10%; placeholder #16191f com o `MO_` até a foto chegar). **Footer sem topo arredondado**: a emenda com o banner azul é reta (exceção `FOOTER_RETO` em `lib/viradas.ts`). Roda do hero girando só em CSS, em velocidade constante (sem desacelerar no hover). CTA: brilho azul atrás das frases desligado em teste (`BRILHO_CTA`).

@@ -2,7 +2,8 @@
  * Formas dos símbolos de pontos (DotSymbol de #servicos e de #perguntas, e as imagens estáticas do
  * CTA final). 0–3: frentes de "O que eu faço" (`</>`, janela + cursor, grafo, velocímetro); 4–6
  * (rodada 9, FAQ): "?", três pontos e balão de fala; 7–8 (rodada 11, O que eu faço com 5 frentes):
- * navegador (barra com 3 pontos e blocos de conteúdo) e caneta de vetor (bézier com 2 alças).
+ * navegador (barra com 3 pontos e blocos de conteúdo) e, desde a rodada 12, wireframe de tela com
+ * seleção pontilhada, 4 alças e cursor de seta (UX/UI; antes era a caneta de vetor).
  * Separado do componente para o fast refresh (arquivo de componente só exporta componentes).
  */
 const LADO = 400 // canvas de rascunho das formas
@@ -109,32 +110,49 @@ function desenharForma(g: CanvasRenderingContext2D, i: number) {
     g.fillRect(54 * u, 53 * u, 18 * u, 6 * u)
     g.fillRect(22 * u, 66 * u, 56 * u, 6 * u)
   } else if (i === 8) {
-    // Caneta de vetor: curva bézier com 2 alças (linhas finas até os pontos de controle).
-    g.lineWidth = 6 * u
+    // Rodada 12 (UX/UI): interface sendo desenhada. Wireframe de tela (moldura, bloco de imagem e
+    // 3 linhas de texto), caixa de seleção pontilhada em volta do bloco com 4 alças e um cursor de
+    // seta. Sem a barra de 3 pontos do navegador (forma 7).
+    // A seleção fica longe da borda de cima da moldura (senão os traços viravam uma "barra").
+    g.lineWidth = 5 * u
     g.beginPath()
-    g.moveTo(14 * u, 74 * u)
-    g.bezierCurveTo(26 * u, 22 * u, 74 * u, 22 * u, 86 * u, 74 * u)
+    g.roundRect(10 * u, 8 * u, 60 * u, 78 * u, 6 * u)
     g.stroke()
+    g.fillRect(23 * u, 31 * u, 34 * u, 14 * u)
+    g.lineWidth = 4 * u
+    g.beginPath()
+    g.moveTo(20 * u, 62 * u)
+    g.lineTo(60 * u, 62 * u)
+    g.moveTo(20 * u, 70 * u)
+    g.lineTo(52 * u, 70 * u)
+    g.moveTo(20 * u, 78 * u)
+    g.lineTo(42 * u, 78 * u)
+    g.stroke()
+    // Seleção pontilhada em volta do bloco de imagem, com as 4 alças.
     g.lineWidth = 3 * u
+    g.setLineDash([4 * u, 5 * u])
     g.beginPath()
-    g.moveTo(14 * u, 74 * u)
-    g.lineTo(26 * u, 22 * u)
-    g.moveTo(86 * u, 74 * u)
-    g.lineTo(74 * u, 22 * u)
+    g.rect(16 * u, 24 * u, 48 * u, 28 * u)
     g.stroke()
+    g.setLineDash([])
     for (const [x, y] of [
-      [26, 22],
-      [74, 22],
-    ]) {
-      g.beginPath()
-      g.arc(x * u, y * u, 6 * u, 0, Math.PI * 2)
-      g.fill()
-    }
-    for (const [x, y] of [
-      [14, 74],
-      [86, 74],
+      [16, 24],
+      [64, 24],
+      [16, 52],
+      [64, 52],
     ])
-      g.fillRect((x - 6) * u, (y - 6) * u, 12 * u, 12 * u)
+      g.fillRect((x - 4.5) * u, (y - 4.5) * u, 9 * u, 9 * u)
+    // Cursor de seta, por cima do canto da seleção.
+    g.beginPath()
+    g.moveTo(62 * u, 56 * u)
+    g.lineTo(62 * u, 90 * u)
+    g.lineTo(70 * u, 82 * u)
+    g.lineTo(76 * u, 95 * u)
+    g.lineTo(82 * u, 92 * u)
+    g.lineTo(76 * u, 79 * u)
+    g.lineTo(87 * u, 79 * u)
+    g.closePath()
+    g.fill()
   } else if (i === 6) {
     // Balão de fala com duas linhas de texto.
     g.lineWidth = 7 * u

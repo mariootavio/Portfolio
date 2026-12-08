@@ -82,17 +82,7 @@ export const fraseResumo = 'Do layout no Figma ao deploy: interface, API e banco
 export const sobre = {
   rotulo: 'Sobre',
   h2: 'EU DESENHO A INTERFACE E ESCREVO O CÓDIGO QUE FAZ ELA FUNCIONAR.',
-  bio: 'Sou formado em Ciência da Computação pela UNIRP e trabalho com tecnologia há 4 anos. Começo pelas pessoas: pesquiso o público, desenho a jornada, faço wireframes e protótipos no Figma e monto design systems pensados para virar código sem retrabalho. Depois desenvolvo a interface, a API e o banco de dados, e coloco no ar. Comecei com sites em WordPress, passei para React e GSAP e hoje também crio e orquestro agentes de IA e chatbots dentro dos produtos.',
-  /** Rodada 11: certificações e cursos (vieram da Trajetória), abaixo da ficha. */
-  certificacoesTitulo: 'Certificações e cursos',
-  certificacoes: [
-    'Fundamentos de Programação Web — Rocketseat',
-    'Intuitive Pixel (UX/UI Design)',
-    'UX/UI na Área Z — imersão presencial',
-    'Workshop do Figma ao Framer',
-    'Workshop DevArt',
-    'AI Experience Brasil 2026 — participação',
-  ],
+  bio: 'Sou formado em Ciência da Computação pela UNIRP e trabalho com tecnologia há 4 anos. Começo pelas pessoas: pesquiso o público, desenho a jornada, faço wireframes e protótipos no Figma e monto design systems pensados para virar código sem retrabalho. Depois desenvolvo a interface, a API e o banco de dados, e coloco no ar. Gosto de projetos em que design e código andam juntos: o que eu desenho é o que vai para a tela. Hoje também crio e orquestro agentes de IA e chatbots dentro dos produtos.',
   ficha: [
     ['Local', 'São José do Rio Preto, SP'],
     ['Formação', 'Ciência da Computação · UNIRP (formado em 2026)'],
@@ -102,10 +92,12 @@ export const sobre = {
   ] as const,
   /** Rodada 10: `base` + `-480.webp` / `-960.webp` (FotoSobre). A foto ainda não chegou. */
   foto: { base: '/images/sobre/mario', alt: 'Mario Otavio' },
-  numeros: (totalProjetos: number) => [
-    { valor: 4, rotulo: 'anos em tecnologia' },
-    { valor: 2, rotulo: 'empresas desde 2023' },
-    { valor: totalProjetos, rotulo: 'projetos no portfólio' },
+  /** Rodada 12: 4 big numbers na faixa final (números do Mario); o "+" é fixo e não conta. */
+  numeros: [
+    { valor: 4, prefixo: '', rotulo: 'anos em tecnologia' },
+    { valor: 300, prefixo: '+', rotulo: 'projetos entregues' },
+    { valor: 20, prefixo: '+', rotulo: 'tecnologias na stack' },
+    { valor: 10, prefixo: '+', rotulo: 'cursos e certificações' },
   ],
 } as const
 
@@ -218,9 +210,9 @@ export const experiencia = {
   rotulo: 'Trajetória',
   /** Período por extenso: o "atual" vira "hoje". */
   hoje: 'hoje',
-  /** Rodada 11: cabeçalho sem lista de tecnologias nem agentes de IA. */
-  h2: 'Trajetória',
-  texto: 'Uma caminhada construída aos poucos.',
+  /** Rodada 12: sem o H2 "Trajetória" (o rótulo fica); headline + subheadline. */
+  h2: 'Uma caminhada construída aos poucos.',
+  texto: 'Da faculdade ao mercado, cada etapa somou algo ao que eu entrego hoje.',
   /**
    * Ordem cronológica crescente (rodada 11): é a ordem da tela. `ano` é o ano do ano gigante;
    * `atual` marca o selo "Atual"; `formacao` é a conclusão (com o link do CV); `chips` fixa as
@@ -273,7 +265,16 @@ export const experiencia = {
       formacao: true,
     },
   ],
-  /** Rodada 11: as certificações saíram da Trajetória e foram para o Sobre (`sobre.certificacoes`). */
+  /** Rodada 12: certificações e cursos de volta à Trajetória, depois da conclusão do bacharelado. */
+  certificacoesTitulo: 'Certificações e cursos',
+  certificacoes: [
+    'Fundamentos de Programação Web — Rocketseat',
+    'Intuitive Pixel (UX/UI Design)',
+    'UX/UI na Área Z — imersão presencial',
+    'Workshop do Figma ao Framer',
+    'Workshop DevArt',
+    'AI Experience Brasil 2026 — participação',
+  ],
   atual: 'Atual',
   cv: 'Baixar CV completo (PDF)',
 } as const
