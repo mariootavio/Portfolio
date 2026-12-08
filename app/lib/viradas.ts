@@ -16,5 +16,15 @@ export const temVirada = (anterior: TemaSecao | undefined, atual: TemaSecao) =>
 /** Classes da virada: sobe sobre a anterior (que aparece nos cantos) com o topo arredondado. */
 export const VIRADA = 'relative z-10 -mt-7 rounded-t-[28px] md:-mt-12 md:rounded-t-section'
 
+/**
+ * Exceção (rodada 10, pedido do Mario): o footer nunca arredonda. A emenda com o fim da página (o
+ * banner azul na home e em /projetos) fica reta, com a faixa xadrez encostando reta.
+ */
+export const FOOTER_RETO = true
+
+/** Virada do footer: a regra geral, a menos que a exceção `FOOTER_RETO` esteja ligada. */
+export const viradaFooter = (temaFim: Tema | undefined) =>
+  !FOOTER_RETO && temVirada(temaFim ? { entra: temaFim } : undefined, { entra: 'escuro' })
+
 /** Fim de página (para o footer decidir a virada dele): o `handle.temaFim` da rota. */
 export type HandleRota = { temaFim?: Tema }

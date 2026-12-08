@@ -4,7 +4,8 @@ import { Button } from '~/components/ui/Button'
 import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
 import { fechamento } from '~/content/copy'
 import { MSG, wa } from '~/lib/config'
-import { gsap, useGSAP } from '~/lib/gsap'
+import { gsap } from '~/lib/gsap'
+import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
 import { registrarLoop } from '~/lib/loop'
 import { VIRADA } from '~/lib/viradas'
 import { FechamentoFundo } from './FechamentoFundo'
@@ -66,7 +67,7 @@ function relativo(el: HTMLElement, raiz: HTMLElement) {
 export function Fechamento({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
 
-  useGSAP(
+  useGSAPOcioso(
     () => {
       const mm = gsap.matchMedia()
       mm.add(
@@ -87,7 +88,8 @@ export function Fechamento({ virada }: { virada?: boolean }) {
           const flutua = q('[data-flutua]') as HTMLElement[]
           const simbolos = () => q('[data-simbolo]') as HTMLElement[]
           const assets = q('[data-asset]') as HTMLElement[]
-          const brilho = q('[data-brilho]')[0]
+          // O brilho pode estar desligado (BRILHO_CTA, rodada 10): sem ele, o tween vai num objeto vazio.
+          const brilho = q('[data-brilho]')[0] ?? {}
 
           // Geometria medida no refresh (offsets ignoram transforms; nada é lido por quadro).
           let W = 0

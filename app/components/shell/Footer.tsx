@@ -4,7 +4,8 @@ import { Link } from 'react-router'
 import { contato, fraseResumo, rodape } from '~/content/copy'
 import { destaques } from '~/content/projetos'
 import { EMAIL, GITHUB, LINKEDIN, MSG, wa } from '~/lib/config'
-import { getLenis, gsap, MQ, ScrollTrigger, useGSAP } from '~/lib/gsap'
+import { getLenis, gsap, MQ, ScrollTrigger } from '~/lib/gsap'
+import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
 import { registrarLoop } from '~/lib/loop'
 import { VIRADA } from '~/lib/viradas'
 import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
@@ -69,7 +70,7 @@ function Coluna({ titulo, children }: { titulo: string; children: ReactNode }) {
 export function Footer({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
 
-  useGSAP(
+  useGSAPOcioso(
     () => {
       const el = raiz.current!
       const q = gsap.utils.selector(el)

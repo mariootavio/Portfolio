@@ -5,7 +5,8 @@ import { SectionLabel } from '~/components/ui/SectionLabel'
 import { ThemeSection } from '~/components/ui/ThemeSection'
 import { processo } from '~/content/copy'
 import { MSG, wa } from '~/lib/config'
-import { gsap, MQ, useGSAP } from '~/lib/gsap'
+import { gsap, MQ } from '~/lib/gsap'
+import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
 
 const nn = (i: number) => String(i + 1).padStart(2, '0')
 
@@ -20,7 +21,7 @@ const nn = (i: number) => String(i + 1).padStart(2, '0')
 export function Processo({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
 
-  useGSAP(
+  useGSAPOcioso(
     () => {
       const linha = raiz.current!.querySelector<HTMLElement>('[data-linha-tempo]')!
       const trilho = linha.querySelector<HTMLElement>('[data-trilho]')!

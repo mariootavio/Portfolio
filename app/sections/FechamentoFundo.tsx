@@ -142,6 +142,12 @@ const SIMBOLOS: {
   { forma: 3, cor: '#2b59ff', lado: 260, pos: 'bottom-[-4%] right-[-2%]', mobile: true },
 ]
 
+/**
+ * Rodada 10 (teste a aprovar): sem o brilho azul radial (e a pulsação) atrás das frases; o fundo
+ * fica preto liso. Para voltar, troque para `true`.
+ */
+const BRILHO_CTA = false
+
 export function Pilula({ nome, className }: { nome: string; className?: string }) {
   return (
     <span
@@ -175,12 +181,14 @@ export function FechamentoFundo() {
 
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-clip">
-      <div
-        data-brilho
-        className="absolute top-1/2 left-1/2 size-[60vw] -translate-x-1/2 -translate-y-1/2 max-md:size-[110vw]"
-      >
-        <div className="brilho-pulsa size-full rounded-full bg-[radial-gradient(circle,rgb(43_89_255/0.18),transparent_65%)]" />
-      </div>
+      {BRILHO_CTA && (
+        <div
+          data-brilho
+          className="absolute top-1/2 left-1/2 size-[60vw] -translate-x-1/2 -translate-y-1/2 max-md:size-[110vw]"
+        >
+          <div className="brilho-pulsa size-full rounded-full bg-[radial-gradient(circle,rgb(43_89_255/0.18),transparent_65%)]" />
+        </div>
+      )}
 
       {simbolos.map((src, i) => {
         const s = SIMBOLOS[i]

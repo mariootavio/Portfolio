@@ -8,7 +8,8 @@ import { servicos } from '~/content/copy'
 import { MSG, wa } from '~/lib/config'
 import { VIRADA } from '~/lib/viradas'
 import { initAppear } from '~/lib/appear'
-import { gsap, useGSAP } from '~/lib/gsap'
+import { gsap } from '~/lib/gsap'
+import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
 
 const nn = (i: number) => String(i + 1).padStart(2, '0')
 const TEMPO = 6 // s por frente
@@ -48,7 +49,7 @@ export function Servicos({ virada }: { virada?: boolean }) {
 
   const proximo = () => setAtivo((i) => (i + 1) % servicos.itens.length)
 
-  useGSAP(
+  useGSAPOcioso(
     () => {
       const q = gsap.utils.selector(raiz)
       const mm = gsap.matchMedia()

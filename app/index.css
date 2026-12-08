@@ -520,33 +520,6 @@ html[data-boot] header [data-logo] {
   }
 }
 
-/* Linhas da grade que descem ao entrar (Sobre, 08/12): CSS puro, uma vez (`data-visto`). */
-.grade-desenha {
-  --grade-cor: var(--color-linha-clara);
-}
-[data-theme='escuro'] .grade-desenha {
-  --grade-cor: #16191f;
-}
-.grade-desenha span {
-  border-left-color: var(--grade-cor);
-}
-@media (max-width: 767.98px) {
-  .grade-desenha span:nth-child(3n + 2),
-  .grade-desenha span:nth-child(3n + 3) {
-    border-left-color: transparent;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .grade-desenha span {
-    transform-origin: top;
-    transition: transform 1.2s var(--ease-out-expo);
-    transition-delay: calc(var(--i) * 40ms);
-  }
-  .grade-desenha:not([data-visto]) span {
-    transform: scaleY(0);
-  }
-}
-
 /* Rótulo de seção em pílula (08/12): ponto azul com anel pulsando (2.4s, só CSS). Entra com fade
    + y 8px quando chega na tela (`data-visto`, posto pelo SectionLabel). */
 .rotulo-pilula {
@@ -874,5 +847,39 @@ html[data-boot] header [data-logo] {
   .roda-card .roda-realce,
   .roda-card .roda-apaga {
     transition: none;
+  }
+}
+
+/* Foto do Sobre (rodada 10): fade + y 24px uma vez ao entrar (data-visto); sem paralaxe. */
+@media (prefers-reduced-motion: no-preference) {
+  .foto-entra {
+    transition:
+      opacity 0.8s ease,
+      transform 0.8s var(--ease-out-expo);
+  }
+  .foto-entra:not([data-visto]) {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* Roda do hero (rodada 10): giro só em CSS, velocidade constante (9°/s = 40s por volta), sem JS
+   por quadro. Para fora da tela, com a aba oculta, antes da intro, com foco num card (teclado) e
+   durante o arrasto. Movimento reduzido: parada. will-change só neste contêiner. */
+@keyframes roda-gira {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+.roda-giro {
+  will-change: transform;
+  animation: roda-gira 40s linear infinite;
+}
+.roda:is([data-espera], [data-fora], [data-oculta], [data-foco], [data-arrastando]) .roda-giro {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .roda-giro {
+    animation: none;
   }
 }

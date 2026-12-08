@@ -1,26 +1,25 @@
 import { useRef } from 'react'
-import { Bracketed } from '~/components/ui/Bracketed'
+import { FotoSobre } from '~/components/ui/FotoSobre'
 import { SectionLabel } from '~/components/ui/SectionLabel'
 import { ThemeSection } from '~/components/ui/ThemeSection'
 import { sobre } from '~/content/copy'
 import { projetos } from '~/content/projetos'
 import { initAppear } from '~/lib/appear'
-import { gsap, SplitText, useGSAP } from '~/lib/gsap'
-
-/** A foto do Sobre entra depois (COPY §2.3). Quando `public/images/eu/sobre.webp` existir, troque
- *  para `true`: ela aparece em `Bracketed` acima da ficha. */
-const TEM_FOTO = false
+import { gsap, SplitText } from '~/lib/gsap'
+import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
 
 const NUMEROS = sobre.numeros(projetos.length)
 
 /**
  * Sobre `#sobre` (prompt 05; DESIGN §7 Letra por letra, Contagem, Scramble; COPY §2.3).
  * Sem JS ou com movimento reduzido, tudo aparece pronto: os estados iniciais vêm do GSAP.
+ * Rodada 10: fundo preto liso (saíram as 12 linhas); desktop em 2 colunas: bio, ficha e números nas
+ * col 1–7 e a foto (FotoSobre) nas col 8–12. Mobile: bio, foto (até 420px), ficha e números.
  */
 export function Sobre({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
 
-  useGSAP(
+  useGSAPOcioso(
     () => {
       const q = gsap.utils.selector(raiz)
       const mm = gsap.matchMedia()
@@ -28,25 +27,38 @@ export function Sobre({ virada }: { virada?: boolean }) {
         initAppear(raiz.current!)
 
         // Bio letra por letra, presa ao scroll. Anima o alfa da cor (não `opacity`): o resultado é
-        // o mesmo num texto de uma cor só, sem criar um nó de efeito por letra (com `opacity` cada
-        // quadro da rolagem recompunha centenas de camadas de pintura).
+        // o mesmo num texto de uma cor só, sem criar um nó de efeito por letra.
+        // Rodada 10: um único tween de progresso (0 → 1, scrub) no lugar de ~430 tweens de cor.
+        // Mesma curva de antes (0.02 entre letras, 0.5 por letra, linear, de 15% a 100%); a cor só
+        // é escrita nas letras cujo alfa mudou (no máximo ~25 por quadro, a "janela" que acende).
         const bio = q('[data-bio]')[0]
         const split = SplitText.create(bio, { type: 'words,chars', aria: 'none' })
+        const letras = split.chars as HTMLElement[]
         const rgb =
           getComputedStyle(bio)
             .color.match(/[\d.]+/g)
             ?.slice(0, 3)
             .join(', ') ?? '255, 255, 255'
-        gsap.fromTo(
-          split.chars,
-          { color: `rgba(${rgb}, 0.15)` },
-          {
-            color: `rgba(${rgb}, 1)`,
-            ease: 'none',
-            stagger: 0.02,
-            scrollTrigger: { trigger: bio, start: 'top 75%', end: 'bottom 60%', scrub: true },
-          },
-        )
+        const T = 0.02 * (letras.length - 1) + 0.5
+        const atual = new Int16Array(letras.length).fill(-1)
+        const pintar = (p: number) => {
+          const x = p * T
+          for (let i = 0; i < letras.length; i++) {
+            const local = Math.min(1, Math.max(0, (x - 0.02 * i) / 0.5))
+            const a = Math.round((0.15 + 0.85 * local) * 100)
+            if (a === atual[i]) continue
+            atual[i] = a
+            letras[i].style.color = `rgba(${rgb}, ${a / 100})`
+          }
+        }
+        pintar(0)
+        const prog = { p: 0 }
+        gsap.to(prog, {
+          p: 1,
+          ease: 'none',
+          onUpdate: () => pintar(prog.p),
+          scrollTrigger: { trigger: bio, start: 'top 75%', end: 'bottom 60%', scrub: true },
+        })
 
         // Números contam de 0 ao entrar, uma vez. Anos (2026) não contam: ficam estáticos.
         q('[data-numero]').forEach((el) => {
@@ -76,7 +88,7 @@ export function Sobre({ virada }: { virada?: boolean }) {
     <ThemeSection
       ref={raiz}
       tema="escuro"
-      fundo="linhas"
+      fundo="liso"
       virada={virada}
       id="sobre"
       aria-labelledby="sobre-titulo"
@@ -89,8 +101,8 @@ export function Sobre({ virada }: { virada?: boolean }) {
         </h2>
       </div>
 
-      <div className="mt-12 grid grid-cols-12 gap-x-4 gap-y-12 md:mt-16 md:gap-x-6">
-        <div className="col-span-12 lg:col-span-7">
+      <div className="mt-12 grid grid-cols-12 gap-x-4 gap-y-10 md:mt-16 md:gap-x-6 lg:gap-y-12">
+        <div className="col-span-12 lg:col-span-7 lg:row-start-1">
           <p
             data-bio
             aria-hidden
@@ -102,50 +114,34 @@ export function Sobre({ virada }: { virada?: boolean }) {
           <p className="sr-only">{sobre.bio}</p>
         </div>
 
-        <div className="col-span-12 flex flex-col gap-10 md:col-span-8 lg:col-span-4 lg:col-start-9">
-          {TEM_FOTO && (
-            <Bracketed legenda="Mario Otavio" className="mx-2">
-              <img
-                src={sobre.foto.src}
-                alt={sobre.foto.alt}
-                width={800}
-                height={1000}
-                loading="lazy"
-                decoding="async"
-                className="aspect-4/5 w-full rounded-media object-cover"
-              />
-            </Bracketed>
-          )}
+        {/* Foto: col 8–12 ao lado do texto; no mobile, entre a bio e a ficha (até 420px). */}
+        <FotoSobre className="col-span-12 w-full max-w-[420px] lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1 lg:max-w-none lg:self-start" />
 
-          <div
-            data-appear
-            className="rounded-card border border-linha-escura bg-grafite p-5 md:p-6"
-          >
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-3 text-[15px] leading-snug">
-              {sobre.ficha.map(([chave, valor]) => (
-                <div key={chave} className="contents">
-                  <dt className="text-nevoa">{chave}</dt>
-                  <dd className="break-words text-branco">{valor}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+        <div
+          data-appear
+          className="col-span-12 rounded-card border border-linha-escura bg-grafite p-5 md:p-6 lg:col-span-7 lg:row-start-2"
+        >
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-3 text-[15px] leading-snug">
+            {sobre.ficha.map(([chave, valor]) => (
+              <div key={chave} className="contents">
+                <dt className="text-nevoa">{chave}</dt>
+                <dd className="break-words text-branco">{valor}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-      </div>
 
-      <ul className="mt-16 grid grid-cols-12 gap-x-4 gap-y-10 md:mt-24 md:gap-x-6">
-        {NUMEROS.map((n) => (
-          <li
-            key={n.rotulo}
-            className="col-span-6 flex flex-col gap-4 border-l border-linha pl-4 md:col-span-4 md:pl-5"
-          >
-            <span data-numero={n.valor} className="numero tabular-nums">
-              {n.valor}
-            </span>
-            <span className="label text-texto-2">{n.rotulo}</span>
-          </li>
-        ))}
-      </ul>
+        <ul className="col-span-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:col-span-7 lg:row-start-3">
+          {NUMEROS.map((n) => (
+            <li key={n.rotulo} className="flex flex-col gap-4 border-l border-linha pl-4 md:pl-5">
+              <span data-numero={n.valor} className="numero tabular-nums">
+                {n.valor}
+              </span>
+              <span className="label text-texto-2">{n.rotulo}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </ThemeSection>
   )
 }

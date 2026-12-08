@@ -3,7 +3,7 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { Color, type ShaderMaterial } from 'three'
-import { gsap, ScrollTrigger } from '~/lib/gsap'
+import { registrarLoop } from '~/lib/loop'
 
 /**
  * DitherField (DESIGN §6.14): o único 3D do site. Um plano em tela cheia com shader que desenha
@@ -106,21 +106,11 @@ function Campo({ alvo, interativo, parado, escala = 1 }: Omit<Props, 'aoCriar'>)
     invalidate()
   }, [size, viewport.dpr, invalidate])
 
-  // Ticker do GSAP → invalidate, só enquanto o alvo está na tela.
+  // Loop único (`lib/loop.ts`, rodada 10) → invalidate, só enquanto o alvo está na tela.
   useEffect(() => {
     const el = alvo.current
     if (!el) return
-    let visivel = true
-    const tick = () => {
-      if (visivel) invalidate()
-    }
-    gsap.ticker.add(tick)
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: 'top bottom',
-      end: 'bottom top',
-      onToggle: (self) => (visivel = self.isActive),
-    })
+    const parar = registrarLoop(el, () => invalidate())
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect()
       mouse.current.tx = e.clientX - r.left
@@ -134,8 +124,7 @@ function Campo({ alvo, interativo, parado, escala = 1 }: Omit<Props, 'aoCriar'>)
       el.addEventListener('pointerleave', onLeave)
     }
     return () => {
-      gsap.ticker.remove(tick)
-      st.kill()
+      parar()
       el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerleave', onLeave)
     }

@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { useMatches } from 'react-router'
 import { consoleEasterEgg } from '~/content/copy'
 import { startSmoothScroll } from '~/lib/gsap'
-import { temVirada, type HandleRota } from '~/lib/viradas'
+import { viradaFooter, type HandleRota } from '~/lib/viradas'
 import { CommandPalette } from './CommandPalette'
 import { Cursor } from './Cursor'
 import { Footer } from './Footer'
@@ -44,7 +44,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <SkipLink />
       <Header />
       {children}
-      <Footer virada={temVirada({ entra: temaFim }, { entra: 'escuro' })} />
+      <Footer virada={viradaFooter(temaFim)} />
       <Cursor />
       <CommandPalette />
       <PageTransition />

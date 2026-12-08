@@ -1,7 +1,8 @@
 import { Fragment, useRef } from 'react'
 import { faixa } from '~/content/copy'
 import clsx from 'clsx'
-import { gsap, useGSAP } from '~/lib/gsap'
+import { gsap } from '~/lib/gsap'
+import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
 import { registrarLoop } from '~/lib/loop'
 import { VIRADA } from '~/lib/viradas'
 
@@ -26,7 +27,7 @@ const REPETICOES = 4 // por metade (a outra metade é a cópia que fecha o loop)
 export function Faixa({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
 
-  useGSAP(
+  useGSAPOcioso(
     () => {
       const el = raiz.current!
       const mm = gsap.matchMedia()

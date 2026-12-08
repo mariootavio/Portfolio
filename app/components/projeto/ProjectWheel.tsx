@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { hero } from '~/content/copy'
 import { projetos } from '~/content/projetos'
-import { gsap, prefersReducedMotion, ScrollTrigger } from '~/lib/gsap'
+import { prefersReducedMotion } from '~/lib/gsap'
 import { introStart } from '~/lib/intro'
 
 /** Só as landing pages giram no hero (pedido do Mario em 07/12: sem os apps de celular). */
@@ -19,38 +19,60 @@ const FATOR_R = {
   desktop: 1.1 / (2 * Math.sin((PASSO * Math.PI) / 360)),
   mobile: 0.95 / (2 * Math.sin((PASSO * Math.PI) / 360)),
 }
-const VEL = 9 // °/s (DESIGN §7 Roda contínua)
+/** Uma volta em 40s (9°/s, DESIGN §7 Roda contínua): o mesmo valor do `@keyframes roda-gira`. */
+const VOLTA_MS = 40_000
 const LIMITE_ARRASTO = 6 // px antes de virar arrasto (o clique no card continua valendo)
 /** Ângulo (graus a partir do topo) além do qual um card aceso já saiu do arco visível. */
 const ARCO_VISIVEL = 70
+/** Cards que começam no arco visível (carregam primeiro); o resto carrega no ocioso. */
+const VISIVEL_NO_INICIO = (i: number) => {
+  const a = Math.min(i, N - i) * PASSO
+  return a <= ARCO_VISIVEL + PASSO
+}
 const MQ_FINO = '(hover: hover) and (pointer: fine)'
-const indiceNoTopo = (rot: number) => ((Math.round(-rot / PASSO) % N) + N) % N
-/** Rotação equivalente a `alvo` (mod 360) mais perto de `atual`. */
-const maisPerto = (atual: number, alvo: number) => alvo + Math.round((atual - alvo) / 360) * 360
+const mod = (v: number, m: number) => ((v % m) + m) % m
 
 /**
- * Roda do hero (DESIGN §6.6 e §7): os 13 projetos num círculo cujo centro fica abaixo da área
- * visível; só o arco de cima aparece. Gira sozinha num `gsap.ticker` (9°/s), desacelera no hover,
- * arrasta com mouse/toque, pausa pelo botão (WCAG 2.2.2) e gira até o card que recebe foco.
- * O React só re-renderiza quando o destaque troca; o giro é escrito direto no DOM.
+ * Roda do hero (DESIGN §6.6 e §7; rodada 10): os projetos num círculo cujo centro fica abaixo da
+ * área visível; só o arco de cima aparece. O giro é só CSS (`@keyframes roda-gira`, linear, 40s por
+ * volta): velocidade constante, sem desacelerar no hover, sem inércia e sem nada por quadro em JS.
+ * - Pausa (`animation-play-state`, por atributos na roda): antes da intro, fora da tela
+ *   (IntersectionObserver), com a aba oculta, com foco num card (teclado: a roda pula até ele) e
+ *   durante o arrasto (que só reposiciona o tempo da animação).
+ * - O card do topo (`data-on`) e o card aceso que sai do arco são conferidos por um timer, uma vez
+ *   por passo (2,5s), lendo o tempo da animação (Web Animations); nada de setState nesse caminho.
+ * - Hover/foco acende o card (`.aceso`) sem mudar a velocidade.
+ * Movimento reduzido: roda parada (o foco ainda leva o card ao topo, sem animação).
  */
 export function ProjectWheel() {
   const roda = useRef<HTMLElement>(null)
   const eixo = useRef<HTMLDivElement>(null)
-  const [ativo, setAtivo] = useState(0)
   const [anuncio, setAnuncio] = useState('')
+  /** Rodada 10: só os cards do arco visível carregam a imagem de cara; o resto no ocioso. */
+  const [todas, setTodas] = useState(false)
   const estado = useRef({
-    rot: 0,
-    v: 0,
-    rodando: false,
-    hover: false,
-    visivel: true,
-    foco: null as number | null,
-    arrasto: null as null | { x: number; rot: number; moveu: boolean; id: number },
-    ativo: 0,
+    arrasto: null as null | { x: number; t: number; moveu: boolean; id: number },
+    ativo: -1,
     /** Card aceso pelo mouse/foco (rodada 7): o elemento e o índice no círculo. */
     aceso: null as null | { el: HTMLElement; i: number },
+    /** Reagenda a checagem do topo (definida no efeito do giro). */
+    conferir: () => {},
   })
+
+  const animacao = () => eixo.current?.getAnimations()[0] as Animation | undefined
+  /** Rotação atual em graus (negativa: a roda gira no sentido anti-horário). */
+  const rotacao = () => {
+    const a = animacao()
+    if (a) return -(mod(Number(a.currentTime ?? 0), VOLTA_MS) / VOLTA_MS) * 360
+    const m = eixo.current?.style.transform.match(/-?[\d.]+/)
+    return m ? Number(m[0]) : 0
+  }
+  const posicionar = (rot: number) => {
+    const a = animacao()
+    if (a) a.currentTime = mod((-rot / 360) * VOLTA_MS, VOLTA_MS) + VOLTA_MS * 1000
+    else if (eixo.current) eixo.current.style.transform = `rotate(${rot}deg)`
+    estado.current.conferir()
+  }
 
   // Hover/foco acende o card (classe .aceso) e .tem-hover na roda apaga o central. Só classes:
   // nada de setState nem leitura de layout (o CSS faz a troca em 0.35s).
@@ -95,62 +117,80 @@ export function ProjectWheel() {
     return () => ro.disconnect()
   }, [])
 
-  // Giro contínuo.
+  // Imagens fora do arco: carregam num momento livre.
+  useEffect(() => {
+    const ocioso = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 600))
+    const cancelar = window.cancelIdleCallback ?? window.clearTimeout
+    const id = ocioso(() => setTodas(true), { timeout: 2500 })
+    return () => cancelar(id)
+  }, [])
+
+  // Giro (CSS) + estados de pausa + checagem do card do topo, uma vez por passo.
   useEffect(() => {
     const s = estado.current
     const el = roda.current
     if (!el) return
-    const reduz = prefersReducedMotion()
+    const cards = [...el.querySelectorAll<HTMLElement>('.roda-card')]
+    let espera = 0
 
-    const tick = (_t: number, dtMs: number) => {
-      if (!s.visivel) return
-      const dt = Math.min(0.05, dtMs / 1000)
-      if (s.foco !== null) {
-        const alvo = maisPerto(s.rot, -s.foco * PASSO)
-        s.rot += (alvo - s.rot) * Math.min(1, dt * 6)
-        s.v = 0
-      } else if (!s.arrasto) {
-        const alvo = reduz || !s.rodando ? 0 : s.hover ? VEL * 0.15 : VEL
-        s.v += (alvo - s.v) * Math.min(1, dt * (alvo ? 3 : 7))
-        if (!alvo && Math.abs(s.v) < 0.05) s.v = 0
-        s.rot -= s.v * dt
+    const parado = () =>
+      prefersReducedMotion() ||
+      ['data-espera', 'data-fora', 'data-oculta', 'data-foco', 'data-arrastando'].some((a) =>
+        el.hasAttribute(a),
+      )
+
+    const conferir = () => {
+      clearTimeout(espera)
+      const rot = rotacao()
+      const topo = mod(Math.round(-rot / PASSO), N)
+      if (topo !== s.ativo) {
+        cards[s.ativo]?.removeAttribute('data-on')
+        cards[topo]?.setAttribute('data-on', '')
+        s.ativo = topo
       }
-      if (eixo.current) eixo.current.style.transform = `rotate(${s.rot}deg)`
       // O card aceso saiu do arco visível (a roda continua girando): o destaque volta ao central.
       if (s.aceso) {
-        const ang = ((((s.aceso.i * PASSO + s.rot) % 360) + 540) % 360) - 180
+        const ang = mod(s.aceso.i * PASSO + rot + 180, 360) - 180
         if (Math.abs(ang) > ARCO_VISIVEL) apagar()
       }
-      const a = indiceNoTopo(s.rot)
-      if (a !== s.ativo) {
-        s.ativo = a
-        setAtivo(a)
-      }
+      if (parado()) return
+      // Próxima troca de topo: quando o ângulo cruza a metade do próximo passo.
+      const ang = -rot
+      const proxima = (Math.floor(ang / PASSO + 0.5) + 0.5) * PASSO
+      const ms = ((proxima - ang) / 360) * VOLTA_MS
+      espera = window.setTimeout(conferir, Math.max(16, ms + 20))
     }
-    gsap.ticker.add(tick)
+    s.conferir = conferir
 
+    const marcar = (attr: string, sim: boolean) => {
+      el.toggleAttribute(attr, sim)
+      conferir()
+    }
+
+    el.setAttribute('data-espera', '')
     let vivo = true
     void introStart.then(() => {
-      if (vivo) s.rodando = true
+      if (vivo) marcar('data-espera', false)
     })
+    const io = new IntersectionObserver(([e]) => marcar('data-fora', !e.isIntersecting))
+    io.observe(el)
+    const aba = () => marcar('data-oculta', document.hidden)
+    document.addEventListener('visibilitychange', aba)
+    conferir()
 
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: 'top bottom',
-      end: 'bottom top',
-      onToggle: (self) => (s.visivel = self.isActive),
-    })
     return () => {
       vivo = false
-      gsap.ticker.remove(tick)
-      st.kill()
+      clearTimeout(espera)
+      io.disconnect()
+      document.removeEventListener('visibilitychange', aba)
+      s.conferir = () => {}
     }
   }, [])
 
   const onPointerDown = (e: React.PointerEvent) => {
     const s = estado.current
     if (e.button !== 0) return
-    s.arrasto = { x: e.clientX, rot: s.rot, moveu: false, id: e.pointerId }
+    s.arrasto = { x: e.clientX, t: rotacao(), moveu: false, id: e.pointerId }
   }
   const onPointerMove = (e: React.PointerEvent) => {
     const s = estado.current
@@ -162,10 +202,8 @@ export function ProjectWheel() {
       roda.current?.setPointerCapture(e.pointerId)
       roda.current?.setAttribute('data-arrastando', '')
     }
-    if (a.moveu) {
-      s.v = 0
-      s.rot = a.rot + dx * 0.12
-    }
+    // Arrastar só reposiciona o tempo da animação (sem inércia ao soltar).
+    if (a.moveu) posicionar(a.t + dx * 0.12)
   }
   const soltar = () => {
     const s = estado.current
@@ -173,8 +211,11 @@ export function ProjectWheel() {
     s.arrasto = null
     if (!a?.moveu) return
     // O clique que vem logo depois do arrasto é ignorado (o PageTransition também respeita).
-    setTimeout(() => roda.current?.removeAttribute('data-arrastando'), 0)
-    const i = indiceNoTopo(s.rot)
+    setTimeout(() => {
+      roda.current?.removeAttribute('data-arrastando')
+      s.conferir()
+    }, 0)
+    const i = mod(Math.round(-rotacao() / PASSO), N)
     const q = SLOTS[i]
     setAnuncio(hero.roda.card((i % TOTAL) + 1, TOTAL, q.nome, q.tipo))
   }
@@ -194,13 +235,7 @@ export function ProjectWheel() {
             '--fr-m': FATOR_R.mobile,
           } as React.CSSProperties
         }
-        onPointerEnter={(e) => {
-          if (e.pointerType === 'mouse') estado.current.hover = true
-        }}
-        onPointerLeave={() => {
-          estado.current.hover = false
-          apagar()
-        }}
+        onPointerLeave={() => apagar()}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={soltar}
@@ -213,10 +248,15 @@ export function ProjectWheel() {
         }}
         onFocus={(e) => {
           const i = Number((e.target as HTMLElement).dataset.indice)
-          if (!Number.isNaN(i)) estado.current.foco = i
+          if (Number.isNaN(i)) return
+          // Teclado: a roda para e o card com foco vai para o topo.
+          roda.current?.setAttribute('data-foco', '')
+          posicionar(-i * PASSO)
         }}
         onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) estado.current.foco = null
+          if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
+          roda.current?.removeAttribute('data-foco')
+          estado.current.conferir()
         }}
         className="roda relative mt-8 min-h-[360px] flex-1 cursor-grab touch-pan-y overflow-clip [mask-image:linear-gradient(180deg,#000_72%,transparent)] select-none data-arrastando:cursor-grabbing md:mt-12"
       >
@@ -225,11 +265,11 @@ export function ProjectWheel() {
           className="absolute top-0 left-1/2 h-0 w-0"
           style={{ transform: 'translateY(var(--eixo))' }}
         >
-          {/* Camada própria: o giro por quadro é só composição (não repinta os cards). */}
-          <div ref={eixo} className="absolute top-0 left-0 h-0 w-0 will-change-transform">
+          {/* Camada própria (will-change só aqui): o giro em CSS é só composição. */}
+          <div ref={eixo} className="roda-giro absolute top-0 left-0 h-0 w-0">
             {SLOTS.map((q, i) => {
               const copia = i >= TOTAL
-              const on = i === ativo
+              const carrega = todas || VISIVEL_NO_INICIO(i)
               return (
                 <Link
                   key={`${q.slug}-${i}`}
@@ -240,7 +280,6 @@ export function ProjectWheel() {
                   data-cursor="ver projeto"
                   draggable={false}
                   aria-label={hero.roda.card(i + 1, TOTAL, q.nome, q.tipo)}
-                  data-on={on || undefined}
                   onPointerEnter={(e) => {
                     if (e.pointerType === 'mouse' && window.matchMedia(MQ_FINO).matches)
                       acender(e.currentTarget, i)
@@ -259,27 +298,29 @@ export function ProjectWheel() {
                     {/* Só a captura com uma borda levinha (rodada 8): raio 16, 1px branca a 10%.
                         Sem sombra nem brilho. */}
                     <span className="absolute inset-0 block overflow-hidden rounded-[16px] border border-branco/10 bg-grafite">
-                      <picture className="absolute inset-0 block overflow-hidden bg-preto">
-                        <source
-                          type="image/avif"
-                          srcSet={`/images/projetos/${q.slug}/roda-300.avif 300w, /images/projetos/${q.slug}/roda.avif 600w`}
-                          sizes="(max-width: 767px) 160px, 200px"
-                        />
+                      <span className="absolute inset-0 block overflow-hidden bg-preto">
+                        {/* Rodada 10: só WebP (300w/600w, até 640w), decoding async. Sem lazy do
+                            navegador (na roda girando ele às vezes não dispara): os cards fora do
+                            arco recebem o src no ocioso. */}
                         <img
-                          src={`/images/projetos/${q.slug}/roda.webp`}
-                          srcSet={`/images/projetos/${q.slug}/roda-300.webp 300w, /images/projetos/${q.slug}/roda.webp 600w`}
+                          src={carrega ? `/images/projetos/${q.slug}/roda.webp` : undefined}
+                          srcSet={
+                            carrega
+                              ? `/images/projetos/${q.slug}/roda-300.webp 300w, /images/projetos/${q.slug}/roda.webp 600w`
+                              : undefined
+                          }
                           sizes="(max-width: 767px) 160px, 200px"
                           width={600}
                           height={800}
-                          alt={q.nome}
+                          alt={carrega ? q.nome : ''}
                           draggable={false}
-                          // Sem lazy: dentro da roda (girando e cortada) o lazy do navegador
-                          // às vezes nunca dispara e o card ficava vazio.
-                          fetchPriority="low"
+                          decoding="async"
+                          // O card do topo é o LCP no mobile: prioridade alta; o resto do arco normal.
+                          fetchPriority={i === 0 ? 'high' : carrega ? 'auto' : 'low'}
 
                           className="size-full object-cover object-top"
                         />
-                      </picture>
+                      </span>
                       <span
                         aria-hidden
                         className="roda-apaga absolute inset-0 z-[4] bg-[#808080] mix-blend-saturation"

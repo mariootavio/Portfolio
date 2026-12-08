@@ -1,8 +1,9 @@
 import { getLenis, gsap } from './gsap'
 
 /**
- * Loop único do site (rodada 4, 08/12): faixas cruzadas, xadrez e colunas de luz do footer rodam
- * num só callback do `gsap.ticker`. Cada tarefa só fica ativa com o seu elemento na tela
+ * Loop único do site (rodada 4, 08/12): faixas cruzadas, xadrez e colunas de luz do footer, os
+ * símbolos de pontos (`DotSymbol`, rodada 10) e o campo de pontos do hero (`DitherField`, rodada 10)
+ * rodam num só callback do `gsap.ticker`. Cada tarefa só fica ativa com o seu elemento na tela
  * (IntersectionObserver); sem nenhuma ativa, o callback sai do ticker. Com a aba oculta o ticker
  * inteiro dorme (`gsap.ts`). A velocidade do scroll (Lenis) é lida e suavizada uma vez por quadro.
  */
@@ -24,6 +25,16 @@ function sincronizar() {
   if (ativas.size && !ligado) gsap.ticker.add(passo)
   else if (!ativas.size && ligado) gsap.ticker.remove(passo)
   ligado = ativas.size > 0
+}
+
+/** Liga/desliga `f` à mão (quem já sabe quando dormir, como o `DotSymbol`). */
+export function ligarLoop(f: Tarefa) {
+  ativas.add(f)
+  sincronizar()
+}
+export function desligarLoop(f: Tarefa) {
+  ativas.delete(f)
+  sincronizar()
 }
 
 /** Registra `f` enquanto `el` estiver na tela. Devolve a limpeza. */

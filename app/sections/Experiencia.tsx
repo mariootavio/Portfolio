@@ -6,7 +6,8 @@ import { ThemeSection } from '~/components/ui/ThemeSection'
 import { experiencia } from '~/content/copy'
 import { tecnologias } from '~/content/stack'
 import { CV } from '~/lib/config'
-import { gsap, MQ, ScrollTrigger, useGSAP } from '~/lib/gsap'
+import { gsap, MQ, ScrollTrigger } from '~/lib/gsap'
+import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
 
 type Bloco = {
   ano: string
@@ -96,7 +97,7 @@ export function Experiencia({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
   const [ativo, setAtivo] = useState(0)
 
-  useGSAP(
+  useGSAPOcioso(
     () => {
       const el = raiz.current!
       const lista = el.querySelector<HTMLElement>('[data-trajetoria]')!
@@ -194,7 +195,7 @@ export function Experiencia({ virada }: { virada?: boolean }) {
         {/* Coluna presa (desktop) */}
         <div className="col-span-12 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
           <SectionLabel rotulo={experiencia.rotulo} />
-          <h2 id="experiencia-titulo" className="mt-6 h2-secao">
+          <h2 id="experiencia-titulo" className="mt-6 h2-secao text-balance lg:w-[calc(120%+4px)]">
             {experiencia.h2}
           </h2>
           <div data-ano-fixo aria-hidden className="mt-10 hidden lg:block">

@@ -10,10 +10,9 @@ type Props = {
   children: ReactNode
   /**
    * Fundo: `grade` (12 colunas visíveis, padrão nas páginas internas), `pontos` (malha de pontos em
-   * CSS, usada na home desde 08/12), `linhas` (a grade que desce ao entrar, no tom próprio: Sobre)
-   * ou `liso`.
+   * CSS, usada na home desde 08/12) ou `liso`. (A variante `linhas` do Sobre saiu na rodada 10.)
    */
-  fundo?: 'grade' | 'pontos' | 'linhas' | 'liso'
+  fundo?: 'grade' | 'pontos' | 'liso'
   /**
    * Virada arredondada (rodada 8): decidida por `temVirada` (`lib/viradas.ts`) na lista de seções da
    * página, só onde a cor muda. Sobe 48px (28 no mobile) com topo de raio 48 (28).
@@ -50,7 +49,6 @@ export function ThemeSection({
       {...rest}
     >
       {fundo === 'grade' && <GridLines />}
-      {fundo === 'linhas' && <GridLines desenhar />}
       <div className={clsx('relative container-site py-20 md:py-28', containerClassName)}>
         {children}
       </div>

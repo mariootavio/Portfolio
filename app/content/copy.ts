@@ -88,7 +88,8 @@ export const sobre = {
     ['Hoje', 'Prime2B · Web Designer & Dev Front-End'],
     ['Idiomas', 'português (nativo) · inglês (intermediário)'],
   ] as const,
-  foto: { src: '/images/eu/sobre.webp', alt: 'Mario Otavio' },
+  /** Rodada 10: `base` + `-480.webp` / `-960.webp` (FotoSobre). A foto ainda não chegou. */
+  foto: { base: '/images/sobre/mario', alt: 'Mario Otavio' },
   numeros: (totalProjetos: number) => [
     { valor: 4, rotulo: 'anos em tecnologia' },
     { valor: 2, rotulo: 'empresas desde 2023' },
@@ -196,7 +197,7 @@ export const experiencia = {
   rotulo: 'Trajetória',
   /** Período por extenso: o "atual" vira "hoje". */
   hoje: 'hoje',
-  h2: 'TRAJETÓRIA.',
+  h2: 'DO WORDPRESS AOS AGENTES DE IA.',
   /** Da mais antiga para a mais recente (rodada 7; ordem final no componente Experiencia). */
   itens: [
     {

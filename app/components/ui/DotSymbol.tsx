@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { gsap, prefersReducedMotion } from '~/lib/gsap'
+import { prefersReducedMotion } from '~/lib/gsap'
+import { desligarLoop, ligarLoop } from '~/lib/loop'
 import { amostrar } from './formasPontos'
 
 /**
@@ -160,12 +161,12 @@ export function DotSymbol({ ativo, secao, formas = FORMAS_SERVICOS, className }:
     function acordar() {
       if (reduz || rodando || !visivel) return
       rodando = true
-      gsap.ticker.add(quadro)
+      ligarLoop(quadro)
     }
     function dormir() {
       if (!rodando) return
       rodando = false
-      gsap.ticker.remove(quadro)
+      desligarLoop(quadro)
     }
 
     const alvos = (i: number) => amostrar(i, n).map(([x, y]) => [ox + x * G, oy + y * G])

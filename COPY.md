@@ -89,7 +89,7 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
   Hoje        Prime2B · Web Designer & Dev Front-End
   Idiomas     português (nativo) · inglês (intermediário)
   ```
-- Foto: `sobre.webp`, alt `Mario Otavio`. **Entra depois**; enquanto não existir, o Sobre fica sem foto.
+- Foto (rodada 10): `assets/sobre/mario.webp` → `public/images/sobre/mario-480.webp` e `mario-960.webp`, alt `Mario Otavio`. **Pendente**; até chegar, placeholder grafite com o monograma `MO_`.
 - Números (contagem):
   - `4` anos em tecnologia
   - `2` empresas desde 2023
@@ -142,7 +142,7 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 ### 2.7 Trajetória `#experiencia` (claro)
 - Rótulo: `Trajetória` (rodada 4; antes `Experiência`)
 - Layout (rodada 4): ano gigante preso + blocos. Ordem (rodada de conteúdo, 08/12: crescente pelo ano de início): MW Online (2023) · UNIRP (2023) · Prime2B (2025, selo `Atual`). Período por extenso: `2023 — 2025`, `2023 — 2026`, `2025 — hoje` (o "atual" vira `hoje`). Contador `01 / 03`. Chips: as tecnologias de `stack.ts` marcadas com cada empresa; formação: as certificações.
-- H2: `TRAJETÓRIA.`
+- H2: `DO WORDPRESS AOS AGENTES DE IA.` (rodada 10; antes `TRAJETÓRIA.`). O rótulo continua `Trajetória`.
 - Itens (texto; a ordem de exibição está no Layout acima):
   - `jun/2023 — fev/2025` · **MW Online** · Desenvolvedor WordPress
     Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP. SEO on-page, performance, hospedagem, DNS, SSL e segurança básica.
