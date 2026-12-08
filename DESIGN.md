@@ -156,10 +156,12 @@ SVG de `src/assets/brand/mo-monograma-*.svg` inline (para trocar a cor por tema 
 - Barra de progresso de leitura de 2px `azul` na base do header nas páginas de case.
 
 ### 6.3 `Button`
-- `primary`: fundo `azul`, texto branco, 48px de altura, raio 12, padding 20px, ícone `ArrowUpRight` 16px à direita. Hover: o fundo fica 8% mais claro e a seta sobe 2px na diagonal. Ativo: `scale(0.98)`.
-- `secondary`: borda 1px na cor da linha do tema, texto do tema. Hover: borda `azul-claro` (escuro) / `azul` (claro).
+- `primary`: fundo `azul`, texto branco, 48px de altura, raio 12, padding 20px, ícone `ArrowUpRight` 16px à direita.
+- `secondary`: borda 1px, texto do tema (escuro: borda `linha-escura`, texto branco; claro: borda `#CFD3DA`, texto preto).
 - `ghost-mono`: só texto mono `label` com `>` antes (`> ver_todos`). Hover: sublinhado desenhando da esquerda.
-- Rótulo do botão embaralha no hover (ScrambleText, 0.4s, caracteres `01_/<>`), só desktop sem movimento reduzido.
+- **Hover (aprovado em 08/12):** um fundo preenche de baixo para cima: `::before` com `inset: -1px`, `z-index: -1`, `background: var(--fill)`, de `translateY(101%)` a `translateY(0)`, 0.45s `cubic-bezier(.7,0,.3,1)`; o botão tem `position: relative`, `isolation: isolate`, `overflow: hidden`. A cor do texto (e a borda) troca junto em 0.35s com a mesma curva; a seta anda 2px na diagonal; ativo `scale(0.98)`. Vale no `:hover` e no `:focus-visible`; ao sair, o fundo desce pelo mesmo caminho. CSS puro. Com movimento reduzido, a troca de cor é instantânea, sem deslizar. O rótulo nunca muda de caractere (sem scramble).
+  - primary no escuro: preenche com `branco`, texto `preto` · secondary no escuro: preenche com `branco`, borda branca, texto `preto`.
+  - primary no claro: preenche com `preto`, texto branco · secondary no claro: preenche com `preto`, borda preta, texto branco.
 - Links externos: `target="_blank" rel="noopener"` + seta ↗ + texto acessível "(abre em nova aba)".
 
 ### 6.4 `Chip` / `Tag`
@@ -228,7 +230,7 @@ Curvas: entradas `expo.out`; scrub `none`; transições de estado `power3.inOut`
 |---|---|---|
 | **Boot** (preloader) | início, 1ª visita da sessão | fundo preto; 4 linhas de log em mono aparecem a cada 0.18s com `ok` em `azul-claro`; contador `000→100` no canto inferior direito; última linha vira `MARIO OTAVIO` por ScrambleText (0.5s, chars `01ABCDEFGHIJKLMNOPQRSTUVWXYZ_`); saída: o painel sobe com `clip-path` (0.6s `power3.inOut`). **Total < 1,5s.** `sessionStorage` `mo:boot`. |
 | **Máscara de linha** | H1 e display-xl | SplitText `lines` com `mask: 'lines'`, `yPercent 110 → 0`, 1s `expo.out`, stagger 0.08 |
-| **Scramble de rótulo** | `SectionLabel` ao entrar, botões no hover | ScrambleText 0.6s, revela da esquerda, chars `01_/<>[]` |
+| **Scramble de rótulo** | `SectionLabel` ao entrar | ScrambleText 0.4s, uma vez, revela da esquerda, chars `01_/<>[]` |
 | **Appear** | parágrafos, cards, chips | `y 24`, `opacity 0` → final, 0.8s `expo.out`, stagger 0.06. **Sem blur** (o blur do Amparo fica para trás; aqui é corte seco, mais técnico) |
 | **Nome rolante** | hero | cada letra gira `rotateX` 0 → -180° → -360° num ciclo de 7s (parada 30%, gira 16%, parada 26%, gira 16%), curva `cubic-bezier(.7,0,.3,1)`, atraso de 60ms por letra (onda da esquerda para a direita), começando 1.2s depois da entrada. O `DitherField` acende em volta do mouse. Em GSAP: timeline com `repeat: -1` e `stagger: 0.06` |
 | **Roda contínua** | hero | rotação constante de **9°/s** (um projeto a cada ~3s) num `gsap.ticker`; hover leva a velocidade a 15% com suavização (`v += (alvo - v) × dt × 3`); pausar leva a 0; arrastar soma `dx × 0.12°`. O destaque é o card mais perto do topo (`round(-rot / passo) mod 13`). Pausa fora da tela. Movimento reduzido: parada |

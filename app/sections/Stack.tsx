@@ -8,7 +8,7 @@ import { ThemeSection } from '~/components/ui/ThemeSection'
 import { stack } from '~/content/copy'
 import { AREAS, projetosQueUsam, tecnologias, tecnologiasDaArea, type Area } from '~/content/stack'
 import { initAppear } from '~/lib/appear'
-import { gsap, prefersReducedMotion, SCRAMBLE, scrambleAoEntrar, useGSAP } from '~/lib/gsap'
+import { gsap, prefersReducedMotion, scrambleAoEntrar, useGSAP } from '~/lib/gsap'
 
 const INICIAL = 'React'
 
@@ -50,19 +50,13 @@ export function Stack() {
     else if (e.key === 'End') ir(AREAS.length - 1)
   }
 
-  // Troca do painel: título embaralha e a lista entra em sequência.
+  // Troca do painel: a lista entra em sequência (o título não embaralha: ajuste de 08/12).
   useEffect(() => {
     if (primeiro.current) {
       primeiro.current = false
       return
     }
     if (prefersReducedMotion()) return
-    if (titulo.current)
-      gsap.to(titulo.current, {
-        duration: 0.4,
-        overwrite: true,
-        scrambleText: { text: tec.nome, chars: SCRAMBLE.botao, revealDelay: 0.05 },
-      })
     const itens = lista.current?.querySelectorAll('[data-item]')
     if (itens?.length)
       gsap.fromTo(

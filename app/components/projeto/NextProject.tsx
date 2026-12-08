@@ -1,35 +1,21 @@
 import { ArrowRight } from 'lucide-react'
-import { useRef } from 'react'
 import { Link } from 'react-router'
 import { caseRotulos } from '~/content/copy'
 import type { Projeto } from '~/content/projetos'
 import { textoSobre } from '~/lib/contraste'
-import { gsap, prefersReducedMotion, SCRAMBLE } from '~/lib/gsap'
 
 /**
  * NextProject (DESIGN §6.15): card grande na cor do próximo projeto, nome em `display-xl`;
- * no hover a imagem sobe e o nome embaralha. Texto branco ou preto pelo contraste da cor.
+ * no hover a imagem sobe (o nome não embaralha: ajuste de 08/12). Texto branco ou preto pelo contraste da cor.
  */
 export function NextProject({ projeto: p }: { projeto: Projeto }) {
-  const nome = useRef<HTMLSpanElement>(null)
   const cor = p.cor ?? '#121419'
   const claro = textoSobre(cor) === 'preto'
   const imagem = `/images/projetos/${p.slug}/${p.tipo === 'App' ? 'roda' : 'capa-900'}.webp`
 
-  const embaralhar = () => {
-    if (!nome.current || prefersReducedMotion()) return
-    gsap.to(nome.current, {
-      duration: 0.4,
-      overwrite: true,
-      scrambleText: { text: p.nome.toUpperCase(), chars: SCRAMBLE.nome, revealDelay: 0.1 },
-    })
-  }
-
   return (
     <Link
       to={`/projetos/${p.slug}`}
-      onMouseEnter={embaralhar}
-      onFocus={embaralhar}
       data-cursor="ver projeto"
       className="group relative block overflow-clip rounded-media"
       style={{ background: cor, color: claro ? '#0a0b0d' : '#ffffff' }}
@@ -38,9 +24,7 @@ export function NextProject({ projeto: p }: { projeto: Projeto }) {
         <div className="relative z-10 col-span-12 flex flex-col justify-between gap-10 md:col-span-7">
           <p className="label opacity-80">{caseRotulos.proximo}</p>
           <div>
-            <span ref={nome} className="block display-xl break-words">
-              {p.nome}
-            </span>
+            <span className="block display-xl break-words">{p.nome}</span>
             <span className="mt-4 inline-flex items-center gap-2 label opacity-80">
               {p.tipo} · {p.categoria}
               <ArrowRight

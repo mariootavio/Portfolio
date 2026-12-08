@@ -64,6 +64,8 @@ Legenda: ⬜ não começado · 🟨 em andamento · ✅ pronto · 👀 aguardand
 
 - **Busca (08/12, pedido do Mario):** só os grupos Projetos e Ações; Tecnologias e Seções saíram. Digitar uma tecnologia, tipo ou categoria ("react", "landing") ainda filtra os projetos.
 
+- **Botões (08/12, aprovado pelo Mario; vale sobre o DESIGN):** sem scramble no rótulo. Hover/foco com fundo preenchendo de baixo para cima (`::before`, 0.45s `cubic-bezier(.7,0,.3,1)`), texto e borda trocando junto (0.35s), seta 2px na diagonal, ativo `scale(0.98)`. Escuro: preenche com branco e o texto fica preto. Claro: preenche com preto e o texto fica branco. Secondary no claro com borda `#CFD3DA`. CSS puro (`.btn-fill` em `index.css`); com movimento reduzido a troca é instantânea. O scramble fica só nos `SectionLabel` ao entrar na tela.
+
 ## Decisões do Claude (revisar)
 - Seção `#projetos` da home virou um **índice `ls -la`** com prévia no hover (prompt 07), para não repetir a roda do hero com outro carrossel.
 - Botão de **pausar** a roda no hero (exigência de acessibilidade para movimento automático > 5s); não estava no primeiro mockup da G.
@@ -291,6 +293,11 @@ Netlify → **Domain management → Add a domain** → seguir o assistente: ou t
    - a lista de projetos vira cards (nome + tipo, stack embaixo, sem prévia);
    - o header tem menu em tela cheia + busca;
    - a grade vira 4 colunas a 50%.
+
+### Botões (08/12)
+- Contraste medido no Chrome (hover real): primary normal 5,28:1 (branco sobre azul); hover 19,7:1 nos 4 estados (preto sobre branco no escuro, branco sobre preto no claro). Largura idêntica antes e no hover. Foco por Tab: anel azul-claro + o mesmo preenchimento.
+- **Scramble só nos `SectionLabel`:** também saíram os embaralhamentos de hover que eu tinha posto nos links do menu e do rodapé, no nome das linhas do índice de projetos, no "Próximo projeto" e no título do painel da Stack. A faixa da roda do hero (onde o nome do projeto embaralhava) já tinha saído em 07/12. O `MARIO OTAVIO` do boot continua sendo montado por scramble (é a abertura, não um rótulo).
+- `useScramble` e `LinkScramble` removidos.
 
 ## Plano da seção atual
 **Prompt 13 · case de app**

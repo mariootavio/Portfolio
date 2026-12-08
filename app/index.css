@@ -398,3 +398,73 @@ html[data-boot='1'] [data-preloader] :is([data-linha], [data-ok], [data-cursor-b
     --topo-fixo: 88px;
   }
 }
+
+/* ── Botões (DESIGN §6.3, ajuste aprovado em 08/12) ────────────────────────
+   Hover/foco: um fundo (::before) sobe de baixo para cima e o texto troca de cor junto.
+   Ao sair, desce pelo mesmo caminho. CSS puro; com movimento reduzido a troca é instantânea. */
+[data-theme='escuro'],
+:root {
+  --btn-primario-fundo: var(--color-azul);
+  --btn-primario-texto: var(--color-branco);
+  --btn-secundario-borda: var(--color-linha-escura);
+  --btn-fill: var(--color-branco);
+  --btn-fill-texto: var(--color-preto);
+}
+[data-theme='claro'] {
+  --btn-primario-fundo: var(--color-azul);
+  --btn-primario-texto: var(--color-branco);
+  --btn-secundario-borda: #cfd3da;
+  --btn-fill: var(--color-preto);
+  --btn-fill-texto: var(--color-branco);
+}
+
+.btn-fill {
+  --btn-curva: cubic-bezier(0.7, 0, 0.3, 1);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    color 0.35s var(--btn-curva),
+    border-color 0.35s var(--btn-curva),
+    transform 0.2s var(--ease-out-expo);
+}
+.btn-fill::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--btn-fill);
+  transform: translateY(101%);
+  transition: transform 0.45s var(--btn-curva);
+}
+.btn-fill:hover::before,
+.btn-fill:focus-visible::before {
+  transform: translateY(0);
+}
+.btn-fill:hover,
+.btn-fill:focus-visible {
+  color: var(--btn-fill-texto);
+}
+.btn-fill:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--btn-primario-fundo);
+  color: var(--btn-primario-texto);
+}
+.btn-secondary {
+  border: 1px solid var(--btn-secundario-borda);
+  color: var(--t-texto);
+}
+.btn-secondary:hover,
+.btn-secondary:focus-visible {
+  border-color: var(--btn-fill);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-fill,
+  .btn-fill::before {
+    transition: none;
+  }
+}

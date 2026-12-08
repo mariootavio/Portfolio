@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { projetosHome } from '~/content/copy'
 import type { Projeto } from '~/content/projetos'
-import { gsap, prefersReducedMotion, SCRAMBLE } from '~/lib/gsap'
+import { gsap, prefersReducedMotion } from '~/lib/gsap'
 
 const nn = (i: number) => String(i + 1).padStart(2, '0')
 const PREVIA_W = 320
@@ -26,7 +26,7 @@ type Props = {
 
 /**
  * Índice de projetos (DESIGN §6.6.1): uma linha por projeto como saída de `ls -la`, a linha inteira
- * é link para o case. Desktop: a linha acende no hover/foco, o nome embaralha e a capa em colchetes
+ * é link para o case. Desktop: a linha acende no hover/foco e a capa em colchetes
  * segue o cursor (por foco, fica ao lado da linha). Mobile: cada linha vira um card (nome + tipo,
  * stack embaixo), sem prévia.
  */
@@ -201,16 +201,6 @@ type LinhaProps = {
 function Linha({ projeto: p, numero, oculto, aceso, onAtivar, onSair }: LinhaProps) {
   const nome = useRef<HTMLSpanElement>(null)
 
-  const embaralhar = () => {
-    if (!nome.current || prefersReducedMotion()) return
-    if (!window.matchMedia('(min-width: 1024px)').matches) return
-    gsap.to(nome.current, {
-      duration: 0.4,
-      overwrite: true,
-      scrambleText: { text: p.nome, chars: SCRAMBLE.botao, revealDelay: 0.05, speed: 0.6 },
-    })
-  }
-
   return (
     <li data-linha-projeto={p.slug} hidden={oculto} className="relative">
       <span aria-hidden className="absolute inset-x-0 top-0 hidden h-px bg-linha lg:block" />
@@ -219,11 +209,9 @@ function Linha({ projeto: p, numero, oculto, aceso, onAtivar, onSair }: LinhaPro
         data-cursor={projetosHome.cursor.replace(' ↗', '')}
         onMouseEnter={(e) => {
           onAtivar(p.slug, e.currentTarget, e)
-          embaralhar()
         }}
         onFocus={(e) => {
           onAtivar(p.slug, e.currentTarget)
-          embaralhar()
         }}
         onBlur={onSair}
         className={clsx(

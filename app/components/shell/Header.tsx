@@ -3,7 +3,6 @@ import { Menu, Search, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Button } from '~/components/ui/Button'
-import { LinkScramble } from '~/components/ui/LinkScramble'
 import { Monogram } from '~/components/ui/Monogram'
 import type { Tema } from '~/components/ui/ThemeSection'
 import { header } from '~/content/copy'
@@ -169,18 +168,16 @@ export function Header() {
           <ul className="flex items-center gap-1">
             {header.links.map((l) => (
               <li key={l.href}>
-                <LinkScramble
+                <Link
                   to={l.href}
                   className="group relative inline-flex h-11 items-center px-3 label text-texto-2 transition-colors duration-300 hover:text-texto"
-                  extra={
-                    <span
-                      aria-hidden
-                      className="absolute inset-x-3 bottom-2.5 h-px origin-left scale-x-0 bg-destaque transition-transform duration-300 ease-out-expo group-hover:scale-x-100"
-                    />
-                  }
                 >
                   {l.rotulo}
-                </LinkScramble>
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-3 bottom-2.5 h-px origin-left scale-x-0 bg-destaque transition-transform duration-300 ease-out-expo group-hover:scale-x-100"
+                  />
+                </Link>
               </li>
             ))}
           </ul>
