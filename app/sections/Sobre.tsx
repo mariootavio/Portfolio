@@ -15,6 +15,7 @@ const NUMEROS = sobre.numeros(projetos.length)
  * Sem JS ou com movimento reduzido, tudo aparece pronto: os estados iniciais vêm do GSAP.
  * Rodada 10: fundo preto liso (saíram as 12 linhas); desktop em 2 colunas: bio, ficha e números nas
  * col 1–7 e a foto (FotoSobre) nas col 8–12. Mobile: bio, foto (até 420px), ficha e números.
+ * Rodada 11: "Certificações e cursos" entre a ficha e os números.
  */
 export function Sobre({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
@@ -115,7 +116,7 @@ export function Sobre({ virada }: { virada?: boolean }) {
         </div>
 
         {/* Foto: col 8–12 ao lado do texto; no mobile, entre a bio e a ficha (até 420px). */}
-        <FotoSobre className="col-span-12 w-full max-w-[420px] lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1 lg:max-w-none lg:self-start" />
+        <FotoSobre className="col-span-12 w-full max-w-[420px] lg:col-span-5 lg:col-start-8 lg:row-span-4 lg:row-start-1 lg:max-w-none lg:self-start" />
 
         <div
           data-appear
@@ -131,7 +132,24 @@ export function Sobre({ virada }: { virada?: boolean }) {
           </dl>
         </div>
 
-        <ul className="col-span-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:col-span-7 lg:row-start-3">
+        {/* Certificações e cursos (rodada 11; vieram da Trajetória): abaixo da ficha, um por linha,
+            Archivo 14px em névoa com um ponto azul. Mobile: largura total, abaixo da ficha. */}
+        <div data-appear className="col-span-12 lg:col-span-7 lg:row-start-3">
+          <h3 className="text-[15px] font-semibold text-branco">{sobre.certificacoesTitulo}</h3>
+          <ul className="mt-4 flex flex-col gap-2.5">
+            {sobre.certificacoes.map((c) => (
+              <li key={c} className="flex items-baseline gap-3 font-sans text-sm text-nevoa">
+                <span
+                  aria-hidden
+                  className="size-1.5 shrink-0 translate-y-[-2px] rounded-full bg-azul"
+                />
+                {c}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <ul className="col-span-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:col-span-7 lg:row-start-4">
           {NUMEROS.map((n) => (
             <li key={n.rotulo} className="flex flex-col gap-4 border-l border-linha pl-4 md:pl-5">
               <span data-numero={n.valor} className="numero tabular-nums">

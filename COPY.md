@@ -90,6 +90,13 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
   Idiomas     português (nativo) · inglês (intermediário)
   ```
 - Foto (rodada 10): `assets/sobre/mario.webp` → `public/images/sobre/mario-480.webp` e `mario-960.webp`, alt `Mario Otavio`. **Pendente**; até chegar, placeholder grafite com o monograma `MO_`.
+- Certificações e cursos (rodada 11; abaixo da ficha, um por linha com ponto azul):
+  - `Fundamentos de Programação Web — Rocketseat`
+  - `Intuitive Pixel (UX/UI Design)`
+  - `UX/UI na Área Z — imersão presencial`
+  - `Workshop do Figma ao Framer`
+  - `Workshop DevArt`
+  - `AI Experience Brasil 2026 — participação`
 - Números (contagem):
   - `4` anos em tecnologia
   - `2` empresas desde 2023
@@ -103,14 +110,17 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 ### 2.4 O que eu faço `#servicos` (claro)
 - Rótulo: `O que eu faço`
 - H2: `UM PROJETO INTEIRO, DO FIGMA AO SERVIDOR.`
-- Itens:
-  1. **Sites & Desenvolvimento** — Sites, landing pages e sistemas web: front-end em React e TypeScript, apps em React Native, APIs em Node.js, NestJS e Laravel e bancos MySQL e PostgreSQL. Do componente ao endpoint.
-     tags: `Sites` `Landing pages` `React` `TypeScript` `React Native` `Node.js` `NestJS` `PostgreSQL`
-  2. **UX/UI Design** — Pesquisa, jornada, wireframe e protótipo no Figma, com design system e componentes pensados para virar código sem retrabalho.
+- Subtítulo (rodada 11): `Cinco frentes que se encaixam no mesmo projeto. Passe o mouse ou toque em cada uma.`
+- Itens (rodada 11: 5 frentes, Sites separado do Full-stack; símbolo de pontos de cada uma entre parênteses):
+  1. **Sites & Landing Pages** — Sites institucionais e landing pages em WordPress ou React, com visual próprio, animações e foco em transformar visita em contato. (navegador)
+     tags: `WordPress` `Elementor` `React` `GSAP` `Landing pages`
+  2. **Desenvolvimento Full-stack** — Sistemas web e apps do front ao back: interfaces em React e TypeScript, apps em React Native, APIs em Node.js, NestJS e Laravel e bancos MySQL e PostgreSQL. Do componente ao endpoint. (`</>`)
+     tags: `React` `TypeScript` `React Native` `Node.js` `NestJS` `Laravel` `PostgreSQL`
+  3. **UX/UI Design** — Pesquisa, jornada, wireframe e protótipo no Figma, com design system e componentes pensados para virar código sem retrabalho. (caneta de vetor)
      tags: `Figma` `Design system` `Protótipo` `UX Research` `Framer`
-  3. **IA & Automação** — Automatizo processos e crio agentes de IA e chatbots integrados ao produto: atendimento, triagem, fluxos internos e tarefas repetitivas, conectados às APIs e ao banco de dados do sistema.
+  4. **IA & Automação** — Automatizo processos e crio agentes de IA e chatbots integrados ao produto: atendimento, triagem, fluxos internos e tarefas repetitivas, conectados às APIs e ao banco de dados do sistema. (grafo)
      tags: `Automação de processos` `Agentes de IA` `Chatbots` `Orquestração de agentes` `Integração com APIs`
-  4. **SEO & Performance** — HTML semântico, dados estruturados, Core Web Vitals, DNS e SSL. Site rápido e que o buscador entende.
+  5. **SEO & Performance** — HTML semântico, dados estruturados, Core Web Vitals, DNS e SSL. Site rápido e que o buscador entende. (velocímetro)
      tags: `SEO técnico` `JSON-LD` `Core Web Vitals` `DNS/SSL`
 
 - H2 em 2 linhas (08/12): `Um projeto inteiro, / do Figma ao servidor.` (caixa alta pelo estilo). CTA à direita: `Vamos conversar` (WhatsApp, MSG.padrao).
@@ -141,21 +151,20 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 
 ### 2.7 Trajetória `#experiencia` (claro)
 - Rótulo: `Trajetória` (rodada 4; antes `Experiência`)
-- Layout (rodada 4): ano gigante preso + blocos. Ordem cronológica crescente (ajuste de conteúdo pós-rodada 10), igual à lista de itens abaixo; o ano gigante rola 2023 → 2023 → 2024 → 2025 → 2026 e o contador vai até `05`. Período por extenso (só anos): `2023`, `2023`, `2024 — 2025`, `2025 — hoje` (o "atual" vira `hoje`), `2026`. Selo `Atual` só na Prime2B. Chips: as tecnologias de `stack.ts` marcadas com cada empresa (MW Online nos dois itens dela); o início da graduação sem chips nem texto; a conclusão com as certificações e o link do CV.
-- H2: `DO WORDPRESS AOS AGENTES DE IA.` (rodada 10; antes `TRAJETÓRIA.`). O rótulo continua `Trajetória`.
-- Itens (ordem cronológica, é a ordem da tela):
-  1. `2023` · **UNIRP** · Início do Bacharelado em Ciência da Computação (sem texto)
-  2. `jun/2023` · **MW Online** · Estagiário de Desenvolvimento
-     Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP.
-  3. `2024 — fev/2025` · **MW Online** · Desenvolvedor WordPress (PJ)
-     Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP. SEO on-page, performance, hospedagem, DNS, SSL e segurança básica.
-  4. `mar/2025 — atual` · **Prime2B** · Web Designer & Desenvolvedor Front-End (selo `Atual`)
+- Layout (rodada 4): ano gigante preso + blocos. Ordem cronológica crescente, igual à lista abaixo; o ano gigante rola 2023 → 2023 → 2024 → 2025 → 2026 e o contador vai até `05`. Período por extenso (só anos): `2023`, `2023 — 2024`, `2024 — 2025`, `2025 — hoje` (o "atual" vira `hoje`), `2026`. Selo `Atual` só na Prime2B. Chips: os do estágio (`PHP` `Laravel` `MySQL` `WordPress`, do texto dele); no PJ e na Prime2B, as tecnologias de `stack.ts` marcadas com a empresa; nos itens da UNIRP, nenhum. A conclusão tem o link do CV.
+- H2 (rodada 11): `Trajetória` (caixa alta pelo estilo). Texto: `Uma caminhada construída aos poucos.` Sem lista de tecnologias nem agentes de IA no cabeçalho. O rótulo continua `Trajetória`.
+- Itens (rodada 11; ordem cronológica, é a ordem da tela):
+  1. `2023` · **Início do Bacharelado** · UNIRP — Centro Universitário de São José do Rio Preto
+     Comecei a graduação em Ciência da Computação na UNIRP, o Centro Universitário de São José do Rio Preto. Foi o início da jornada: lógica, algoritmos e as primeiras linhas de código que viraram profissão.
+  2. `jun/2023 — 2024` · **Estagiário de Desenvolvimento** · MW Online
+     Primeiro contato com o dia a dia de uma equipe de desenvolvimento, trabalhando com PHP, Laravel, MySQL e WordPress.
+  3. `2024 — fev/2025` · **Desenvolvedor Web (WordPress)** · MW Online
+     Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP, SEO on-page, performance, hospedagem, DNS, SSL e segurança básica.
+  4. `mar/2025 — atual` · **Web Designer & Desenvolvedor Front-End** · Prime2B (selo `Atual`)
      Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Criação e orquestração de agentes de IA de desenvolvimento, conectados a APIs internas, e prototipação rápida com IA (Cursor, Lovable e Bolt).
-  5. `2026` · **UNIRP** · Bacharelado em Ciência da Computação concluído
-     TCC: Amparo, plataforma com IA para proteção de mulheres, apresentada no XXIII Congresso Científico da UNIRP.
-  - [CONFIRMAR] mês em que o estágio na MW Online virou PJ em 2024 (hoje o período mostra só os anos).
-- Selo do item atual (Prime2B): `Atual`
-- Certificações (título `Certificações`, lista compacta): `Fundamentos de Programação Web · Rocketseat` · `Intuitive Pixel · UX/UI Design` · `UX/UI na Área Z · imersão presencial` · `Do Figma ao Framer · workshop` · `DevArt · workshop` · `AI Experience Brasil 2026 · participação`
+  5. `2026` · **Conclusão do Bacharelado** · UNIRP — Centro Universitário de São José do Rio Preto
+     Conclusão da graduação em Ciência da Computação. Quatro anos de base em computação que hoje sustentam cada projeto, do design ao código.
+- Sem TCC e sem certificações na Trajetória (rodada 11; as certificações foram para o Sobre, §2.3).
 - Link: `Baixar CV completo (PDF)`
 
 ### 2.7.1 Perguntas frequentes `#perguntas` (escuro, rodada 8; em formato de conversa desde a rodada 9, mesmos textos)

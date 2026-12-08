@@ -821,32 +821,34 @@ html[data-boot] header [data-logo] {
   }
 }
 
-/* Roda do hero (rodada 8: hover simples). O card sob o mouse/foco (.aceso) só acende: cor cheia,
-   sem escurecimento. Com .tem-hover na roda, o central volta ao estado apagado (sem escala). Sem
-   sombra nem brilho; só opacidade das camadas que já existiam (e a escala do central). 0.35s. */
+/* Roda do hero (rodada 11): todos os cards em preto e branco, mesma opacidade, sem escala nem
+   elevação (sem card central). Só o card aceso (mouse com ponteiro fino ou foco) ganha cor e sobe
+   12px com escala 1.04; ao sair, volta. 0.3s, só transform e filter. Sem sombra nem brilho; a borda
+   de 1px branca a 10% continua. Selo "ver projeto ↗" só no foco de teclado (no mouse é o cursor).
+   Movimento reduzido: sem subida, só a troca de cor. */
 .roda-card .roda-realce {
-  transition: transform 0.35s var(--ease-out-expo);
+  transition: transform 0.3s var(--ease-out-expo);
 }
-.roda-card .roda-apaga {
-  transition: opacity 0.35s ease;
+.roda-card .roda-foto {
+  filter: grayscale(1);
+  transition: filter 0.3s ease;
 }
-.roda-card[data-on] .roda-realce {
-  transform: translateY(-10px) scale(1.04);
+.roda-card.aceso .roda-realce {
+  transform: translateY(-12px) scale(1.04);
 }
-.roda-card[data-on] .roda-apaga,
-.roda-card.aceso .roda-apaga {
+.roda-card.aceso .roda-foto {
+  filter: none;
+}
+.roda-card .roda-selo {
   opacity: 0;
+  transition: opacity 0.3s ease;
 }
-.roda.tem-hover .roda-card[data-on]:not(.aceso) .roda-realce {
-  transform: none;
-}
-.roda.tem-hover .roda-card[data-on]:not(.aceso) .roda-apaga {
+.roda-card:focus-visible .roda-selo {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  .roda-card .roda-realce,
-  .roda-card .roda-apaga {
-    transition: none;
+  .roda-card.aceso .roda-realce {
+    transform: none;
   }
 }
 
@@ -882,4 +884,10 @@ html[data-boot] header [data-logo] {
   .roda-giro {
     animation: none;
   }
+}
+
+/* CTA (rodada 11): will-change nos assets flutuantes só enquanto o palco está preso. */
+[data-palco][data-preso] [data-prof],
+[data-palco][data-preso] [data-flutua] {
+  will-change: transform;
 }

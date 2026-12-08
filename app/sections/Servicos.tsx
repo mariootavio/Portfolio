@@ -13,10 +13,12 @@ import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
 
 const nn = (i: number) => String(i + 1).padStart(2, '0')
 const TEMPO = 6 // s por frente
+/** Símbolo de cada frente (rodada 11): navegador, `</>`, caneta de vetor, grafo, velocímetro. */
+const FORMAS = servicos.itens.map((s) => s.forma)
 
 /**
  * O que eu faço `#servicos` (remodelagem de 08/12; COPY §2.4). Seção clara que sobe 48px sobre o
- * Sobre. Acordeão das 4 frentes (col 1–7) e, à direita (col 8–12), o símbolo de pontos azuis da
+ * Sobre. Acordeão das 5 frentes (rodada 11; col 1–7) e, à direita (col 8–12), o símbolo de pontos azuis da
  * frente ativa (`DotSymbol`, sem quadro) sobre a grade de pontos da seção (CSS `.fundo-pontos`).
  * A frente troca sozinha a cada 6s (barra azul na base),
  * pausa com o mouse sobre a lista; hover (mouse), clique e foco selecionam.
@@ -28,6 +30,47 @@ export function Servicos({ virada }: { virada?: boolean }) {
   const [pausado, setPausado] = useState(false)
   const [auto, setAuto] = useState(false)
   const [comMouse, setComMouse] = useState(false)
+  const [fora, setFora] = useState(true)
+  const lista = useRef<HTMLOListElement>(null)
+
+  // Rodada 11: a troca automática só roda com a seção na tela. Antes ela seguia fora da tela e
+  // cada frente (textos de tamanhos diferentes) mudava a altura da seção, empurrando tudo abaixo.
+  useEffect(() => {
+    const el = raiz.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setFora(!e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  // Rodada 11: altura constante. A lista reserva a altura com a maior frente aberta (medida só
+  // quando a largura muda), então trocar de frente não muda a altura da seção nem move o resto da
+  // página (os pins abaixo, como o do CTA, guardam as posições certas).
+  useEffect(() => {
+    const ol = lista.current
+    if (!ol) return
+    let largura = 0
+    const medir = () => {
+      if (ol.clientWidth === largura) return
+      largura = ol.clientWidth
+      let fechada = 1 // borda de cima da lista
+      let maior = 0
+      for (const li of ol.children) {
+        fechada += (li.querySelector('button')?.offsetHeight ?? 0) + 1 // + borda de baixo
+        const conteudo = li.querySelector<HTMLElement>('[data-painel-conteudo]')
+        maior = Math.max(maior, conteudo?.scrollHeight ?? 0)
+      }
+      ol.style.minHeight = `${fechada + maior}px`
+    }
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(ol)
+    void document.fonts?.ready.then(() => {
+      largura = 0
+      medir()
+    })
+    return () => ro.disconnect()
+  }, [])
 
   // Troca automática só com movimento; hover seleciona só com mouse de verdade.
   useEffect(() => {
@@ -114,13 +157,15 @@ export function Servicos({ virada }: { virada?: boolean }) {
           {/* Símbolo: abaixo de 1024px entre o cabeçalho e a lista (60%, até 320px, à direita);
               no desktop nas col 8–12, no topo da lista e 40px acima dela (até 560px). */}
           <DotSymbol
-            ativo={ativo}
+            ativo={FORMAS[ativo]}
+            formas={FORMAS}
             secao={raiz}
             className="relative col-span-12 aspect-square w-[60%] max-w-[320px] justify-self-end lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:-mt-10 lg:w-full lg:max-w-[560px] lg:self-start"
           />
           {/* O mouse só pausa a troca automática; cada frente é um botão com foco próprio. */}
           {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
           <ol
+            ref={lista}
             onMouseEnter={() => setPausado(true)}
             onMouseLeave={() => setPausado(false)}
             className="relative z-[1] col-span-12 border-t border-linha lg:col-span-7 lg:col-start-1 lg:row-start-1"
@@ -209,6 +254,7 @@ export function Servicos({ virada }: { virada?: boolean }) {
                     )}
                   >
                     <div
+                      data-painel-conteudo
                       className="overflow-hidden pr-4 pl-[72px] md:pr-6 md:pl-[84px]"
                       inert={!on || undefined}
                     >
@@ -235,7 +281,7 @@ export function Servicos({ virada }: { virada?: boolean }) {
                       className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-azul"
                       style={{
                         animation: `servicos-barra ${TEMPO}s linear forwards`,
-                        animationPlayState: pausado ? 'paused' : 'running',
+                        animationPlayState: pausado || fora ? 'paused' : 'running',
                       }}
                     />
                   )}

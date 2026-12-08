@@ -22,9 +22,17 @@ function proximo() {
   if (fila.length) agendar()
 }
 
+/** Rodada 11: a fila só começa depois das fontes (SplitText e medidas com a fonte certa). */
+let fontes: Promise<unknown> | null = null
+
 function agendar() {
   if (agendado) return
   agendado = true
+  fontes ??= document.fonts?.ready ?? Promise.resolve()
+  void fontes.then(pedirOcioso)
+}
+
+function pedirOcioso() {
   if ('requestIdleCallback' in window) window.requestIdleCallback(proximo, { timeout: 800 })
   else setTimeout(proximo, 16)
 }

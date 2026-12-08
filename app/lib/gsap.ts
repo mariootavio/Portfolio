@@ -56,6 +56,35 @@ export function startSmoothScroll(): () => void {
   }
 }
 
+/**
+ * Rodada 11: o ScrollTrigger não se recalcula quando a página muda de altura sozinha (um acordeão,
+ * uma resposta do FAQ, uma imagem ou a fonte chegando). Com as posições velhas, os pins (CTA) e a
+ * Trajetória começavam e terminavam no lugar errado e o texto "pulava". Aqui: um refresh depois das
+ * fontes e do `load`, e outro (com espera de 250ms) sempre que a altura do documento muda.
+ */
+export function vigiarAltura(): () => void {
+  let ultima = document.documentElement.scrollHeight
+  let espera = 0
+  const refrescar = () => {
+    clearTimeout(espera)
+    espera = window.setTimeout(() => {
+      ultima = document.documentElement.scrollHeight
+      ScrollTrigger.refresh()
+    }, 250)
+  }
+  void document.fonts?.ready.then(refrescar)
+  window.addEventListener('load', refrescar)
+  const ro = new ResizeObserver(() => {
+    if (Math.abs(document.documentElement.scrollHeight - ultima) > 1) refrescar()
+  })
+  ro.observe(document.body)
+  return () => {
+    clearTimeout(espera)
+    ro.disconnect()
+    window.removeEventListener('load', refrescar)
+  }
+}
+
 /** Rola até uma âncora (`#secao`) com offset do header e move o foco para ela. */
 export function scrollToHash(hash: string) {
   const el = document.querySelector<HTMLElement>(hash)

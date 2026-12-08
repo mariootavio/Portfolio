@@ -39,7 +39,9 @@ const mod = (v: number, m: number) => ((v % m) + m) % m
  * - Pausa (`animation-play-state`, por atributos na roda): antes da intro, fora da tela
  *   (IntersectionObserver), com a aba oculta, com foco num card (teclado: a roda pula até ele) e
  *   durante o arrasto (que só reposiciona o tempo da animação).
- * - O card do topo (`data-on`) e o card aceso que sai do arco são conferidos por um timer, uma vez
+ * - Rodada 11: todos os cards em preto e branco, sem card central destacado; só o card sob o mouse
+ *   (ponteiro fino) ou com foco ganha cor e sobe (`.aceso`, CSS: transform + filter, 0.3s).
+ * - O card aceso que sai do arco é conferido por um timer, uma vez
  *   por passo (2,5s), lendo o tempo da animação (Web Animations); nada de setState nesse caminho.
  * - Hover/foco acende o card (`.aceso`) sem mudar a velocidade.
  * Movimento reduzido: roda parada (o foco ainda leva o card ao topo, sem animação).
@@ -52,7 +54,6 @@ export function ProjectWheel() {
   const [todas, setTodas] = useState(false)
   const estado = useRef({
     arrasto: null as null | { x: number; t: number; moveu: boolean; id: number },
-    ativo: -1,
     /** Card aceso pelo mouse/foco (rodada 7): o elemento e o índice no círculo. */
     aceso: null as null | { el: HTMLElement; i: number },
     /** Reagenda a checagem do topo (definida no efeito do giro). */
@@ -74,7 +75,7 @@ export function ProjectWheel() {
     estado.current.conferir()
   }
 
-  // Hover/foco acende o card (classe .aceso) e .tem-hover na roda apaga o central. Só classes:
+  // Hover/foco acende o card (classe .aceso). Só classes:
   // nada de setState nem leitura de layout (o CSS faz a troca em 0.35s).
   const acender = (el: HTMLElement, i: number) => {
     const s = estado.current
@@ -82,14 +83,12 @@ export function ProjectWheel() {
     s.aceso?.el.classList.remove('aceso')
     el.classList.add('aceso')
     s.aceso = { el, i }
-    roda.current?.classList.add('tem-hover')
   }
   const apagar = (el?: HTMLElement) => {
     const s = estado.current
     if (!s.aceso || (el && s.aceso.el !== el)) return
     s.aceso.el.classList.remove('aceso')
     s.aceso = null
-    roda.current?.classList.remove('tem-hover')
   }
 
   // Geometria (DESIGN §6.6): card, raio e eixo.
@@ -130,7 +129,6 @@ export function ProjectWheel() {
     const s = estado.current
     const el = roda.current
     if (!el) return
-    const cards = [...el.querySelectorAll<HTMLElement>('.roda-card')]
     let espera = 0
 
     const parado = () =>
@@ -142,13 +140,7 @@ export function ProjectWheel() {
     const conferir = () => {
       clearTimeout(espera)
       const rot = rotacao()
-      const topo = mod(Math.round(-rot / PASSO), N)
-      if (topo !== s.ativo) {
-        cards[s.ativo]?.removeAttribute('data-on')
-        cards[topo]?.setAttribute('data-on', '')
-        s.ativo = topo
-      }
-      // O card aceso saiu do arco visível (a roda continua girando): o destaque volta ao central.
+      // O card aceso saiu do arco visível (a roda continua girando): ele apaga.
       if (s.aceso) {
         const ang = mod(s.aceso.i * PASSO + rot + 180, 360) - 180
         if (Math.abs(ang) > ARCO_VISIVEL) apagar()
@@ -292,12 +284,11 @@ export function ProjectWheel() {
                     transform: `translate(-50%, -50%) rotate(${i * PASSO}deg) translateY(calc(var(--R) * -1))`,
                   }}
                 >
-                  {/* Destaque só com transform e opacity: as duas sombras e o "apagado" (cinza +
-                      45% de preto) já estão desenhados; a troca de card só cruza as opacidades. */}
+                  {/* Rodada 11: o realce (sobe e escala) e a cor (filter) só no card aceso. */}
                   <span className="roda-realce absolute inset-0 block rounded-[18px]">
                     {/* Só a captura com uma borda levinha (rodada 8): raio 16, 1px branca a 10%.
                         Sem sombra nem brilho. */}
-                    <span className="absolute inset-0 block overflow-hidden rounded-[16px] border border-branco/10 bg-grafite">
+                    <span className="roda-foto absolute inset-0 block overflow-hidden rounded-[16px] border border-branco/10 bg-grafite">
                       <span className="absolute inset-0 block overflow-hidden bg-preto">
                         {/* Rodada 10: só WebP (300w/600w, até 640w), decoding async. Sem lazy do
                             navegador (na roda girando ele às vezes não dispara): os cards fora do
@@ -321,11 +312,13 @@ export function ProjectWheel() {
                           className="size-full object-cover object-top"
                         />
                       </span>
-                      <span
-                        aria-hidden
-                        className="roda-apaga absolute inset-0 z-[4] bg-[#808080] mix-blend-saturation"
-                      />
-                      <span aria-hidden className="roda-apaga absolute inset-0 z-[4] bg-preto/45" />
+                    </span>
+                    {/* Teclado: o selo aparece no card com foco (com mouse, é a etiqueta do cursor). */}
+                    <span
+                      aria-hidden
+                      className="roda-selo absolute bottom-3 left-1/2 inline-flex h-7 -translate-x-1/2 items-center rounded-full bg-azul px-3 text-xs font-medium whitespace-nowrap text-branco"
+                    >
+                      {hero.roda.selo}
                     </span>
                   </span>
                 </Link>

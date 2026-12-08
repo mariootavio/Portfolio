@@ -140,9 +140,13 @@ export function Fechamento({ virada }: { virada?: boolean }) {
               start: 'top top',
               end: ctx.conditions!.desktop ? '+=200%' : '+=160%',
               pin: palco,
+              // Rodada 11: anticipatePin evita o quadro de atraso ao prender (rolagem rápida).
+              anticipatePin: 1,
               scrub: 0.6,
               invalidateOnRefresh: true,
               onRefreshInit: medir,
+              // will-change nos assets só enquanto a seção está presa.
+              onToggle: (self) => palco.toggleAttribute('data-preso', self.isActive),
             },
           })
           tl.to(acende1, { opacity: 1, duration: 0.05, stagger: 0.05 }, 0)

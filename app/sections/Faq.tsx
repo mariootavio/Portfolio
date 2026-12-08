@@ -40,7 +40,7 @@ function Avatar() {
  * - Cabeçalho: rótulo + H2 à esquerda; texto e botão do WhatsApp à direita, alinhados pela base.
  * - Conversa (coluna central até 880px): cada pergunta é um balão à esquerda (<button aria-expanded
  *   aria-controls> dentro de um h3). A resposta é um balão à direita, recuado (começa na coluna 4 de
- *   12; 24px no mobile), com o avatar MO_. Só uma aberta (a primeira começa respondida). Ao clicar,
+ *   12; 24px no mobile), com o avatar MO_. Só uma aberta; todas começam fechadas (rodada 11). Ao clicar,
  *   a aberta fecha e, abaixo da clicada, aparece o balão "digitando" (3 pontos, 450ms) e depois a
  *   resposta (fade + y 8px, 0.35s). Alturas por grid-template-rows 0fr → 1fr (CSS).
  * - Leitor de tela: a resposta que aparece é anunciada numa região `aria-live="polite"`; as
@@ -55,7 +55,7 @@ function Avatar() {
  */
 export function Faq({ virada }: { virada?: boolean }) {
   const base = useId()
-  const [aberta, setAberta] = useState<number | null>(0)
+  const [aberta, setAberta] = useState<number | null>(null)
   const [digitando, setDigitando] = useState(false)
   const reduz = useReducedMotion()
   const [anuncio, setAnuncio] = useState('')

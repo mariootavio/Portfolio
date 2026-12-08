@@ -32,15 +32,15 @@ const stackDe = (onde: string) =>
 
 /**
  * Tudo do COPY §2.7, em ordem cronológica crescente (o ano gigante só sobe: 2023 → 2023 → 2024 →
- * 2025 → 2026). Chips: na formação, as certificações; nas experiências, as tecnologias de
- * `stack.ts` marcadas com a empresa; o início da graduação não tem chips nem texto.
+ * 2025 → 2026). Chips: os do item (`chips`) ou, sem eles, as tecnologias de `stack.ts` marcadas com
+ * a empresa. Rodada 11: as certificações foram para o Sobre; a conclusão mantém o link do CV.
  */
 const BLOCOS: Bloco[] = experiencia.itens.map((it) => {
   const formacao = 'formacao' in it && it.formacao
   return {
     ...it,
     periodo: extenso(it.periodo),
-    chips: formacao ? experiencia.certificacoes : it.onde === 'UNIRP' ? [] : stackDe(it.onde),
+    chips: 'chips' in it ? it.chips : stackDe(it.onde),
     formacao,
     atual: 'atual' in it && it.atual,
   }
@@ -186,9 +186,10 @@ export function Experiencia({ virada }: { virada?: boolean }) {
         {/* Coluna presa (desktop) */}
         <div className="col-span-12 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
           <SectionLabel rotulo={experiencia.rotulo} />
-          <h2 id="experiencia-titulo" className="mt-6 h2-secao text-balance lg:w-[calc(120%+4px)]">
+          <h2 id="experiencia-titulo" className="mt-6 h2-secao">
             {experiencia.h2}
           </h2>
+          <p className="mt-6 max-w-[40ch] text-lg text-chumbo">{experiencia.texto}</p>
           <div data-ano-fixo aria-hidden className="mt-10 hidden lg:block">
             <div className="font-display text-[min(16vw,15rem)] font-extrabold [font-stretch:62%] tabular-nums">
               <Ano valor={BLOCOS[0].ano} className="ano-cheio" />
@@ -240,13 +241,8 @@ export function Experiencia({ virada }: { virada?: boolean }) {
                 )}
               </p>
               {x.texto && <p className="mt-5 max-w-[56ch] text-chumbo">{x.texto}</p>}
-              {x.formacao && (
-                <p className="mt-6 text-sm font-semibold text-texto">
-                  {experiencia.certificacoesTitulo}
-                </p>
-              )}
               {x.chips.length > 0 && (
-                <ul className={clsx('flex flex-wrap gap-2', x.formacao ? 'mt-3' : 'mt-5')}>
+                <ul className="mt-5 flex flex-wrap gap-2">
                   {x.chips.map((c) => (
                     <li
                       key={c}

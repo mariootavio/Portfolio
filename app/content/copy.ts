@@ -69,6 +69,8 @@ export const hero = {
   botoes: { whatsapp: 'Chamar no WhatsApp', projetos: 'Ver projetos' },
   roda: {
     ariaLabel: 'Projetos',
+    /** Selo do card com foco de teclado (rodada 11; o mesmo texto da etiqueta do cursor). */
+    selo: 'ver projeto ↗',
     card: (n: number, total: number, nome: string, tipo: string) =>
       `${String(n).padStart(2, '0')} de ${total}: ${nome}, ${tipo}`,
   },
@@ -81,6 +83,16 @@ export const sobre = {
   rotulo: 'Sobre',
   h2: 'EU DESENHO A INTERFACE E ESCREVO O CÓDIGO QUE FAZ ELA FUNCIONAR.',
   bio: 'Sou formado em Ciência da Computação pela UNIRP e trabalho com tecnologia há 4 anos. Começo pelas pessoas: pesquiso o público, desenho a jornada, faço wireframes e protótipos no Figma e monto design systems pensados para virar código sem retrabalho. Depois desenvolvo a interface, a API e o banco de dados, e coloco no ar. Comecei com sites em WordPress, passei para React e GSAP e hoje também crio e orquestro agentes de IA e chatbots dentro dos produtos.',
+  /** Rodada 11: certificações e cursos (vieram da Trajetória), abaixo da ficha. */
+  certificacoesTitulo: 'Certificações e cursos',
+  certificacoes: [
+    'Fundamentos de Programação Web — Rocketseat',
+    'Intuitive Pixel (UX/UI Design)',
+    'UX/UI na Área Z — imersão presencial',
+    'Workshop do Figma ao Framer',
+    'Workshop DevArt',
+    'AI Experience Brasil 2026 — participação',
+  ],
   ficha: [
     ['Local', 'São José do Rio Preto, SP'],
     ['Formação', 'Ciência da Computação · UNIRP (formado em 2026)'],
@@ -111,28 +123,29 @@ export const servicos = {
   /** CTA ao lado do título (08/12): WhatsApp. */
   cta: 'Vamos conversar',
   /** Subtítulo nas col 9–12 (texto do mockup/secoes.html, 08/12). */
-  subtitulo: 'Quatro frentes que se encaixam no mesmo projeto. Passe o mouse ou toque em cada uma.',
+  subtitulo: 'Cinco frentes que se encaixam no mesmo projeto. Passe o mouse ou toque em cada uma.',
+  /** Rodada 11: 5 frentes (Sites separado do Full-stack). `forma` = símbolo de pontos (formasPontos). */
   itens: [
     {
-      titulo: 'Sites & Desenvolvimento',
+      titulo: 'Sites & Landing Pages',
       texto:
-        'Sites, landing pages e sistemas web: front-end em React e TypeScript, apps em React Native, APIs em Node.js, NestJS e Laravel e bancos MySQL e PostgreSQL. Do componente ao endpoint.',
-      tags: [
-        'Sites',
-        'Landing pages',
-        'React',
-        'TypeScript',
-        'React Native',
-        'Node.js',
-        'NestJS',
-        'PostgreSQL',
-      ],
+        'Sites institucionais e landing pages em WordPress ou React, com visual próprio, animações e foco em transformar visita em contato.',
+      tags: ['WordPress', 'Elementor', 'React', 'GSAP', 'Landing pages'],
+      forma: 7,
+    },
+    {
+      titulo: 'Desenvolvimento Full-stack',
+      texto:
+        'Sistemas web e apps do front ao back: interfaces em React e TypeScript, apps em React Native, APIs em Node.js, NestJS e Laravel e bancos MySQL e PostgreSQL. Do componente ao endpoint.',
+      tags: ['React', 'TypeScript', 'React Native', 'Node.js', 'NestJS', 'Laravel', 'PostgreSQL'],
+      forma: 0,
     },
     {
       titulo: 'UX/UI Design',
       texto:
         'Pesquisa, jornada, wireframe e protótipo no Figma, com design system e componentes pensados para virar código sem retrabalho.',
       tags: ['Figma', 'Design system', 'Protótipo', 'UX Research', 'Framer'],
+      forma: 8,
     },
     {
       titulo: 'IA & Automação',
@@ -145,12 +158,14 @@ export const servicos = {
         'Orquestração de agentes',
         'Integração com APIs',
       ],
+      forma: 2,
     },
     {
       titulo: 'SEO & Performance',
       texto:
         'HTML semântico, dados estruturados, Core Web Vitals, DNS e SSL. Site rápido e que o buscador entende.',
       tags: ['SEO técnico', 'JSON-LD', 'Core Web Vitals', 'DNS/SSL'],
+      forma: 3,
     },
   ],
 } as const
@@ -203,34 +218,40 @@ export const experiencia = {
   rotulo: 'Trajetória',
   /** Período por extenso: o "atual" vira "hoje". */
   hoje: 'hoje',
-  h2: 'DO WORDPRESS AOS AGENTES DE IA.',
+  /** Rodada 11: cabeçalho sem lista de tecnologias nem agentes de IA. */
+  h2: 'Trajetória',
+  texto: 'Uma caminhada construída aos poucos.',
   /**
-   * Ordem cronológica crescente (ajuste de conteúdo pós-rodada 10): é a ordem da tela. `ano` é o ano
-   * do ano gigante; `atual` marca o selo "Atual"; `formacao` mostra as certificações e o CV.
+   * Ordem cronológica crescente (rodada 11): é a ordem da tela. `ano` é o ano do ano gigante;
+   * `atual` marca o selo "Atual"; `formacao` é a conclusão (com o link do CV); `chips` fixa as
+   * tecnologias do item (sem ele, as de `stack.ts` marcadas com a empresa).
    */
   itens: [
     {
       ano: '2023',
       periodo: '2023',
-      onde: 'UNIRP',
-      cargo: 'Início do Bacharelado em Ciência da Computação',
-      texto: '',
+      onde: 'UNIRP — Centro Universitário de São José do Rio Preto',
+      cargo: 'Início do Bacharelado',
+      texto:
+        'Comecei a graduação em Ciência da Computação na UNIRP, o Centro Universitário de São José do Rio Preto. Foi o início da jornada: lógica, algoritmos e as primeiras linhas de código que viraram profissão.',
+      chips: [],
     },
     {
       ano: '2023',
-      periodo: 'jun/2023',
+      periodo: 'jun/2023 — 2024',
       onde: 'MW Online',
       cargo: 'Estagiário de Desenvolvimento',
       texto:
-        'Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP.',
+        'Primeiro contato com o dia a dia de uma equipe de desenvolvimento, trabalhando com PHP, Laravel, MySQL e WordPress.',
+      chips: ['PHP', 'Laravel', 'MySQL', 'WordPress'],
     },
     {
       ano: '2024',
       periodo: '2024 — fev/2025',
       onde: 'MW Online',
-      cargo: 'Desenvolvedor WordPress (PJ)',
+      cargo: 'Desenvolvedor Web (WordPress)',
       texto:
-        'Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP. SEO on-page, performance, hospedagem, DNS, SSL e segurança básica.',
+        'Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP, SEO on-page, performance, hospedagem, DNS, SSL e segurança básica.',
     },
     {
       ano: '2025',
@@ -244,22 +265,15 @@ export const experiencia = {
     {
       ano: '2026',
       periodo: '2026',
-      onde: 'UNIRP',
-      cargo: 'Bacharelado em Ciência da Computação concluído',
+      onde: 'UNIRP — Centro Universitário de São José do Rio Preto',
+      cargo: 'Conclusão do Bacharelado',
       texto:
-        'TCC: Amparo, plataforma com IA para proteção de mulheres, apresentada no XXIII Congresso Científico da UNIRP.',
+        'Conclusão da graduação em Ciência da Computação. Quatro anos de base em computação que hoje sustentam cada projeto, do design ao código.',
+      chips: [],
       formacao: true,
     },
   ],
-  certificacoes: [
-    'Fundamentos de Programação Web · Rocketseat',
-    'Intuitive Pixel · UX/UI Design',
-    'UX/UI na Área Z · imersão presencial',
-    'Do Figma ao Framer · workshop',
-    'DevArt · workshop',
-    'AI Experience Brasil 2026 · participação',
-  ],
-  certificacoesTitulo: 'Certificações',
+  /** Rodada 11: as certificações saíram da Trajetória e foram para o Sobre (`sobre.certificacoes`). */
   atual: 'Atual',
   cv: 'Baixar CV completo (PDF)',
 } as const

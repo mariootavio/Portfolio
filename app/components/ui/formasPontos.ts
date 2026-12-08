@@ -1,6 +1,8 @@
 /**
  * Formas dos símbolos de pontos (DotSymbol de #servicos e de #perguntas, e as imagens estáticas do
- * CTA final). 0–3: frentes de "O que eu faço"; 4–6 (rodada 9, FAQ): "?", três pontos e balão de fala.
+ * CTA final). 0–3: frentes de "O que eu faço" (`</>`, janela + cursor, grafo, velocímetro); 4–6
+ * (rodada 9, FAQ): "?", três pontos e balão de fala; 7–8 (rodada 11, O que eu faço com 5 frentes):
+ * navegador (barra com 3 pontos e blocos de conteúdo) e caneta de vetor (bézier com 2 alças).
  * Separado do componente para o fast refresh (arquivo de componente só exporta componentes).
  */
 const LADO = 400 // canvas de rascunho das formas
@@ -86,6 +88,53 @@ function desenharForma(g: CanvasRenderingContext2D, i: number) {
       g.arc(x * u, 52 * u, 10 * u, 0, Math.PI * 2)
       g.fill()
     }
+  } else if (i === 7) {
+    // Navegador: janela, barra de cima com 3 pontos e blocos de conteúdo.
+    g.lineWidth = 6 * u
+    g.beginPath()
+    g.roundRect(12 * u, 18 * u, 76 * u, 62 * u, 8 * u)
+    g.stroke()
+    g.lineWidth = 5 * u
+    g.beginPath()
+    g.moveTo(12 * u, 33 * u)
+    g.lineTo(88 * u, 33 * u)
+    g.stroke()
+    for (const x of [22, 31, 40]) {
+      g.beginPath()
+      g.arc(x * u, 25.5 * u, 3.2 * u, 0, Math.PI * 2)
+      g.fill()
+    }
+    g.fillRect(22 * u, 42 * u, 26 * u, 18 * u)
+    g.fillRect(54 * u, 42 * u, 24 * u, 6 * u)
+    g.fillRect(54 * u, 53 * u, 18 * u, 6 * u)
+    g.fillRect(22 * u, 66 * u, 56 * u, 6 * u)
+  } else if (i === 8) {
+    // Caneta de vetor: curva bézier com 2 alças (linhas finas até os pontos de controle).
+    g.lineWidth = 6 * u
+    g.beginPath()
+    g.moveTo(14 * u, 74 * u)
+    g.bezierCurveTo(26 * u, 22 * u, 74 * u, 22 * u, 86 * u, 74 * u)
+    g.stroke()
+    g.lineWidth = 3 * u
+    g.beginPath()
+    g.moveTo(14 * u, 74 * u)
+    g.lineTo(26 * u, 22 * u)
+    g.moveTo(86 * u, 74 * u)
+    g.lineTo(74 * u, 22 * u)
+    g.stroke()
+    for (const [x, y] of [
+      [26, 22],
+      [74, 22],
+    ]) {
+      g.beginPath()
+      g.arc(x * u, y * u, 6 * u, 0, Math.PI * 2)
+      g.fill()
+    }
+    for (const [x, y] of [
+      [14, 74],
+      [86, 74],
+    ])
+      g.fillRect((x - 6) * u, (y - 6) * u, 12 * u, 12 * u)
   } else if (i === 6) {
     // Balão de fala com duas linhas de texto.
     g.lineWidth = 7 * u

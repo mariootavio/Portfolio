@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { useMatches } from 'react-router'
 import { consoleEasterEgg } from '~/content/copy'
-import { startSmoothScroll } from '~/lib/gsap'
+import { startSmoothScroll, vigiarAltura } from '~/lib/gsap'
 import { viradaFooter, type HandleRota } from '~/lib/viradas'
 import { CommandPalette } from './CommandPalette'
 import { Cursor } from './Cursor'
@@ -36,7 +36,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const temaFim = (matches.at(-1)?.handle as HandleRota | undefined)?.temaFim ?? 'escuro'
   useEffect(() => {
     mostrarConsole()
-    return startSmoothScroll()
+    const pararLenis = startSmoothScroll()
+    const pararAltura = vigiarAltura()
+    return () => {
+      pararLenis()
+      pararAltura()
+    }
   }, [])
 
   return (
