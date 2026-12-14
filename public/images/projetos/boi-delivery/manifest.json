@@ -6,7 +6,7 @@
     "webp"
   ],
   "largura": 1440,
-  "altura": 8996,
+  "altura": 8993,
   "larguras": [
     1440,
     1920
@@ -47,7 +47,7 @@
     {
       "arquivo": "desktop/home-05",
       "largura": 1440,
-      "altura": 996,
+      "altura": 993,
       "variantes": [
         "desktop/home-05-1920"
       ]
