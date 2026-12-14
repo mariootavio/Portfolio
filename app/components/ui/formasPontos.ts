@@ -110,49 +110,66 @@ function desenharForma(g: CanvasRenderingContext2D, i: number) {
     g.fillRect(54 * u, 53 * u, 18 * u, 6 * u)
     g.fillRect(22 * u, 66 * u, 56 * u, 6 * u)
   } else if (i === 8) {
-    // Rodada 12 (UX/UI): interface sendo desenhada. Wireframe de tela (moldura, bloco de imagem e
-    // 3 linhas de texto), caixa de seleção pontilhada em volta do bloco com 4 alças e um cursor de
-    // seta. Sem a barra de 3 pontos do navegador (forma 7).
-    // A seleção fica longe da borda de cima da moldura (senão os traços viravam uma "barra").
+    // UX/UI = "interface + clique" (revisão de 14/12). Janela simples no alto à esquerda (barra de
+    // topo com 3 pontos, bloco de imagem e 2 linhas de texto) e uma seta de cursor grande, fora da
+    // janela, sobrepondo o canto inferior direito. Um halo apagado em volta da seta separa a seta
+    // da moldura (antes a seta era pequena e grudava na borda).
     g.lineWidth = 5 * u
     g.beginPath()
-    g.roundRect(10 * u, 8 * u, 60 * u, 78 * u, 6 * u)
+    g.roundRect(4 * u, 4 * u, 58 * u, 58 * u, 7 * u)
     g.stroke()
-    g.fillRect(23 * u, 31 * u, 34 * u, 14 * u)
-    g.lineWidth = 4 * u
     g.beginPath()
-    g.moveTo(20 * u, 62 * u)
-    g.lineTo(60 * u, 62 * u)
-    g.moveTo(20 * u, 70 * u)
-    g.lineTo(52 * u, 70 * u)
-    g.moveTo(20 * u, 78 * u)
-    g.lineTo(42 * u, 78 * u)
+    g.moveTo(4 * u, 19 * u)
+    g.lineTo(62 * u, 19 * u)
     g.stroke()
-    // Seleção pontilhada em volta do bloco de imagem, com as 4 alças.
-    g.lineWidth = 3 * u
-    g.setLineDash([4 * u, 5 * u])
+    for (const x of [13, 21, 29]) {
+      g.beginPath()
+      g.arc(x * u, 11.5 * u, 3.2 * u, 0, Math.PI * 2)
+      g.fill()
+    }
+    g.fillRect(14 * u, 27 * u, 38 * u, 12 * u)
     g.beginPath()
-    g.rect(16 * u, 24 * u, 48 * u, 28 * u)
+    g.moveTo(14 * u, 46 * u)
+    g.lineTo(52 * u, 46 * u)
+    g.moveTo(14 * u, 54 * u)
+    g.lineTo(38 * u, 54 * u)
     g.stroke()
-    g.setLineDash([])
-    for (const [x, y] of [
-      [16, 24],
-      [64, 24],
-      [16, 52],
-      [64, 52],
-    ])
-      g.fillRect((x - 4.5) * u, (y - 4.5) * u, 9 * u, 9 * u)
-    // Cursor de seta, por cima do canto da seleção.
-    g.beginPath()
-    g.moveTo(62 * u, 56 * u)
-    g.lineTo(62 * u, 90 * u)
-    g.lineTo(70 * u, 82 * u)
-    g.lineTo(76 * u, 95 * u)
-    g.lineTo(82 * u, 92 * u)
-    g.lineTo(76 * u, 79 * u)
-    g.lineTo(87 * u, 79 * u)
-    g.closePath()
+    // Seta (bico em cima à esquerda, sobre o canto da janela), em escala: base de 12×20 unidades.
+    const seta = () => {
+      const s = 2.15
+      const x0 = 56
+      const y0 = 56
+      const p = [
+        [0, 0],
+        [0, 17],
+        [4, 13.2],
+        [7, 20],
+        [10.2, 18.6],
+        [7.3, 11.9],
+        [12.4, 11.9],
+      ]
+      g.beginPath()
+      p.forEach(([x, y], k) => {
+        const px = (x0 + x * s) * u
+        const py = (y0 + y * s) * u
+        if (k) g.lineTo(px, py)
+        else g.moveTo(px, py)
+      })
+      g.closePath()
+    }
+    // Halo apagado em volta da seta: a moldura para antes dela.
+    g.save()
+    g.globalCompositeOperation = 'destination-out'
+    g.lineWidth = 11 * u
+    seta()
+    g.stroke()
     g.fill()
+    g.restore()
+    // Seta cheia; o traço engorda a cauda, que na grade do mobile sumia.
+    g.lineWidth = 2.5 * u
+    seta()
+    g.fill()
+    g.stroke()
   } else if (i === 6) {
     // Balão de fala com duas linhas de texto.
     g.lineWidth = 7 * u

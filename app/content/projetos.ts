@@ -132,7 +132,6 @@ export const projetos: Projeto[] = [
     papel: 'UX/UI + Full-stack',
     stack: [
       'three.js',
-      'Netlify Functions',
       'Node.js',
       'React 19',
       'TypeScript',

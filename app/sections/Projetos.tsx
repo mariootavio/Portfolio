@@ -207,27 +207,26 @@ function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
             )}
           </span>
           <span aria-hidden className="card-brilho pointer-events-none absolute inset-0" />
-          {/* Degradê do pé (transparente → 70%), mais alto para o painel. */}
-          <span
-            aria-hidden
-            className="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-preto/75 via-preto/45 via-40% to-transparent"
-          />
+          {/* Scrim + desfoque (14/12) moram no painel (::before/::after em index.css): sobem com
+              ele e ficam sempre por trás de todo o texto, em qualquer altura de card. */}
           <span className="card-painel absolute inset-x-0 bottom-0 p-5 md:p-6">
-            <h3 className="truncate text-[clamp(1.125rem,1.5vw,1.375rem)] leading-tight font-semibold text-branco">
+            <h3 className="relative truncate text-[clamp(1.125rem,1.5vw,1.375rem)] leading-tight font-semibold text-branco">
               {p.nome}
             </h3>
-            <span className="mt-1 block truncate text-sm text-branco/75">
+            <span className="relative mt-1 block truncate text-sm text-gelo/80">
               {p.tipo} · {p.categoria}
             </span>
             {/* Painel: fica abaixo do pé até o hover/foco (ou o card do centro no mobile). */}
-            <span className="card-painel-conteudo block" style={{ height: H_PAINEL }}>
-              <span className="mt-3 block truncate text-sm text-branco/85">{p.resumo}</span>
+            <span className="card-painel-conteudo relative block" style={{ height: H_PAINEL }}>
+              <span className="mt-3 block truncate text-sm text-gelo/80">{p.resumo}</span>
               <span className="mt-3 flex items-center justify-between gap-3">
-                <span className="flex min-w-0 gap-1.5 overflow-hidden">
+                {/* Até 3 tags numa linha: a que não cabe quebra para a 2ª linha, que fica
+                    escondida (nunca uma tag cortada no meio). */}
+                <span className="flex h-7 min-w-0 flex-wrap gap-1.5 overflow-hidden">
                   {p.stack.slice(0, 3).map((s) => (
                     <span
                       key={s}
-                      className="inline-flex h-7 shrink-0 items-center rounded-full border border-branco/15 bg-branco/10 px-2.5 text-xs text-branco"
+                      className="inline-flex h-7 shrink-0 items-center rounded-full border border-branco/18 bg-preto/60 px-2.5 text-xs text-branco"
                     >
                       {s}
                     </span>

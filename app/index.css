@@ -611,8 +611,45 @@ html[data-boot] header [data-logo] {
   transition: opacity 0.4s ease;
 }
 .card-projeto .card-painel {
+  isolation: isolate; /* o scrim (z-index -1) fica atrás do texto, não atrás da imagem */
   transform: translateY(var(--h-painel));
   transition: transform 0.45s var(--ease-out-expo);
+}
+/* Legibilidade (14/12): o scrim é do próprio painel, então fica atrás de todo o texto e sobe junto
+   no hover. Preto #0A0B0D a 92% no pé, 86% até o topo do texto e transparente 96px acima (o
+   texto nunca fica sobre menos de 86%: ≥ 4.5:1 mesmo sobre captura branca). Sob o conteúdo, um
+   desfoque leve de 6px que só aparece com o painel aberto. */
+.card-projeto .card-painel::before,
+.card-projeto .card-painel::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.card-projeto .card-painel::before {
+  top: -96px;
+  background: linear-gradient(
+    to top,
+    rgb(10 11 13 / 0.92) 0,
+    rgb(10 11 13 / 0.86) calc(100% - 96px),
+    rgb(10 11 13 / 0.5) calc(100% - 48px),
+    rgb(10 11 13 / 0) 100%
+  );
+}
+.card-projeto .card-painel::after {
+  top: 0;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(to top, #000 calc(100% - 20px), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.card-projeto:is(:hover, :focus-visible) .card-painel::after,
+.card-projeto[data-centro] .card-painel::after {
+  opacity: 1;
 }
 .card-projeto .card-painel-conteudo {
   opacity: 0;
