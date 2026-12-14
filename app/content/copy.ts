@@ -296,38 +296,34 @@ export const contato = {
 } as const
 
 /**
- * Perguntas frequentes (rodada 8; COPY §2.7.1). `confirmar` = trecho pendente com o Mario: aparece
- * com o selo "a confirmar" e a pergunta fica fora do JSON-LD (só respostas confirmadas entram).
+ * Perguntas frequentes (rodada 8; COPY §2.7.1). Rodada 19: todas as respostas confirmadas pelo Mario
+ * (sem selo "a confirmar"); todas entram no JSON-LD (FAQPage).
  */
 export const faq = {
   rotulo: 'Perguntas frequentes',
   h2: 'Antes da gente conversar',
   texto: 'Se a sua dúvida não estiver aqui, é só me chamar.',
   botao: 'Chamar no WhatsApp',
-  selo: 'a confirmar',
   itens: [
     {
       pergunta: 'Que tipos de projeto você faz?',
       resposta:
-        'Landing pages, sites institucionais, apps, sistemas com API e banco de dados, e IA e automação. Do design no Figma até o projeto no ar.',
+        'Landing pages, sites institucionais, apps e sistemas sob medida para o seu negócio. Do design no Figma até o projeto no ar.',
     },
     {
       pergunta: 'Quanto tempo leva um projeto?',
       resposta:
         'Depende do tamanho: uma landing page leva menos tempo que um site institucional, e um app ou sistema leva mais. O prazo é combinado no início, depois que eu entendo o escopo.',
-      confirmar: 'prazos médios por tipo',
     },
     {
       pergunta: 'Como funciona o orçamento?',
       resposta:
         'Você me conta a ideia pelo WhatsApp, eu faço algumas perguntas e envio uma proposta com escopo, prazo e valor.',
-      confirmar: 'forma de pagamento e entrada',
     },
     {
       pergunta: 'Você faz só o design ou só o desenvolvimento?',
       resposta:
-        'Dá para contratar só o UX/UI no Figma ou só o desenvolvimento a partir de um layout pronto. O resultado costuma ser melhor quando faço os dois.',
-      confirmar: 'tudo',
+        'Dá para contratar só o UX/UI no Figma ou só o desenvolvimento a partir de um layout pronto.',
     },
     {
       pergunta: 'O site fica pronto para aparecer no Google?',
@@ -336,15 +332,10 @@ export const faq = {
     },
     {
       pergunta: 'E depois que o projeto vai ao ar?',
-      resposta: 'Eu continuo por perto para ajustes.',
-      confirmar: 'suporte incluído e plano de manutenção',
+      resposta:
+        'Ajustes simples entram no projeto, com a quantidade combinada antes de começar. Novas seções ou reformulações são orçadas à parte. Também faço ajustes em sites que já estão no ar.',
     },
-    {
-      pergunta: 'Consigo atualizar o conteúdo sozinho?',
-      resposta: '',
-      confirmar: 'como funciona em cada tipo de projeto',
-    },
-  ] as { pergunta: string; resposta: string; confirmar?: string }[],
+  ],
 } as const
 
 /** Frases + banner CTA antes do footer (rodada 4, 08/12; COPY §2.8). RASCUNHO: o Mario aprova. */

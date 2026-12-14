@@ -132,7 +132,7 @@ export default function Projetos() {
           className="mt-10"
           rotulo={`${paginaProjetos.rotulo} · ${paginaProjetos.anuncio(projetos.length)}`}
         />
-        <h1 className="mt-10 display-xl">{paginaProjetos.h1}</h1>
+        <h1 className="mt-4 display-xl lg:mt-6">{paginaProjetos.h1}</h1>
         <p className="mt-8 lead text-texto-2">{paginaProjetos.intro}</p>
 
         <div

@@ -20,8 +20,13 @@ const DIGITANDO_MS = 450
  * direito 4. O fundo é a cor opaca equivalente (rgba(43,89,255,.10) sobre #0a0b0d = #0d1325): igual
  * à vista, mas os pontos do símbolo ao fundo não aparecem através do texto.
  */
-const BALAO =
-  'rounded-2xl rounded-br-[4px] border border-[rgb(143_176_255/0.22)] bg-[#0d1325]'
+const BALAO = 'rounded-2xl rounded-br-[4px] border border-[rgb(143_176_255/0.22)] bg-[#0d1325]'
+
+/** Grade da conversa: a mesma do container (12 colunas, mesmos gaps do cabeçalho). */
+const GRADE = 'grid grid-cols-12 gap-x-4 md:gap-x-6'
+/** Linha da resposta: col 3–10 (desktop) ou recuo de 24px (mobile); balão + avatar no fim. */
+const RESPOSTA =
+  'col-span-12 flex items-end justify-end gap-2.5 pl-6 md:col-span-8 md:col-start-3 md:pl-0'
 
 /** Avatar 32px com o monograma `MO_` (decorativo: quem responde é sempre o Mario). */
 function Avatar() {
@@ -38,9 +43,8 @@ function Avatar() {
 /**
  * Perguntas frequentes `#perguntas` em formato de conversa (rodada 9; COPY §2.7.1). Fundo preto liso.
  * - Cabeçalho: rótulo + H2 à esquerda; texto e botão do WhatsApp à direita, alinhados pela base.
- * - Conversa (coluna central até 880px): cada pergunta é um balão à esquerda (<button aria-expanded
- *   aria-controls> dentro de um h3). A resposta é um balão à direita, recuado (começa na coluna 4 de
- *   12; 24px no mobile), com o avatar MO_. Só uma aberta; todas começam fechadas (rodada 11). Ao clicar,
+ * - Conversa: cada pergunta é um balão à esquerda (<button aria-expanded aria-controls> dentro de
+ *   um h3). A resposta é um balão recuado, com o avatar MO_. Só uma aberta; todas começam fechadas (rodada 11). Ao clicar,
  *   a aberta fecha e, abaixo da clicada, aparece o balão "digitando" (3 pontos, 450ms) e depois a
  *   resposta (fade + y 8px, 0.35s). Alturas por grid-template-rows 0fr → 1fr (CSS).
  * - Leitor de tela: a resposta que aparece é anunciada numa região `aria-live="polite"`; as
@@ -51,7 +55,9 @@ function Avatar() {
  *   três pontos enquanto digita, balão de fala com a resposta aberta (mesma mola de "O que eu faço";
  *   o loop dorme parado e fora da tela).
  * - Movimento reduzido: sem "digitando" nem entrada; símbolo parado no "?".
- * - Trechos pendentes (`confirmar`) aparecem com o selo amarelo "a confirmar".
+ * - Grade (rodada 19): a conversa usa a mesma grade de 12 colunas do container. Perguntas
+ *   alinhadas à borda esquerda (até a coluna 8); respostas da coluna 3 à 10, todas com a mesma
+ *   largura e o avatar MO_ no fim da coluna 10. Mobile: largura total, respostas com recuo de 24px.
  */
 export function Faq({ virada }: { virada?: boolean }) {
   const base = useId()
@@ -84,7 +90,7 @@ export function Faq({ virada }: { virada?: boolean }) {
   const responder = (i: number) => {
     const it = faq.itens[i]
     setDigitando(false)
-    setAnuncio(it.resposta + (it.confirmar ? ` (${faq.selo})` : ''))
+    setAnuncio(it.resposta)
   }
 
   const abrir = (i: number) => {
@@ -133,7 +139,7 @@ export function Faq({ virada }: { virada?: boolean }) {
         <div className="grid grid-cols-12 gap-x-4 md:gap-x-6">
           <div className="col-span-12 lg:col-span-7">
             <SectionLabel rotulo={faq.rotulo} />
-            <h2 id="perguntas-titulo" className="mt-6 h2-secao">
+            <h2 id="perguntas-titulo" className="mt-4 h2-secao lg:mt-6">
               {faq.h2}
             </h2>
           </div>
@@ -160,7 +166,7 @@ export function Faq({ virada }: { virada?: boolean }) {
             <DotSymbol ativo={forma} formas={FORMAS} className="absolute inset-0 opacity-55" />
           </div>
 
-          <ol ref={lista} className="chat-lista relative mx-auto flex max-w-[880px] flex-col gap-3">
+          <ol ref={lista} className="chat-lista relative flex flex-col gap-3">
             {faq.itens.map((it, i) => {
               const on = aberta === i
               const q = `${base}-q-${i}`
@@ -169,7 +175,7 @@ export function Faq({ virada }: { virada?: boolean }) {
               const responde = on && !digitando
               return (
                 <li key={it.pergunta} style={{ '--i': i } as CSSProperties}>
-                  <h3 className="chat-pergunta flex">
+                  <h3 className={clsx(GRADE, 'chat-pergunta')}>
                     <button
                       ref={(el) => {
                         botoes.current[i] = el
@@ -181,7 +187,7 @@ export function Faq({ virada }: { virada?: boolean }) {
                       onClick={() => abrir(i)}
                       onKeyDown={(e) => navegar(e, i)}
                       className={clsx(
-                        'max-w-[min(100%,620px)] rounded-2xl rounded-bl-[4px] border bg-[#16191f] px-[18px] py-[14px] text-left text-[15px] leading-snug font-semibold text-branco transition-colors duration-300 md:text-base',
+                        'col-span-12 w-fit max-w-full justify-self-start rounded-2xl rounded-bl-[4px] border bg-[#16191f] px-[18px] py-[14px] text-left text-[15px] leading-snug font-semibold text-branco transition-colors duration-300 md:col-span-8 md:text-base',
                         on ? 'border-azul-claro' : 'border-[#1f232b] hover:border-[#2c323d]',
                       )}
                     >
@@ -193,19 +199,21 @@ export function Faq({ virada }: { virada?: boolean }) {
                     {/* Digitando */}
                     <div aria-hidden inert className={clsx('chat-altura', digita && 'is-on')}>
                       <div className="overflow-hidden">
-                        <div className="flex items-end justify-end gap-2.5 pt-3 pl-6 md:pl-[25%]">
-                          <span
-                            data-on={digita || undefined}
-                            className={clsx(
-                              BALAO,
-                              'chat-digitando flex gap-1.5 px-[18px] py-[18px]',
-                            )}
-                          >
-                            <i />
-                            <i />
-                            <i />
-                          </span>
-                          <Avatar />
+                        <div className={clsx(GRADE, 'pt-3')}>
+                          <div className={RESPOSTA}>
+                            <span
+                              data-on={digita || undefined}
+                              className={clsx(
+                                BALAO,
+                                'chat-digitando flex gap-1.5 px-[18px] py-[18px]',
+                              )}
+                            >
+                              <i />
+                              <i />
+                              <i />
+                            </span>
+                            <Avatar />
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -215,27 +223,19 @@ export function Faq({ virada }: { virada?: boolean }) {
                       className={clsx('chat-altura', responde && 'is-on')}
                     >
                       <div className="overflow-hidden">
-                        <div className="flex items-end justify-end gap-2.5 pt-3 pl-6 md:pl-[25%]">
-                          <p
-                            data-on={responde || undefined}
-                            className={clsx(
-                              BALAO,
-                              'chat-resposta flex-1 px-[18px] py-[14px] text-[15px] leading-relaxed text-[#d6dae1]',
-                            )}
-                          >
-                            {it.resposta}
-                            {it.confirmar && (
-                              <span
-                                className={clsx(
-                                  'inline-flex h-5 items-center rounded-full border border-[#f5c542]/40 bg-[#f5c542]/12 px-2 align-middle text-[11px] font-medium text-[#f5c542]',
-                                  it.resposta && 'ml-2',
-                                )}
-                              >
-                                {faq.selo}
-                              </span>
-                            )}
-                          </p>
-                          <Avatar />
+                        <div className={clsx(GRADE, 'pt-3')}>
+                          <div className={RESPOSTA}>
+                            <p
+                              data-on={responde || undefined}
+                              className={clsx(
+                                BALAO,
+                                'chat-resposta flex-1 px-[18px] py-[14px] text-[15px] leading-relaxed text-[#d6dae1]',
+                              )}
+                            >
+                              {it.resposta}
+                            </p>
+                            <Avatar />
+                          </div>
                         </div>
                       </div>
                     </div>

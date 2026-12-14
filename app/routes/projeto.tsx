@@ -209,7 +209,7 @@ export default function Projeto({ params }: Route.ComponentProps) {
           className="mt-12"
           rotulo={`${numeroProjeto(p.slug)} / ${p.tipo} · ${p.categoria}`}
         />
-        <h1 className="mt-6 display-xl break-words">{p.nome}</h1>
+        <h1 className="mt-4 display-xl break-words lg:mt-6">{p.nome}</h1>
         {p.status === 'em-desenvolvimento' && (
           <p className="mt-6 inline-flex rounded-md border border-linha px-2 py-1 tag text-nevoa">
             {r.selo}

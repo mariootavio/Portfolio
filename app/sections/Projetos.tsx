@@ -26,8 +26,8 @@ const LINHAS = Array.from({ length: Math.ceil(destaques.length / POR_LINHA) }, (
  *   alinhados à esquerda sobre o pé da captura, com um fade curto (#14161A → transparente, ~30%):
  *   fade + subida de 12px, 0.4s. No mobile ficam sempre visíveis. Sem resumo nem botão. O card
  *   inteiro é o link ("Ver projeto: nome").
- * - Altura (rodada 18, ~25% menor): a linha tem `clamp(300px, 25vw + 20px, 460px)` (340 em 1280,
- *   380 em 1440, 460 em 1920); empilhados no mobile, a área do card é 4:3.
+ * - Altura (rodada 19, 12% acima da rodada 18): a linha tem `clamp(336px, 28vw + 22px, 515px)`
+ *   (380 em 1280, 425 em 1440, 515 em 1920); empilhados no mobile, a área do card é 4:3.
  * - Desktop (≥ 1024px): em repouso os 3 cards da linha têm a mesma largura (flex 1). No hover
  *   (mouse) ou no foco (teclado), o card ativo estica (flex-grow 2.2) e os vizinhos encolhem, 0.6s
  *   power3.out (GSAP); a captura do ativo vai a 1.03 (CSS). `object-fit: cover` + `top`.
@@ -143,7 +143,7 @@ export function Projetos({ virada }: { virada?: boolean }) {
       <div className="relative container-site pt-[clamp(72px,8vw,128px)]">
         <header className="mx-auto flex max-w-[60rem] flex-col items-center text-center">
           <SectionLabel rotulo={t.rotulo} />
-          <h2 id="projetos-titulo" className="mt-6 h2-secao">
+          <h2 id="projetos-titulo" className="mt-4 h2-secao lg:mt-6">
             {t.h2}
           </h2>
           <p className="mt-6 body max-w-[52ch] text-nevoa">{t.intro}</p>
@@ -159,7 +159,7 @@ export function Projetos({ virada }: { virada?: boolean }) {
           <ul
             key={l}
             data-linha-projetos
-            className="flex flex-col gap-2 lg:h-[clamp(300px,calc(25vw+20px),460px)] lg:flex-row"
+            className="flex flex-col gap-2 lg:h-[clamp(336px,calc(28vw+22px),515px)] lg:flex-row"
           >
             {linha.map((p, i) => (
               <li key={p.slug} data-card className="flex min-w-0 lg:flex-[1_1_0%]">

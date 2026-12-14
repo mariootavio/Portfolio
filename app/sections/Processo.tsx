@@ -99,7 +99,7 @@ export function Processo({ virada }: { virada?: boolean }) {
       <div className="grid grid-cols-12 gap-x-4 gap-y-6 md:gap-x-6 lg:items-end">
         <div className="col-span-12 lg:col-span-7">
           <SectionLabel rotulo={processo.rotulo} />
-          <h2 id="processo-titulo" className="mt-6 h2-secao">
+          <h2 id="processo-titulo" className="mt-4 h2-secao lg:mt-6">
             {processo.h2}
           </h2>
         </div>

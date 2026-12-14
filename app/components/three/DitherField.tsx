@@ -4,6 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { Color, type ShaderMaterial } from 'three'
 import { registrarLoop } from '~/lib/loop'
+import { seguirPonteiro, type Ponteiro } from '~/lib/ponteiro'
 
 /**
  * DitherField (DESIGN §6.14): o único 3D do site. Um plano em tela cheia com shader que desenha
@@ -82,7 +83,7 @@ type Props = {
 function Campo({ alvo, interativo, parado, escala = 1 }: Omit<Props, 'aoCriar'>) {
   const mat = useRef<ShaderMaterial>(null)
   const { size, viewport, invalidate } = useThree()
-  const mouse = useRef({ x: -999, y: -999, tx: -999, ty: -999 })
+  const mouse = useRef<Ponteiro | null>(null)
   const paradoRef = useRef(parado)
   useEffect(() => {
     paradoRef.current = parado
@@ -111,22 +112,13 @@ function Campo({ alvo, interativo, parado, escala = 1 }: Omit<Props, 'aoCriar'>)
     const el = alvo.current
     if (!el) return
     const parar = registrarLoop(el, () => invalidate())
-    const onMove = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect()
-      mouse.current.tx = e.clientX - r.left
-      mouse.current.ty = e.clientY - r.top
-    }
-    const onLeave = () => {
-      mouse.current.tx = mouse.current.ty = -999
-    }
-    if (interativo) {
-      el.addEventListener('pointermove', onMove)
-      el.addEventListener('pointerleave', onLeave)
-    }
+    // Ponteiro suavizado compartilhado com o fundo do CTA final (`lib/ponteiro.ts`).
+    const p = interativo ? seguirPonteiro(el) : null
+    mouse.current = p
     return () => {
       parar()
-      el.removeEventListener('pointermove', onMove)
-      el.removeEventListener('pointerleave', onLeave)
+      p?.parar()
+      mouse.current = null
     }
   }, [alvo, interativo, invalidate])
 
@@ -136,22 +128,13 @@ function Campo({ alvo, interativo, parado, escala = 1 }: Omit<Props, 'aoCriar'>)
     const u = mat.current?.uniforms
     if (!u) return
     const m = mouse.current
-    if (m.tx < -900) {
-      m.x = m.y = -999
-    } else {
-      if (m.x < -900) {
-        m.x = m.tx
-        m.y = m.ty
-      }
-      m.x += (m.tx - m.x) * 0.12
-      m.y += (m.ty - m.y) * 0.12
-    }
+    m?.passo(0.12)
     const dpr = state.viewport.dpr
     u.uRes.value = [state.size.width * dpr, state.size.height * dpr]
     u.uDpr.value = dpr
     u.uEscala.value = escala
     if (!paradoRef.current) u.uTime.value += Math.min(dt, 0.05)
-    u.uMouse.value = [m.x, m.y]
+    u.uMouse.value = m?.dentro ? [m.x, m.y] : [-999, -999]
   })
 
   return (

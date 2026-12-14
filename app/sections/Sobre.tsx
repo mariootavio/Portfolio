@@ -97,7 +97,7 @@ export function Sobre({ virada }: { virada?: boolean }) {
     >
       <SectionLabel rotulo={sobre.rotulo} />
 
-      <div className="mt-12 grid grid-cols-12 gap-4 md:mt-16 md:gap-6">
+      <div className="mt-4 grid grid-cols-12 gap-4 md:gap-6 lg:mt-6">
         <h2 id="sobre-titulo" data-lines className="col-span-12 h2-secao md:col-span-9">
           {sobre.h2}
         </h2>

@@ -8,7 +8,7 @@ import { servicos } from '~/content/copy'
 import { MSG, wa } from '~/lib/config'
 import { VIRADA } from '~/lib/viradas'
 import { initAppear } from '~/lib/appear'
-import { gsap } from '~/lib/gsap'
+import { gsap, prefersReducedMotion } from '~/lib/gsap'
 import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
 
 const nn = (i: number) => String(i + 1).padStart(2, '0')
@@ -90,6 +90,59 @@ export function Servicos({ virada }: { virada?: boolean }) {
     }
   }, [])
 
+  // Rodada 19: no desktop o símbolo desce até o tópico ativo. O centro dele mira o centro do item
+  // aberto (posição final, calculada pelas alturas fechadas dos itens de cima, não pela que está no
+  // meio da transição), sem subir acima da posição original nem passar do fim da lista. O passo é
+  // múltiplo da grade (13px) para os pontos continuarem encaixados no fundo da seção.
+  const caixaSimbolo = useRef<HTMLDivElement>(null)
+  const ativoRef = useRef(ativo)
+  const posicionar = useRef<(animar: boolean) => void>(() => {})
+  useEffect(() => {
+    const ol = lista.current
+    const sim = caixaSimbolo.current
+    if (!ol || !sim) return
+    const desk = window.matchMedia('(min-width: 1024px)')
+    posicionar.current = (animar) => {
+      if (!desk.matches) {
+        gsap.set(sim, { y: 0 })
+        return
+      }
+      const itens = [...ol.children] as HTMLElement[]
+      const alto = (li: HTMLElement) => (li.querySelector('button')?.offsetHeight ?? 0) + 1
+      const fechados = itens.map(alto)
+      let topo = 1 // borda de cima da lista
+      for (let k = 0; k < ativoRef.current; k++) topo += fechados[k]
+      const li = itens[ativoRef.current]
+      const conteudo = li.querySelector<HTMLElement>('[data-painel-conteudo]')?.scrollHeight ?? 0
+      const centro = topo + (fechados[ativoRef.current] + conteudo) / 2
+      const natural = sim.offsetTop - ol.offsetTop
+      const lado = sim.offsetHeight
+      // Altura final da lista (a do momento pode estar no meio da troca de item).
+      const total = Math.max(
+        parseFloat(ol.style.minHeight) || 0,
+        1 + fechados.reduce((a, h) => a + h, 0) + conteudo,
+      )
+      const max = total - natural - lado
+      const y = Math.max(0, Math.min(max, Math.round((centro - natural - lado / 2) / 13) * 13))
+      const lim = Math.max(0, Math.floor(max / 13) * 13)
+      const alvo = Math.min(y, lim)
+      if (animar && !prefersReducedMotion())
+        gsap.to(sim, { y: alvo, duration: 0.5, ease: 'power3.out', overwrite: true })
+      else gsap.set(sim, { y: alvo })
+    }
+    posicionar.current(false)
+    const ro = new ResizeObserver(() => posicionar.current(false))
+    ro.observe(ol)
+    return () => {
+      ro.disconnect()
+      gsap.killTweensOf(sim)
+    }
+  }, [])
+  useEffect(() => {
+    ativoRef.current = ativo
+    posicionar.current(true)
+  }, [ativo])
+
   const proximo = () => setAtivo((i) => (i + 1) % servicos.itens.length)
 
   useGSAPOcioso(
@@ -127,8 +180,8 @@ export function Servicos({ virada }: { virada?: boolean }) {
       <div className="relative z-[1] container-site">
         <SectionLabel rotulo={servicos.rotulo} />
 
-        <div className="mt-8 mb-[clamp(40px,5vw,72px)] grid-cols-12 items-end gap-6 lg:grid">
-          <h2 id="servicos-titulo" aria-label={servicos.h2} className="h2-secao lg:col-span-8">
+        <div className="mt-4 mb-[clamp(40px,5vw,72px)] grid-cols-12 gap-6 lg:mt-6 lg:grid">
+          <h2 id="servicos-titulo" aria-label={servicos.h2} className="h2-secao lg:col-span-8 lg:self-start">
             {servicos.h2Linhas.map((l) => (
               <span key={l} aria-hidden className="block overflow-clip pb-[0.04em]">
                 <span data-linha-h2 className="block">
@@ -139,7 +192,7 @@ export function Servicos({ virada }: { virada?: boolean }) {
           </h2>
           <div
             data-appear
-            className="mt-6 flex flex-col items-start gap-6 lg:col-span-4 lg:col-start-9 lg:mt-0"
+            className="mt-6 flex flex-col items-start gap-6 lg:col-span-4 lg:col-start-9 lg:mt-0 lg:self-end"
           >
             <p className="max-w-[46ch] text-lg text-chumbo lg:max-w-none">{servicos.subtitulo}</p>
             <Button
@@ -156,12 +209,17 @@ export function Servicos({ virada }: { virada?: boolean }) {
         <div className="grid grid-cols-12 gap-6">
           {/* Símbolo: abaixo de 1024px entre o cabeçalho e a lista (60%, até 320px, à direita);
               no desktop nas col 8–12, no topo da lista e 40px acima dela (até 560px). */}
-          <DotSymbol
-            ativo={FORMAS[ativo]}
-            formas={FORMAS}
-            secao={raiz}
+          <div
+            ref={caixaSimbolo}
             className="relative col-span-12 aspect-square w-[60%] max-w-[320px] justify-self-end lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:-mt-10 lg:w-full lg:max-w-[560px] lg:self-start"
-          />
+          >
+            <DotSymbol
+              ativo={FORMAS[ativo]}
+              formas={FORMAS}
+              secao={raiz}
+              className="relative size-full"
+            />
+          </div>
           {/* O mouse só pausa a troca automática; cada frente é um botão com foco próprio. */}
           {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
           <ol

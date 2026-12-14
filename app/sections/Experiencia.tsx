@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { SectionLabel } from '~/components/ui/SectionLabel'
 import { ThemeSection } from '~/components/ui/ThemeSection'
 import { experiencia } from '~/content/copy'
+import { ICONES_TEC } from '~/content/icones'
 import { tecnologias } from '~/content/stack'
 import { CV } from '~/lib/config'
 import { gsap, MQ, ScrollTrigger } from '~/lib/gsap'
@@ -245,7 +246,10 @@ export function Experiencia({ virada }: { virada?: boolean }) {
           <SectionLabel rotulo={experiencia.rotulo} />
           {/* Rodada 12: headline no lugar do H2 "Trajetória" (o rótulo fica) e a subheadline. A
               headline pode ocupar a coluna 6 (o vão antes dos blocos) para ficar em menos linhas. */}
-          <h2 id="experiencia-titulo" className="mt-6 h2-secao text-balance lg:w-[calc(120%+4px)]">
+          <h2
+            id="experiencia-titulo"
+            className="mt-4 h2-secao text-balance lg:mt-6 lg:w-[calc(120%+4px)]"
+          >
             {experiencia.h2}
           </h2>
           {/* 14/12: 16px entre a headline e a subheadline. */}
@@ -295,9 +299,9 @@ export function Experiencia({ virada }: { virada?: boolean }) {
                     </p>
                     {/* Mobile: o período, se diz mais que o ano do rótulo. */}
                     {x.periodo !== x.ano && (
-                      <p className="mt-3 text-sm text-texto-2 lg:hidden">{x.periodo}</p>
+                      <p className="mt-2 text-sm text-texto-2 lg:hidden">{x.periodo}</p>
                     )}
-                    <h3 className="mt-3 text-2xl leading-tight font-semibold lg:text-[1.75rem]">
+                    <h3 className="mt-2 text-2xl leading-tight font-semibold lg:text-[1.75rem]">
                       {x.cargo}
                     </h3>
                     <p className="mt-2 flex flex-wrap items-center gap-3 text-texto-2">
@@ -311,14 +315,23 @@ export function Experiencia({ virada }: { virada?: boolean }) {
                         </span>
                       )}
                     </p>
-                    {x.texto && <p className="mt-5 max-w-[56ch] text-chumbo">{x.texto}</p>}
+                    {x.texto && <p className="mt-3 max-w-[56ch] text-chumbo">{x.texto}</p>}
                     {x.chips.length > 0 && (
-                      <ul className="mt-5 flex flex-wrap gap-2 xl:flex-nowrap">
+                      <ul className="chips-trajetoria mt-5 flex flex-wrap gap-1.5">
                         {x.chips.map((c) => (
                           <li
                             key={c}
-                            className="inline-flex h-[30px] items-center rounded-lg bg-azul-100 px-2.5 text-xs font-medium text-azul-700"
+                            className="inline-flex h-7 items-center gap-1 rounded-lg bg-azul-100 px-2 text-xs font-medium whitespace-nowrap text-azul-700"
                           >
+                            {ICONES_TEC[c] && (
+                              <svg
+                                aria-hidden
+                                viewBox="0 0 24 24"
+                                className="size-3.5 shrink-0 fill-current"
+                              >
+                                <path d={ICONES_TEC[c]} />
+                              </svg>
+                            )}
                             {c}
                           </li>
                         ))}

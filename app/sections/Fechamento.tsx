@@ -1,7 +1,8 @@
 import clsx from 'clsx'
-import { Fragment, useRef, type CSSProperties } from 'react'
+import { Fragment, lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Button } from '~/components/ui/Button'
 import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
+import { PontosMouse } from '~/components/ui/PontosMouse'
 import { fechamento } from '~/content/copy'
 import { MSG, wa } from '~/lib/config'
 import { gsap } from '~/lib/gsap'
@@ -9,6 +10,58 @@ import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
 import { registrarLoop } from '~/lib/loop'
 import { VIRADA } from '~/lib/viradas'
 import { FechamentoFundo } from './FechamentoFundo'
+
+/** Objetos 3D do banner (rodada 19): chunk próprio, só quando a seção chega perto da tela. */
+const ObjetosCta = lazy(() => import('~/components/three/ObjetosCta'))
+
+/** O fundo do banner só desenha com o banner visível (o GSAP o deixa `visibility: hidden` até o
+ *  azul nascer). Sem pin (movimento reduzido) ele fica sempre visível. */
+const bannerVisivel = () =>
+  document.querySelector<HTMLElement>('[data-banner-fundo]')?.style.visibility !== 'hidden'
+
+function temWebGL() {
+  try {
+    return !!document.createElement('canvas').getContext('webgl2')
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Carrega os objetos 3D quando a seção fica a 400px da tela (fora do bundle inicial). Decide
+ * mobile (< 768px: 3 objetos, sem paralaxe) e movimento reduzido (1 quadro parado).
+ */
+function useObjetos3D(raiz: React.RefObject<HTMLElement | null>) {
+  const [estado, setEstado] = useState<{ mobile: boolean; reduzido: boolean } | null>(null)
+  useEffect(() => {
+    const el = raiz.current
+    if (!el || !temWebGL()) return
+    const mq = window.matchMedia('(max-width: 767.98px)')
+    const reduz = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let perto = false
+    const atualizar = () => {
+      if (perto) setEstado({ mobile: mq.matches, reduzido: reduz.matches })
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        perto = true
+        atualizar()
+        io.disconnect()
+      },
+      { rootMargin: '400px 0px' },
+    )
+    io.observe(el)
+    mq.addEventListener('change', atualizar)
+    reduz.addEventListener('change', atualizar)
+    return () => {
+      io.disconnect()
+      mq.removeEventListener('change', atualizar)
+      reduz.removeEventListener('change', atualizar)
+    }
+  }, [raiz])
+  return estado
+}
 
 /** Cada palavra em duas camadas: névoa embaixo e branco por cima (acende só com opacity). */
 function Palavras({ texto }: { texto: string }) {
@@ -43,11 +96,11 @@ const BOTAO_BRANCO = {
  * 1. "Tem um projeto em mente?": as palavras acendem uma a uma (névoa → branco, por opacity);
  * 2. a frase 1 sobe e some; a frase 2 entra de baixo, já acendendo;
  * 3. um retângulo azul (raio 24) aparece atrás da frase e cresce até a tela inteira (clip-path
- *    inset com o raio indo a 0) e vira o banner: bolinhas azul-700, frase em branco, texto e o botão
- *    branco "Chamar no WhatsApp".
- * Fundo (rodada 5, `FechamentoFundo`): bolinhas, brilho azul pulsando, os 4 símbolos de pontos,
- * capas e pílulas em 3 profundidades com paralaxe e flutuação; no banner, bolinhas azul-700 e uma
- * faixa de pílulas correndo. Flutuação e faixa no loop único (`lib/loop.ts`).
+ *    inset com o raio indo a 0) e vira o banner: frase em branco, texto e o botão branco
+ *    "Chamar no WhatsApp".
+ * Fundo das frases (rodada 5, `FechamentoFundo`): os 4 símbolos de pontos, capas e pílulas em 3
+ * profundidades com paralaxe e flutuação (loop único, `lib/loop.ts`). Fundo do banner (rodada 19):
+ * pontos brancos que acendem em volta do mouse (`PontosMouse`) e objetos 3D em linhas (`ObjetosCta`).
  * Só transform, opacity e clip-path. Movimento reduzido: sem pin, as duas frases e o banner um
  * embaixo do outro (classes `motion-safe:`/`motion-reduce:`), fundo parado.
  */
@@ -66,6 +119,9 @@ function relativo(el: HTMLElement, raiz: HTMLElement) {
 
 export function Fechamento({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
+  const palco = useRef<HTMLDivElement>(null)
+  const conteudo = useRef<HTMLDivElement>(null)
+  const objetos = useObjetos3D(raiz)
 
   useGSAPOcioso(
     () => {
@@ -257,6 +313,7 @@ export function Fechamento({ virada }: { virada?: boolean }) {
       className={clsx(virada && VIRADA, 'relative bg-preto text-branco')}
     >
       <div
+        ref={palco}
         data-palco
         className="relative motion-safe:h-svh motion-safe:min-h-[560px] motion-safe:overflow-clip"
       >
@@ -271,13 +328,31 @@ export function Fechamento({ virada }: { virada?: boolean }) {
 
         {/* Banner: o fundo azul cresce atrás da frase 2 e vira o CTA. */}
         <div className="relative grid place-items-center motion-safe:absolute motion-safe:inset-0 motion-reduce:py-24">
+          {/* Rodada 19: fundo em 2 camadas, as duas decorativas e sem clique: a grade de pontos que
+              reage ao mouse (canvas 2D) e os objetos 3D em linhas (lazy). O recorte do azul vale
+              para as duas. */}
           <div
             data-banner-fundo
             aria-hidden
-            className="fundo-pontos absolute inset-0 bg-azul"
-            style={{ '--ponto': 'var(--color-azul-700)' } as CSSProperties}
-          />
-          <div className="relative container-site flex flex-col items-center text-center">
+            className="pointer-events-none absolute inset-0 overflow-clip bg-azul"
+          >
+            <PontosMouse alvo={palco} calma={conteudo} ligado={bannerVisivel} />
+            {objetos && (
+              <Suspense fallback={null}>
+                <ObjetosCta
+                  alvo={palco}
+                  ligado={bannerVisivel}
+                  calma={conteudo}
+                  mobile={objetos.mobile}
+                  reduzido={objetos.reduzido}
+                />
+              </Suspense>
+            )}
+          </div>
+          <div
+            ref={conteudo}
+            className="relative container-site flex flex-col items-center text-center"
+          >
             <h2 id="contato-titulo" data-frase className={display}>
               <Palavras texto={fechamento.frase2} />
               <span

@@ -51,16 +51,14 @@ const PESSOA = {
   sameAs: [LINKEDIN, GITHUB],
 }
 
-/** FAQPage (JSON-LD) só com as respostas confirmadas: as que têm trecho pendente ficam de fora. */
+/** FAQPage (JSON-LD): todas as perguntas do FAQ (rodada 19: todas confirmadas). */
 const FAQ_LD = {
   '@type': 'FAQPage',
-  mainEntity: faq.itens
-    .filter((i) => !i.confirmar && i.resposta)
-    .map((i) => ({
-      '@type': 'Question',
-      name: i.pergunta,
-      acceptedAnswer: { '@type': 'Answer', text: i.resposta },
-    })),
+  mainEntity: faq.itens.map((i) => ({
+    '@type': 'Question',
+    name: i.pergunta,
+    acceptedAnswer: { '@type': 'Answer', text: i.resposta },
+  })),
 }
 
 /** O footer sobe com virada se a página termina numa cor diferente (o CTA termina azul). */
