@@ -5,7 +5,6 @@ import { TelaExplodida } from '~/components/projeto/TelaExplodida'
 import { Button } from '~/components/ui/Button'
 import { SectionLabel } from '~/components/ui/SectionLabel'
 import { projetosHome as t } from '~/content/copy'
-import { corDoCard } from '~/content/cores'
 import { destaques, type Projeto } from '~/content/projetos'
 import { gsap, MQ, useGSAP } from '~/lib/gsap'
 import { VIRADA } from '~/lib/viradas'
@@ -17,23 +16,21 @@ const LINHAS = Array.from({ length: Math.ceil(destaques.length / POR_LINHA) }, (
 )
 
 /**
- * Projetos em destaque `#projetos` (rodadas 14–15, 14/12). Fundo liso preto com brilho azul
+ * Projetos em destaque `#projetos` (rodadas 14 e 16, 14/12). Fundo liso preto com brilho azul
  * estático no topo e cabeçalho centralizado no container. Os 6 destaques de `projetos.ts` numa
  * faixa de borda a borda da tela (fora do container), em linhas de 3, gap de 8px, raio 16.
  * Estrutura e movimento inspirados em valkeer.com (nada copiado):
- * - Card (rodada 15): fundo sólido na cor do projeto (`cores.ts`) e a captura num notebook simples
- *   (tampa escura com raio 12 e base fina), centralizado, em 85% da largura, encostado no pé do
- *   card. Nome e tipo centralizados no pé da tela do notebook, sobre um fade curto da cor do
- *   próprio card (não preto) e um text-shadow leve. Sem tags, resumo nem botão. O card inteiro é o
- *   link, com aria-label "Ver projeto: nome". Apps (sem captura de site): TelaExplodida no meio e o
- *   texto no pé, sobre a cor do card.
+ * - Card: fundo #14161A e a captura numa moldura de navegador simples (3 pontos) que ocupa o card
+ *   inteiro (apps: a cor do app com a TelaExplodida, sem barra). Rodada 16: nome e tipo
+ *   centralizados sobre o pé da captura, com um fade curto (#14161A → transparente, ~25%) e um
+ *   text-shadow leve; sem tags, resumo nem botão. O card inteiro é o link ("Ver projeto: nome").
  * - Desktop (≥ 1024px): em repouso os 3 cards da linha têm a mesma largura (flex 1). No hover
  *   (mouse) ou no foco (teclado), o card ativo estica (flex-grow 2.2) e os vizinhos encolhem, 0.6s
- *   power3.out (GSAP); no ativo, o notebook sobe 8px e a captura vai a 1.03 (CSS).
+ *   power3.out (GSAP); a captura do ativo vai a 1.03 (CSS). `object-fit: cover` + `top`.
  * - Entrada em pontos (rodada 5): cada captura acende a partir de uma grade de pontos (máscara
  *   radial, só CSS); o IntersectionObserver põe `data-visto` e depois `data-revelado`.
  * - Mobile/tablet (< 1024px): cards empilhados em largura total, sem expansão, texto sempre visível.
- * - Movimento reduzido: sem expansão animada (troca seca), sem subida, sem zoom e sem pontos.
+ * - Movimento reduzido: a expansão acontece sem animação; sem zoom e sem pontos na entrada.
  */
 export function Projetos({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
@@ -158,7 +155,7 @@ export function Projetos({ virada }: { virada?: boolean }) {
           <ul
             key={l}
             data-linha-projetos
-            className="flex flex-col gap-2 lg:h-[calc((100vw-32px)/3*0.75)] lg:flex-row"
+            className="flex flex-col gap-2 lg:h-[clamp(440px,36vw,640px)] lg:flex-row"
           >
             {linha.map((p, i) => (
               <li key={p.slug} data-card className="flex min-w-0 lg:flex-[1_1_0%]">
@@ -183,15 +180,19 @@ export function Projetos({ virada }: { virada?: boolean }) {
 function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
   const base = `/images/projetos/${p.slug}/hero`
   const app = p.tipo === 'App'
-  const cor = corDoCard(p.slug)
-  const texto = (
+  // Rodada 16: nome e tipo sobre o pé da captura, centralizados, com um fade curto (#14161A →
+  // transparente) por trás e um text-shadow leve. Sem tags, resumo nem botão.
+  const legenda = (
     <>
-      <h3 className="card-nome truncate text-[clamp(1.25rem,1.9vw,1.75rem)] leading-tight font-semibold text-branco">
-        {p.nome}
-      </h3>
-      <p className="card-nome mt-1 truncate text-[clamp(0.875rem,1.1vw,1rem)] text-branco/80">
-        {p.tipo}
-      </p>
+      <span aria-hidden className="card-fade pointer-events-none absolute inset-x-0 bottom-0" />
+      <span className="absolute inset-x-0 bottom-0 px-4 pb-[clamp(14px,1.6vw,24px)] text-center">
+        <h3 className="card-nome truncate text-[clamp(1.25rem,1.9vw,1.75rem)] leading-tight font-semibold text-branco">
+          {p.nome}
+        </h3>
+        <span className="card-nome mt-1 block truncate text-[clamp(0.875rem,1.1vw,1rem)] text-branco/80">
+          {p.tipo}
+        </span>
+      </span>
     </>
   )
 
@@ -200,37 +201,44 @@ function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
       to={`/projetos/${p.slug}`}
       aria-label={`${t.verProjeto}: ${p.nome}`}
       data-cursor="ver projeto"
-      className="card-projeto relative flex w-full min-w-0 flex-col items-center overflow-clip rounded-2xl outline-offset-2 focus-visible:outline-2 focus-visible:outline-azul max-lg:h-[calc((100vw-16px)*0.72)]"
-      style={{ '--i': indice, '--cor': cor, backgroundColor: cor } as CSSProperties}
+      className="card-projeto flex w-full min-w-0 flex-col overflow-clip rounded-2xl bg-[#14161A] outline-offset-2 focus-visible:outline-2 focus-visible:outline-azul"
+      style={{ '--i': indice } as CSSProperties}
     >
-      {app ? (
-        // App: sem captura de site; a TelaExplodida no meio e o texto no pé, sobre a cor do card.
-        <>
+      {/* Moldura da captura: ocupa o card inteiro (16:11 empilhado; no desktop, a altura da linha). */}
+      <span className="block aspect-16/11 p-3 pb-0 lg:aspect-auto lg:min-h-0 lg:flex-1">
+        {app ? (
           <span
-            className="capa-pontos fundo-pontos grid w-full flex-1 place-items-center"
+            className="capa-pontos fundo-pontos relative grid size-full place-items-center overflow-clip rounded-t-[10px]"
             data-theme="escuro"
-            style={{ ['--ponto' as string]: 'rgb(0 0 0 / 0.16)' }}
+            style={{
+              backgroundColor: p.cor ?? '#121419',
+              ['--ponto' as string]: 'rgb(0 0 0 / 0.16)',
+            }}
           >
-            <TelaExplodida projeto={p} className="w-24 lg:w-28" />
+            <span className="card-captura block">
+              <TelaExplodida projeto={p} className="w-24 lg:w-28" />
+            </span>
+            {legenda}
           </span>
-          <span className="block w-full px-5 pb-6 text-center">{texto}</span>
-        </>
-      ) : (
-        // Notebook: tampa escura (raio 12) com a tela 16:10 e uma base fina, centralizado, em 85%
-        // da largura e encostado no pé do card (que corta o que passar).
-        <span className="card-notebook mt-auto block">
-          <span className="block rounded-t-[12px] rounded-b-[4px] bg-[#0A0B0D] p-[clamp(6px,0.6vw,10px)] pb-[clamp(4px,0.4vw,6px)]">
-            <span className="capa-pontos relative block aspect-16/10 overflow-clip rounded-[5px] bg-preto">
+        ) : (
+          <span className="capa-pontos flex size-full flex-col overflow-clip rounded-t-[10px] bg-[#1B1E24]">
+            {/* Barra de navegador simples: 3 pontos. */}
+            <span aria-hidden className="flex h-7 shrink-0 items-center gap-1.5 px-3">
+              <span className="size-2 rounded-full bg-branco/20" />
+              <span className="size-2 rounded-full bg-branco/20" />
+              <span className="size-2 rounded-full bg-branco/20" />
+            </span>
+            <span className="relative block min-h-0 flex-1 overflow-clip bg-preto">
               <picture>
                 <source
                   type="image/avif"
                   srcSet={`${base}-600.avif 600w, ${base}-1200.avif 1200w`}
-                  sizes="(min-width: 1024px) 48vw, 85vw"
+                  sizes="(min-width: 1024px) 55vw, 100vw"
                 />
                 <img
                   src={`${base}-600.webp`}
                   srcSet={`${base}-600.webp 600w, ${base}-1200.webp 1200w`}
-                  sizes="(min-width: 1024px) 48vw, 85vw"
+                  sizes="(min-width: 1024px) 55vw, 100vw"
                   alt=""
                   width={600}
                   height={375}
@@ -239,20 +247,11 @@ function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
                   className="card-captura absolute inset-0 size-full object-cover object-top"
                 />
               </picture>
-              {/* Fade só no pé da tela, da cor do próprio card para transparente. */}
-              <span aria-hidden className="card-fade absolute inset-x-0 bottom-0" />
-              <span className="absolute inset-x-0 bottom-0 px-4 pb-[clamp(12px,1.4vw,22px)] text-center">
-                {texto}
-              </span>
+              {legenda}
             </span>
           </span>
-          {/* Base fina do notebook. */}
-          <span
-            aria-hidden
-            className="mx-[-4%] block h-[clamp(8px,0.7vw,12px)] rounded-b-[10px] bg-[#1F232B]"
-          />
-        </span>
-      )}
+        )}
+      </span>
     </Link>
   )
 }

@@ -576,7 +576,7 @@ html[data-boot] header [data-logo] {
   }
 }
 
-/* Projetos em destaque (rodadas 14–15, 14/12): faixa de borda a borda com cards que esticam (GSAP,
+/* Projetos em destaque (rodadas 14 e 16, 14/12): faixa de borda a borda com cards que esticam (GSAP,
    flex-grow). Nada de escurecimento sobre as capturas. Entrada em pontos (rodada 5): a captura acende a partir de uma grade de pontos
    (máscara radial de 12px com o raio animado por @property --r). */
 @property --r {
@@ -584,39 +584,21 @@ html[data-boot] header [data-logo] {
   inherits: false;
   initial-value: 9px;
 }
-/* Card (rodada 15): fade curto só no pé da tela do notebook, da cor do próprio card (--cor) para
-   transparente (~30% da tela, no mínimo 104px: 90% da cor até 62% da altura, por trás do nome e do
-   tipo, e transparente no topo), e um text-shadow leve. O resto da captura fica com a cor original. */
+/* Card (rodada 16): fade curto só no pé da captura, #14161A para transparente (~25%, no mínimo
+   104px para caber nome + tipo nos cards baixos: 90% até 55% da altura, por trás do texto), e um
+   text-shadow leve. O resto da captura fica com a cor original. */
 .card-projeto .card-fade {
-  height: max(32%, 104px);
-  background: linear-gradient(
-    to top,
-    var(--cor) 0%,
-    color-mix(in srgb, var(--cor) 90%, transparent) 62%,
-    transparent 100%
-  );
-}
-/* O card é um container de tamanho: o notebook tem 85% da largura, mas nunca mais alto que o card
-   menos 40px de respiro em cima (altura ≈ 0,58 × largura: tela 16:10 + moldura + base). Em repouso
-   fica nos 85%; no card esticado cresce até a altura do card, sem cortar a tampa. */
-.card-projeto {
-  container-type: size;
-}
-.card-projeto .card-notebook {
-  width: min(85cqw, (100cqh - 40px) / 0.58);
+  height: max(25%, 104px);
+  background: linear-gradient(to top, #14161a 0%, rgb(20 22 26 / 0.9) 55%, rgb(20 22 26 / 0) 100%);
 }
 .card-projeto .card-nome {
   text-shadow: 0 1px 2px rgb(10 11 13 / 0.35);
 }
-/* No ativo (hover/foco, posto pelo JS no <li>): o notebook sobe 8px e a captura vai a 1.03. */
-.card-projeto .card-notebook,
+/* No ativo (hover/foco, posto pelo JS no <li>): zoom leve na captura. */
 .card-projeto .card-captura {
   transition: transform 0.6s var(--ease-out-expo);
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-card][data-ativo] .card-notebook {
-    transform: translateY(-8px);
-  }
   [data-card][data-ativo] .card-captura {
     transform: scale(1.03);
   }
