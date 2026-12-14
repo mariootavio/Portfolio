@@ -737,21 +737,44 @@ html[data-boot] header [data-logo] {
 .ano-cheio {
   color: var(--color-azul);
 }
+/* Teste de 14/12: cada etapa vira um card (branco, borda #E3E6EB, raio 16, sombra bem leve). No
+   desktop, o card ativo (o mais perto do meio da tela) ganha a borda esquerda azul de 3px (sombra
+   interna, sem mexer no layout) e sobe 4px; os outros a 50%. */
+.cartao-trajetoria {
+  box-shadow:
+    0 1px 2px rgb(10 11 13 / 0.04),
+    0 10px 28px -18px rgb(10 11 13 / 0.14);
+  transition:
+    transform 0.5s var(--ease-out-expo),
+    box-shadow 0.5s var(--ease-out-expo);
+}
 @media (min-width: 1024px) {
   [data-trajetoria][data-ativa] [data-bloco] {
     transition: opacity 0.5s ease;
   }
   [data-trajetoria][data-ativa] [data-bloco]:not([data-ativo]) {
-    opacity: 0.4;
+    opacity: 0.5;
+  }
+  [data-bloco][data-ativo] .cartao-trajetoria {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 3px 0 0 var(--color-azul),
+      0 1px 2px rgb(10 11 13 / 0.04),
+      0 18px 36px -22px rgb(10 11 13 / 0.2);
   }
 }
-[data-bloco] .bloco-barra {
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 0.5s var(--ease-out-expo);
+@media (prefers-reduced-motion: reduce) {
+  .cartao-trajetoria {
+    transition: none;
+  }
+  [data-bloco][data-ativo] .cartao-trajetoria {
+    transform: none;
+  }
 }
-[data-bloco][data-ativo] .bloco-barra {
-  transform: none;
+/* Ano atual gigante ao fundo da coluna presa: só contorno de 1px, sem preenchimento. */
+.ano-contorno {
+  color: transparent;
+  -webkit-text-stroke: 1px #e3e6eb;
 }
 
 /* Emendas (rodada 9): entre seções da mesma cor (emenda reta), a de baixo sobe 1px e cobre a de

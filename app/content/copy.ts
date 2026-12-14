@@ -216,11 +216,13 @@ export const experiencia = {
   /**
    * Ordem cronológica crescente (rodada 11): é a ordem da tela. `ano` é o ano do ano gigante;
    * `atual` marca o selo "Atual"; `formacao` é a conclusão (com o link do CV); `chips` fixa as
-   * tecnologias do item (sem ele, as de `stack.ts` marcadas com a empresa).
+   * tecnologias do item (sem ele, as de `stack.ts` marcadas com a empresa). `tipo` (14/12) vai no
+   * rótulo do card ("2023 · Formação").
    */
   itens: [
     {
       ano: '2023',
+      tipo: 'Formação',
       periodo: '2023',
       onde: 'UNIRP — Centro Universitário de São José do Rio Preto',
       cargo: 'Início do Bacharelado',
@@ -230,6 +232,7 @@ export const experiencia = {
     },
     {
       ano: '2023',
+      tipo: 'Trabalho',
       periodo: 'jun/2023 — 2024',
       onde: 'MW Online',
       cargo: 'Estagiário de Desenvolvimento',
@@ -239,6 +242,7 @@ export const experiencia = {
     },
     {
       ano: '2024',
+      tipo: 'Trabalho',
       periodo: '2024 — fev/2025',
       onde: 'MW Online',
       cargo: 'Desenvolvedor Web (WordPress)',
@@ -247,6 +251,7 @@ export const experiencia = {
     },
     {
       ano: '2025',
+      tipo: 'Trabalho',
       periodo: 'mar/2025 — atual',
       onde: 'Prime2B',
       cargo: 'Web Designer & Desenvolvedor Front-End',
@@ -256,6 +261,7 @@ export const experiencia = {
     },
     {
       ano: '2026',
+      tipo: 'Formação',
       periodo: '2026',
       onde: 'UNIRP — Centro Universitário de São José do Rio Preto',
       cargo: 'Conclusão do Bacharelado',

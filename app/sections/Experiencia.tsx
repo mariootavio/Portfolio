@@ -11,6 +11,8 @@ import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
 
 type Bloco = {
   ano: string
+  /** Rótulo do card (14/12): "Formação" ou "Trabalho". */
+  tipo: string
   periodo: string
   cargo: string
   onde: string
@@ -46,6 +48,8 @@ const BLOCOS: Bloco[] = experiencia.itens.map((it) => {
   }
 })
 const N = BLOCOS.length
+/** Ano gigante contornado ao fundo (teste de 14/12): o ano atual, que é o do último item. */
+const ANO_FUNDO = BLOCOS[N - 1].ano
 const nn = (n: number) => String(n).padStart(2, '0')
 const DIGITOS = '0123456789'.split('')
 
@@ -83,6 +87,10 @@ function Ano({ valor, className }: { valor: string; className?: string }) {
  *   compara números e escreve (atributos e a rolagem dos dígitos quando o índice muda).
  * - Mobile: sem sticky; cada bloco tem o seu ano grande, também preenchido.
  * - Movimento reduzido: o ano troca sem rolar e tudo fica a 100%.
+ * - Teste de 14/12: cada etapa é um card branco com rótulo "ano · tipo"; o ativo ganha a borda
+ *   esquerda azul e sobe 4px, os outros a 50%. Linha vertical ligando os cards com um ponto azul
+ *   em scrub, e o ano atual gigante só em contorno atrás da coluna presa (paralaxe; só desktop).
+ *   Movimento reduzido: sem ponto, sem paralaxe, sem subida.
  */
 export function Experiencia({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
@@ -166,6 +174,44 @@ export function Experiencia({ virada }: { virada?: boolean }) {
           blocos.forEach((b) => b.removeAttribute('data-ativo'))
         }
       })
+
+      // Teste de 14/12: ponto azul que desce pela linha acompanhando a rolagem (scrub) e, no
+      // desktop, o ano contornado ao fundo em paralaxe. Com movimento reduzido nada disso roda:
+      // a linha fica parada, sem ponto, e o ano contornado fica no lugar.
+      const linha = el.querySelector<HTMLElement>('[data-linha]')!
+      const ponto = el.querySelector<HTMLElement>('[data-ponto]')!
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        ponto.hidden = false
+        gsap.fromTo(
+          ponto,
+          { y: 0 },
+          {
+            y: () => linha.offsetHeight,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: linha,
+              start: 'top center',
+              end: 'bottom center',
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          },
+        )
+        return () => {
+          ponto.hidden = true
+        }
+      })
+      mm.add(MQ.desktop, () => {
+        gsap.fromTo(
+          '[data-ano-fundo]',
+          { yPercent: 10 },
+          {
+            yPercent: -10,
+            ease: 'none',
+            scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true },
+          },
+        )
+      })
       return () => mm.revert()
     },
     { scope: raiz },
@@ -199,17 +245,29 @@ export function Experiencia({ virada }: { virada?: boolean }) {
       aria-labelledby="experiencia-titulo"
     >
       <div className="grid grid-cols-12 gap-x-4 md:gap-x-6">
-        {/* Coluna presa (desktop) */}
-        <div className="col-span-12 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
+        {/* Coluna presa (desktop). `isolate`: o ano contornado (-z-10) fica atrás do texto. */}
+        <div className="relative isolate col-span-12 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
+          {/* Teste de 14/12: o ano atual gigante, só contorno, atrás do bloco; paralaxe leve no
+              desktop. Sem ele no mobile. */}
+          <span
+            data-ano-fundo
+            aria-hidden
+            className="ano-contorno pointer-events-none absolute top-8 -left-[0.03em] -z-10 hidden font-display text-[min(22vw,22rem)] leading-none font-extrabold tabular-nums select-none [font-stretch:62%] lg:block"
+          >
+            {ANO_FUNDO}
+          </span>
           <SectionLabel rotulo={experiencia.rotulo} />
           {/* Rodada 12: headline no lugar do H2 "Trajetória" (o rótulo fica) e a subheadline. A
               headline pode ocupar a coluna 6 (o vão antes dos blocos) para ficar em menos linhas. */}
           <h2 id="experiencia-titulo" className="mt-6 h2-secao text-balance lg:w-[calc(120%+4px)]">
             {experiencia.h2}
           </h2>
-          <p className="mt-8 max-w-[40ch] text-lg text-texto-2">{experiencia.texto}</p>
-          <div data-ano-fixo aria-hidden className="mt-10 hidden lg:block">
-            <div className="font-display text-[min(16vw,15rem)] font-extrabold [font-stretch:62%] tabular-nums">
+          {/* 14/12: 16px entre a headline e a subheadline. */}
+          <p className="mt-4 max-w-[40ch] text-lg text-texto-2">{experiencia.texto}</p>
+          <div data-ano-fixo aria-hidden className="hidden lg:block">
+            {/* 40px da subheadline até o topo dos dígitos (o dígito começa 0.135em abaixo da
+                caixa de line-height 1, medido na Archivo). */}
+            <div className="mt-[calc(40px-0.135em)] font-display text-[min(16vw,15rem)] font-extrabold [font-stretch:62%] tabular-nums">
               <Ano valor={BLOCOS[0].ano} className="ano-cheio" />
             </div>
             <p className="mt-6 flex items-baseline gap-4 text-texto-2">
@@ -221,71 +279,90 @@ export function Experiencia({ virada }: { virada?: boolean }) {
           </div>
         </div>
 
-        {/* Blocos */}
-        <ol
-          data-trajetoria
-          className="col-span-12 mt-12 flex flex-col gap-16 lg:col-span-6 lg:col-start-7 lg:mt-0 lg:gap-0 lg:pt-[12vh] lg:pb-[24vh]"
-        >
-          {BLOCOS.map((x) => (
-            <li
-              key={x.cargo}
-              data-bloco
-              className="relative lg:flex lg:min-h-[62vh] lg:flex-col lg:justify-center lg:pl-8"
+        <div className="col-span-12 lg:col-span-6 lg:col-start-7">
+          {/* Cards (14/12). No mobile, 28px da subheadline até o topo dos dígitos do 1º ano. */}
+          <ol
+            data-trajetoria
+            className="relative mt-[calc(28px-0.135*clamp(4.5rem,24vw,8rem))] flex flex-col gap-14 lg:mt-0 lg:gap-0 lg:pt-[12vh] lg:pb-[24vh]"
+          >
+            {/* Linha que liga os cards e o ponto que desce com a rolagem (escondido sem JS e
+                com movimento reduzido). */}
+            <span
+              data-linha
+              aria-hidden
+              className="absolute top-0 bottom-0 left-[7px] w-px bg-[#D5DAE1] lg:top-[12vh] lg:bottom-[24vh] lg:left-[11px]"
             >
               <span
-                aria-hidden
-                className="bloco-barra absolute top-[calc(50%-4rem)] left-0 hidden h-32 w-[3px] rounded-full bg-azul lg:block"
+                data-ponto
+                hidden
+                className="absolute top-0 left-1/2 -mt-[4.5px] -ml-[4.5px] size-[9px] rounded-full bg-azul shadow-[0_0_0_4px_var(--t-fundo)]"
               />
-              {/* Mobile: o ano do bloco */}
-              <div
-                aria-hidden
-                className="mb-5 font-display text-[clamp(4.5rem,24vw,8rem)] font-extrabold [font-stretch:62%] tabular-nums lg:hidden"
+            </span>
+            {BLOCOS.map((x) => (
+              <li
+                key={x.cargo}
+                data-bloco
+                className="relative pl-8 lg:flex lg:min-h-[62vh] lg:flex-col lg:justify-center lg:pl-12"
               >
-                <Ano valor={x.ano} className="ano-cheio" />
-              </div>
-              <p className="text-sm text-texto-2 lg:hidden">{x.periodo}</p>
-              <h3 className="mt-1 text-2xl leading-tight font-semibold lg:mt-0 lg:text-[1.75rem]">
-                {x.cargo}
-              </h3>
-              <p className="mt-2 flex flex-wrap items-center gap-3 text-nevoa">
-                <span>
-                  {x.onde}
-                  <span className="sr-only">, {x.periodo}</span>
-                </span>
-                {x.atual && (
-                  <span className="inline-flex h-6 items-center rounded-full bg-azul px-2.5 text-xs font-medium text-branco">
-                    {experiencia.atual}
-                  </span>
-                )}
-              </p>
-              {x.texto && <p className="mt-5 max-w-[56ch] text-chumbo">{x.texto}</p>}
-              {x.chips.length > 0 && (
-                <ul className="mt-5 flex flex-wrap gap-2">
-                  {x.chips.map((c) => (
-                    <li
-                      key={c}
-                      className="inline-flex h-[30px] items-center rounded-lg bg-azul-100 px-2.5 text-xs font-medium text-azul-700"
-                    >
-                      {c}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {x.formacao && (
-                <a
-                  href={CV}
-                  download="mario-otavio-cv-2026.pdf"
-                  className="mt-8 inline-flex min-h-11 items-center gap-2 font-medium text-azul-700 underline decoration-azul-200 underline-offset-4 hover:decoration-azul-700"
+                {/* Mobile: o ano do bloco */}
+                <div
+                  aria-hidden
+                  className="mb-5 font-display text-[clamp(4.5rem,24vw,8rem)] font-extrabold [font-stretch:62%] tabular-nums lg:hidden"
                 >
-                  <Download aria-hidden className="size-4" />
-                  {experiencia.cv}
-                </a>
-              )}
-            </li>
-          ))}
-          {/* Rodada 12: certificações e cursos no fim, depois da conclusão do bacharelado. Mesma
-              coluna e recuo dos blocos (não entram na conta do bloco ativo). Entra uma vez. */}
-          <li data-certificacoes className="entra-y lg:pt-4 lg:pl-8">
+                  <Ano valor={x.ano} className="ano-cheio" />
+                </div>
+                <div className="cartao-trajetoria rounded-2xl border border-[#E3E6EB] bg-branco p-7 md:p-8">
+                  <p className="text-xs font-semibold tracking-[0.12em] text-azul uppercase tabular-nums">
+                    {x.ano} · {x.tipo}
+                  </p>
+                  {/* Mobile: o período, se diz mais que o ano do rótulo. */}
+                  {x.periodo !== x.ano && (
+                    <p className="mt-3 text-sm text-texto-2 lg:hidden">{x.periodo}</p>
+                  )}
+                  <h3 className="mt-3 text-2xl leading-tight font-semibold lg:text-[1.75rem]">
+                    {x.cargo}
+                  </h3>
+                  <p className="mt-2 flex flex-wrap items-center gap-3 text-texto-2">
+                    <span>
+                      {x.onde}
+                      <span className="sr-only">, {x.periodo}</span>
+                    </span>
+                    {x.atual && (
+                      <span className="inline-flex h-6 items-center rounded-full bg-azul px-2.5 text-xs font-medium text-branco">
+                        {experiencia.atual}
+                      </span>
+                    )}
+                  </p>
+                  {x.texto && <p className="mt-5 max-w-[56ch] text-chumbo">{x.texto}</p>}
+                  {x.chips.length > 0 && (
+                    <ul className="mt-5 flex flex-wrap gap-2">
+                      {x.chips.map((c) => (
+                        <li
+                          key={c}
+                          className="inline-flex h-[30px] items-center rounded-lg bg-azul-100 px-2.5 text-xs font-medium text-azul-700"
+                        >
+                          {c}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {x.formacao && (
+                    <a
+                      href={CV}
+                      download="mario-otavio-cv-2026.pdf"
+                      className="mt-6 inline-flex min-h-11 items-center gap-2 font-medium text-azul-700 underline decoration-azul-200 underline-offset-4 hover:decoration-azul-700"
+                    >
+                      <Download aria-hidden className="size-4" />
+                      {experiencia.cv}
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+          {/* Rodada 12: certificações e cursos no fim, depois da conclusão do bacharelado. Mesmo
+              recuo dos cards (fora da lista: não entram na conta do card ativo nem na linha). */}
+          <div data-certificacoes className="entra-y mt-14 pl-8 lg:mt-4 lg:pl-12">
             <h3 className="text-xl leading-tight font-semibold">
               {experiencia.certificacoesTitulo}
             </h3>
@@ -300,8 +377,8 @@ export function Experiencia({ virada }: { virada?: boolean }) {
                 </li>
               ))}
             </ul>
-          </li>
-        </ol>
+          </div>
+        </div>
       </div>
     </ThemeSection>
   )
