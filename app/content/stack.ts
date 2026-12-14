@@ -24,7 +24,7 @@ export const tecnologias: Tecnologia[] = [
   { nome: 'HTML', area: 'Front-end', experiencias: ['Prime2B', 'MW Online'] },
   { nome: 'CSS', area: 'Front-end', experiencias: ['Prime2B', 'MW Online'] },
   { nome: 'Tailwind CSS', area: 'Front-end' },
-  { nome: 'GSAP', area: 'Front-end', experiencias: ['Prime2B'] },
+  { nome: 'GSAP', area: 'Front-end' }, // rodada 15: fora dos chips da Prime2B na Trajetória
   { nome: 'three.js', area: 'Front-end', aliases: ['React Three Fiber'] },
   { nome: 'React Native', area: 'Front-end', aliases: ['Expo'] },
   { nome: 'Vite', area: 'Front-end' },

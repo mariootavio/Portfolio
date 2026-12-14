@@ -152,7 +152,7 @@ export const projetos: Projeto[] = [
     ],
     ferramentas: [
       { nome: 'three.js', uso: 'modelo 3D carregado sob demanda' },
-      { nome: 'Netlify Functions + Node.js', uso: 'envio do lead por e-mail' },
+      { nome: 'Node.js', uso: 'envio do lead por e-mail' },
       { nome: 'sharp, ffmpeg, gltf-transform', uso: 'otimização de imagens, vídeo e 3D' },
       { nome: 'React 19 + Vite', uso: 'base da página, em TypeScript' },
     ],

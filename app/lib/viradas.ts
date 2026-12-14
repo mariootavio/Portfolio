@@ -4,7 +4,7 @@
  * com topo arredondado (raio 48 e −48px; 28 no mobile). Com a mesma cor, a emenda é reta.
  * O tema de cada seção fica declarado num único lugar (a lista de seções de cada página).
  */
-export type Tema = 'claro' | 'escuro' | 'azul'
+export type Tema = 'claro' | 'branco' | 'escuro' | 'azul' // branco: Trajetória (rodada 15)
 
 /** Cor com que a seção começa e, se mudar no caminho (o CTA termina azul), com que termina. */
 export type TemaSecao = { entra: Tema; sai?: Tema }

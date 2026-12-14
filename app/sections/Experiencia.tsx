@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { Download } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { SectionLabel } from '~/components/ui/SectionLabel'
 import { ThemeSection } from '~/components/ui/ThemeSection'
 import { experiencia } from '~/content/copy'
@@ -234,6 +234,10 @@ export function Experiencia({ virada }: { virada?: boolean }) {
       virada={virada}
       id="experiencia"
       aria-labelledby="experiencia-titulo"
+      // Rodada 15: fundo branco (o resto do tema claro igual). `data-tema="branco"` para a emenda
+      // não tratar como mesma cor do Faixa (#F4F5F7) e a virada arredondada valer.
+      data-tema="branco"
+      style={{ '--t-fundo': 'var(--color-branco)' } as CSSProperties}
     >
       <div className="grid grid-cols-12 gap-x-4 md:gap-x-6">
         {/* Coluna presa (desktop) */}
@@ -309,7 +313,7 @@ export function Experiencia({ virada }: { virada?: boolean }) {
                     </p>
                     {x.texto && <p className="mt-5 max-w-[56ch] text-chumbo">{x.texto}</p>}
                     {x.chips.length > 0 && (
-                      <ul className="mt-5 flex flex-wrap gap-2">
+                      <ul className="mt-5 flex flex-wrap gap-2 xl:flex-nowrap">
                         {x.chips.map((c) => (
                           <li
                             key={c}

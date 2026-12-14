@@ -275,7 +275,7 @@ Desafio: **TODO** nos quatro (não há fato no handoff para o problema de cada u
 - **Vision2B**
   - Visão geral: Landing page do Vision2B, um evento empresarial. A página apresenta o evento com um modelo 3D e capta os interessados por um formulário de lead.
   - O que eu fiz: Modelo 3D em GLB (GLTFLoader + Meshopt) carregado sob demanda, e vídeo de intro. · Netlify Function em Node que envia o lead por e-mail (SMTP/Resend), com máscara de WhatsApp, UTMs e honeypot. · Imagens, vídeo e modelo 3D otimizados com sharp, ffmpeg e gltf-transform. · Direção de arte com IA generativa.
-  - Ferramentas: three.js — modelo 3D carregado sob demanda · Netlify Functions + Node.js — envio do lead por e-mail · sharp, ffmpeg, gltf-transform — otimização de imagens, vídeo e 3D · React 19 + Vite — base da página, em TypeScript
+  - Ferramentas: three.js — modelo 3D carregado sob demanda · Node.js — envio do lead por e-mail · sharp, ffmpeg, gltf-transform — otimização de imagens, vídeo e 3D · React 19 + Vite — base da página, em TypeScript
 - **Boi Delivery**
   - Visão geral: Landing page de franquia da Boi Delivery: apresenta o negócio e leva o interessado direto para o WhatsApp.
   - O que eu fiz: Site estático em HTML, CSS e jQuery, com entradas por IntersectionObserver. · Lead enviado pelo WhatsApp, com página de obrigado. · Consent Mode v2, banner de cookies (LGPD), GTM e páginas legais. · JSON-LD, sitemap, robots e llms.txt para buscadores de IA; styleguide próprio; hospedagem Apache.

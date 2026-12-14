@@ -77,7 +77,7 @@ const SECOES: { C: ComponentType<{ virada?: boolean }>; tema: TemaSecao }[] = [
   { C: Projetos, tema: { entra: 'escuro' } },
   { C: Processo, tema: { entra: 'claro' } },
   { C: Faixa, tema: { entra: 'claro' } },
-  { C: Experiencia, tema: { entra: 'claro' } },
+  { C: Experiencia, tema: { entra: 'branco' } },
   { C: Faq, tema: { entra: 'escuro' } },
   { C: Fechamento, tema: { entra: 'escuro', sai: 'azul' } },
 ]
