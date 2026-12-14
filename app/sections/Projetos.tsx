@@ -16,21 +16,23 @@ const LINHAS = Array.from({ length: Math.ceil(destaques.length / POR_LINHA) }, (
 )
 
 /**
- * Projetos em destaque `#projetos` (rodadas 14 e 16, 14/12). Fundo liso preto com brilho azul
+ * Projetos em destaque `#projetos` (rodadas 14, 16 e 17, 14/12). Fundo liso preto com brilho azul
  * estático no topo e cabeçalho centralizado no container. Os 6 destaques de `projetos.ts` numa
  * faixa de borda a borda da tela (fora do container), em linhas de 3, gap de 8px, raio 16.
  * Estrutura e movimento inspirados em valkeer.com (nada copiado):
  * - Card: fundo #14161A e a captura numa moldura de navegador simples (3 pontos) que ocupa o card
- *   inteiro (apps: a cor do app com a TelaExplodida, sem barra). Rodada 16: nome e tipo
- *   centralizados sobre o pé da captura, com um fade curto (#14161A → transparente, ~25%) e um
- *   text-shadow leve; sem tags, resumo nem botão. O card inteiro é o link ("Ver projeto: nome").
+ *   inteiro; desde a rodada 17 os apps também (a TelaExplodida na cor do app, na área da captura).
+ *   Rodada 17: em repouso, só a captura. No ativo (hover/foco), nome, tipo e até 3 tags entram
+ *   alinhados à esquerda sobre o pé da captura, com um fade curto (#14161A → transparente, ~30%):
+ *   fade + subida de 12px, 0.4s. No mobile ficam sempre visíveis. Sem resumo nem botão. O card
+ *   inteiro é o link ("Ver projeto: nome").
  * - Desktop (≥ 1024px): em repouso os 3 cards da linha têm a mesma largura (flex 1). No hover
  *   (mouse) ou no foco (teclado), o card ativo estica (flex-grow 2.2) e os vizinhos encolhem, 0.6s
  *   power3.out (GSAP); a captura do ativo vai a 1.03 (CSS). `object-fit: cover` + `top`.
  * - Entrada em pontos (rodada 5): cada captura acende a partir de uma grade de pontos (máscara
  *   radial, só CSS); o IntersectionObserver põe `data-visto` e depois `data-revelado`.
  * - Mobile/tablet (< 1024px): cards empilhados em largura total, sem expansão, texto sempre visível.
- * - Movimento reduzido: a expansão acontece sem animação; sem zoom e sem pontos na entrada.
+ * - Movimento reduzido: a expansão e as informações aparecem sem animação; sem zoom nem pontos.
  */
 export function Projetos({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
@@ -180,20 +182,32 @@ export function Projetos({ virada }: { virada?: boolean }) {
 function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
   const base = `/images/projetos/${p.slug}/hero`
   const app = p.tipo === 'App'
-  // Rodada 16: nome e tipo sobre o pé da captura, centralizados, com um fade curto (#14161A →
-  // transparente) por trás e um text-shadow leve. Sem tags, resumo nem botão.
+  // Rodada 17: informações só no ativo (hover/foco; sempre no mobile). Nome, tipo e até 3 tags,
+  // alinhados à esquerda sobre o pé da captura, com um fade curto (#14161A → transparente) que
+  // entra junto. Sem resumo nem botão.
   const legenda = (
-    <>
-      <span aria-hidden className="card-fade pointer-events-none absolute inset-x-0 bottom-0" />
-      <span className="absolute inset-x-0 bottom-0 px-4 pb-[clamp(14px,1.6vw,24px)] text-center">
+    <span className="card-info pointer-events-none absolute inset-x-0 bottom-0 block">
+      <span aria-hidden className="card-fade absolute inset-x-0 bottom-0" />
+      <span className="card-texto relative block px-[clamp(16px,1.6vw,24px)] pb-[clamp(16px,1.6vw,24px)] text-left">
         <h3 className="card-nome truncate text-[clamp(1.25rem,1.9vw,1.75rem)] leading-tight font-semibold text-branco">
           {p.nome}
         </h3>
         <span className="card-nome mt-1 block truncate text-[clamp(0.875rem,1.1vw,1rem)] text-branco/80">
           {p.tipo}
         </span>
+        {/* Até 3 tags numa linha; a que não cabe vai inteira para a 2ª linha, escondida. */}
+        <span className="mt-3 flex h-7 flex-wrap gap-1.5 overflow-hidden">
+          {p.stack.slice(0, 3).map((s) => (
+            <span
+              key={s}
+              className="inline-flex h-7 shrink-0 items-center rounded-full border border-branco/18 bg-preto/60 px-2.5 text-xs text-branco"
+            >
+              {s}
+            </span>
+          ))}
+        </span>
       </span>
-    </>
+    </span>
   )
 
   return (
@@ -204,30 +218,32 @@ function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
       className="card-projeto flex w-full min-w-0 flex-col overflow-clip rounded-2xl bg-[#14161A] outline-offset-2 focus-visible:outline-2 focus-visible:outline-azul"
       style={{ '--i': indice } as CSSProperties}
     >
-      {/* Moldura da captura: ocupa o card inteiro (16:11 empilhado; no desktop, a altura da linha). */}
+      {/* Moldura igual para todos (rodada 17, apps incluídos): borda escura com padding, barra de
+          navegador com 3 pontos e a área da captura (16:11 empilhado; no desktop, a altura da
+          linha). */}
       <span className="block aspect-16/11 p-3 pb-0 lg:aspect-auto lg:min-h-0 lg:flex-1">
-        {app ? (
-          <span
-            className="capa-pontos fundo-pontos relative grid size-full place-items-center overflow-clip rounded-t-[10px]"
-            data-theme="escuro"
-            style={{
-              backgroundColor: p.cor ?? '#121419',
-              ['--ponto' as string]: 'rgb(0 0 0 / 0.16)',
-            }}
-          >
-            <span className="card-captura block">
-              <TelaExplodida projeto={p} className="w-24 lg:w-28" />
-            </span>
-            {legenda}
+        <span className="capa-pontos flex size-full flex-col overflow-clip rounded-t-[10px] bg-[#1B1E24]">
+          <span aria-hidden className="flex h-7 shrink-0 items-center gap-1.5 px-3">
+            <span className="size-2 rounded-full bg-branco/20" />
+            <span className="size-2 rounded-full bg-branco/20" />
+            <span className="size-2 rounded-full bg-branco/20" />
           </span>
-        ) : (
-          <span className="capa-pontos flex size-full flex-col overflow-clip rounded-t-[10px] bg-[#1B1E24]">
-            {/* Barra de navegador simples: 3 pontos. */}
-            <span aria-hidden className="flex h-7 shrink-0 items-center gap-1.5 px-3">
-              <span className="size-2 rounded-full bg-branco/20" />
-              <span className="size-2 rounded-full bg-branco/20" />
-              <span className="size-2 rounded-full bg-branco/20" />
+          {app ? (
+            // App: a mesma arte de antes (TelaExplodida sobre a cor do app), na área da captura.
+            <span
+              className="fundo-pontos relative grid min-h-0 flex-1 place-items-center overflow-clip"
+              data-theme="escuro"
+              style={{
+                backgroundColor: p.cor ?? '#121419',
+                ['--ponto' as string]: 'rgb(0 0 0 / 0.16)',
+              }}
+            >
+              <span className="card-captura block">
+                <TelaExplodida projeto={p} className="w-24 lg:w-28" />
+              </span>
+              {legenda}
             </span>
+          ) : (
             <span className="relative block min-h-0 flex-1 overflow-clip bg-preto">
               <picture>
                 <source
@@ -249,8 +265,8 @@ function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
               </picture>
               {legenda}
             </span>
-          </span>
-        )}
+          )}
+        </span>
       </span>
     </Link>
   )

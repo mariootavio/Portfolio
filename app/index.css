@@ -576,7 +576,7 @@ html[data-boot] header [data-logo] {
   }
 }
 
-/* Projetos em destaque (rodadas 14 e 16, 14/12): faixa de borda a borda com cards que esticam (GSAP,
+/* Projetos em destaque (rodadas 14, 16 e 17, 14/12): faixa de borda a borda com cards que esticam (GSAP,
    flex-grow). Nada de escurecimento sobre as capturas. Entrada em pontos (rodada 5): a captura acende a partir de uma grade de pontos
    (máscara radial de 12px com o raio animado por @property --r). */
 @property --r {
@@ -584,12 +584,46 @@ html[data-boot] header [data-logo] {
   inherits: false;
   initial-value: 9px;
 }
-/* Card (rodada 16): fade curto só no pé da captura, #14161A para transparente (~25%, no mínimo
-   104px para caber nome + tipo nos cards baixos: 90% até 55% da altura, por trás do texto), e um
-   text-shadow leve. O resto da captura fica com a cor original. */
+/* Card (rodada 17): informações só no ativo (hover/foco, `data-ativo` posto pelo JS no <li>, ou
+   :focus-visible); sempre visíveis abaixo de 1024px. O fade (#14161A → transparente, ~30% da
+   captura, no mínimo 140px para caber nome + tipo + tags; 90% até 55% da altura) entra junto com o
+   texto: opacidade 0.4s e o texto sobe 12px. O resto da captura fica com a cor original. */
 .card-projeto .card-fade {
-  height: max(25%, 104px);
+  height: max(30%, 140px);
   background: linear-gradient(to top, #14161a 0%, rgb(20 22 26 / 0.9) 55%, rgb(20 22 26 / 0) 100%);
+}
+.card-projeto .card-info {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.card-projeto .card-texto {
+  transform: translateY(12px);
+  transition: transform 0.4s var(--ease-out-expo);
+}
+[data-card][data-ativo] .card-info,
+.card-projeto:focus-visible .card-info {
+  opacity: 1;
+}
+[data-card][data-ativo] .card-texto,
+.card-projeto:focus-visible .card-texto {
+  transform: none;
+}
+@media (max-width: 1023.98px) {
+  .card-projeto .card-info {
+    opacity: 1;
+  }
+  .card-projeto .card-texto {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-projeto .card-info,
+  .card-projeto .card-texto {
+    transition: none;
+  }
+  .card-projeto .card-texto {
+    transform: none;
+  }
 }
 .card-projeto .card-nome {
   text-shadow: 0 1px 2px rgb(10 11 13 / 0.35);
