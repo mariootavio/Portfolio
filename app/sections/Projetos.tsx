@@ -16,7 +16,7 @@ const LINHAS = Array.from({ length: Math.ceil(destaques.length / POR_LINHA) }, (
 )
 
 /**
- * Projetos em destaque `#projetos` (rodadas 14, 16 e 17, 14/12). Fundo liso preto com brilho azul
+ * Projetos em destaque `#projetos` (rodadas 14, 16, 17 e 18, 14/12). Fundo liso preto com brilho azul
  * estático no topo e cabeçalho centralizado no container. Os 6 destaques de `projetos.ts` numa
  * faixa de borda a borda da tela (fora do container), em linhas de 3, gap de 8px, raio 16.
  * Estrutura e movimento inspirados em valkeer.com (nada copiado):
@@ -26,6 +26,8 @@ const LINHAS = Array.from({ length: Math.ceil(destaques.length / POR_LINHA) }, (
  *   alinhados à esquerda sobre o pé da captura, com um fade curto (#14161A → transparente, ~30%):
  *   fade + subida de 12px, 0.4s. No mobile ficam sempre visíveis. Sem resumo nem botão. O card
  *   inteiro é o link ("Ver projeto: nome").
+ * - Altura (rodada 18, ~25% menor): a linha tem `clamp(300px, 25vw + 20px, 460px)` (340 em 1280,
+ *   380 em 1440, 460 em 1920); empilhados no mobile, a área do card é 4:3.
  * - Desktop (≥ 1024px): em repouso os 3 cards da linha têm a mesma largura (flex 1). No hover
  *   (mouse) ou no foco (teclado), o card ativo estica (flex-grow 2.2) e os vizinhos encolhem, 0.6s
  *   power3.out (GSAP); a captura do ativo vai a 1.03 (CSS). `object-fit: cover` + `top`.
@@ -157,7 +159,7 @@ export function Projetos({ virada }: { virada?: boolean }) {
           <ul
             key={l}
             data-linha-projetos
-            className="flex flex-col gap-2 lg:h-[clamp(440px,36vw,640px)] lg:flex-row"
+            className="flex flex-col gap-2 lg:h-[clamp(300px,calc(25vw+20px),460px)] lg:flex-row"
           >
             {linha.map((p, i) => (
               <li key={p.slug} data-card className="flex min-w-0 lg:flex-[1_1_0%]">
@@ -219,9 +221,9 @@ function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
       style={{ '--i': indice } as CSSProperties}
     >
       {/* Moldura igual para todos (rodada 17, apps incluídos): borda escura com padding, barra de
-          navegador com 3 pontos e a área da captura (16:11 empilhado; no desktop, a altura da
+          navegador com 3 pontos e a área da captura (4:3 empilhado; no desktop, a altura da
           linha). */}
-      <span className="block aspect-16/11 p-3 pb-0 lg:aspect-auto lg:min-h-0 lg:flex-1">
+      <span className="block aspect-4/3 p-3 pb-0 lg:aspect-auto lg:min-h-0 lg:flex-1">
         <span className="capa-pontos flex size-full flex-col overflow-clip rounded-t-[10px] bg-[#1B1E24]">
           <span aria-hidden className="flex h-7 shrink-0 items-center gap-1.5 px-3">
             <span className="size-2 rounded-full bg-branco/20" />

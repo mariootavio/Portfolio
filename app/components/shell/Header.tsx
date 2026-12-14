@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import { Menu, Search, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation } from 'react-router'
@@ -24,13 +23,19 @@ function useEhMac() {
 /** Altura (px a partir do topo da janela) onde o header lê o tema da seção embaixo dele. */
 const LINHA_TEMA = 44
 const LIMITE_PILULA = 80
+const PILULA = 920
 const ehCase = (path: string) => /^\/projetos\/[^/]+\/?$/.test(path)
 
 /**
  * Header (DESIGN §6.2, COPY §1.2). No topo, largura do container e transparente; a partir de 80px
- * vira pílula de 920px com vidro. Assume o `data-theme` da seção que está embaixo dele, então as
- * cores semânticas (`text-texto`, `border-linha`…) trocam sozinhas (0.3s). Mobile: busca + menu em
+ * vira pílula de 920px. Assume o `data-theme` da seção que está embaixo dele, então as cores
+ * semânticas (`text-texto`, `border-linha`…) trocam sozinhas (0.3s). Mobile: busca + menu em
  * folha cheia escura, com foco preso e Esc para fechar.
+ * Rodada 18 (desempenho): a barra não muda mais de largura nem de padding. Ela fica sempre na
+ * largura do container; a pílula é uma camada atrás (uma clara e uma escura, trocadas por
+ * opacidade) e o logo e os botões da direita entram até a borda dela por transform. Os
+ * deslocamentos (`--esq`, `--dir`, `--k`) são medidos no resize. Saiu o vidro (backdrop-blur):
+ * a pílula ficou 97% opaca.
  */
 export function Header() {
   const { pathname, key } = useLocation()
@@ -45,6 +50,7 @@ export function Header() {
   const raiz = useRef<HTMLElement>(null)
   const botaoMenu = useRef<HTMLButtonElement>(null)
   const progresso = useRef<HTMLSpanElement>(null)
+  const barra = useRef<HTMLDivElement>(null)
   const folhaId = useId()
   const mostraProgresso = ehCase(pathname)
 
@@ -123,6 +129,27 @@ export function Header() {
     }
   }, [key])
 
+  // Deslocamentos da forma compacta (transform): logo e botões até a borda da pílula de 920px.
+  useEffect(() => {
+    const el = barra.current
+    if (!el) return
+    const medir = () => {
+      const w = el.clientWidth
+      const cs = getComputedStyle(el)
+      const pl = parseFloat(cs.paddingLeft)
+      const pr = parseFloat(cs.paddingRight)
+      const pilulaW = Math.min(w, PILULA)
+      const d = (w - pilulaW) / 2
+      el.style.setProperty('--esq', `${d + 20 - pl}px`)
+      el.style.setProperty('--dir', `${-(d + 8 - pr)}px`)
+      el.style.setProperty('--k', String(w > 48 ? (pilulaW - 48) / (w - 48) : 1))
+    }
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   // Grão: 3% no escuro, 4% no claro (DESIGN §5).
   useEffect(() => {
     document.documentElement.style.setProperty(
@@ -183,29 +210,30 @@ export function Header() {
       data-theme={temaAtivo}
       className="fixed inset-x-0 top-3 z-50 px-3 md:top-4 md:px-4"
     >
+      {/* Sempre na largura do container (alinhada ao container-site, descontado o padding do
+          <header>); a forma compacta é só transform e opacidade (ver o comentário do componente). */}
       <div
-        className={clsx(
-          'relative mx-auto flex h-16 items-center justify-between gap-4 border text-texto',
-          compacto
-            ? [
-                'max-w-[920px] rounded-full pr-2 pl-5 shadow-[0_24px_48px_-24px_rgb(0_0_0/0.6)] backdrop-blur-[16px]',
-                temaAtivo === 'claro' ? 'border-linha bg-branco/85' : 'border-linha bg-grafite/80',
-              ]
-            : // Alinha o conteúdo ao container-site: descontado o padding do <header> (12/16px).
-              'max-w-[calc(var(--container)+var(--gutter)*2-1.5rem)] rounded-[2rem] border-transparent bg-transparent px-[calc(var(--gutter)-0.75rem)] md:max-w-[calc(var(--container)+var(--gutter)*2-2rem)] md:px-[calc(var(--gutter)-1rem)]',
-        )}
-        style={{
-          transition:
-            'max-width .5s var(--ease-out-expo), padding .5s var(--ease-out-expo), box-shadow .5s var(--ease-out-expo), background-color .3s, border-color .3s, color .3s',
-        }}
+        ref={barra}
+        data-compacto={compacto || undefined}
+        className="header-barra relative mx-auto flex h-16 max-w-[calc(var(--container)+var(--gutter)*2-1.5rem)] items-center justify-between gap-4 px-[calc(var(--gutter)-0.75rem)] text-texto transition-colors duration-300 md:max-w-[calc(var(--container)+var(--gutter)*2-2rem)] md:px-[calc(var(--gutter)-1rem)]"
       >
-        <Monogram
-          link
-          blink
-          className={clsx('transition-[height] duration-500', compacto ? 'h-5' : 'h-6')}
+        <span
+          aria-hidden
+          className="header-pilula"
+          data-tom="escuro"
+          data-on={(compacto && temaAtivo !== 'claro') || undefined}
         />
+        <span
+          aria-hidden
+          className="header-pilula"
+          data-tom="claro"
+          data-on={(compacto && temaAtivo === 'claro') || undefined}
+        />
+        <span className="header-esq relative">
+          <Monogram link blink className="h-6" />
+        </span>
 
-        <nav aria-label="Principal" className="hidden lg:block">
+        <nav aria-label="Principal" className="relative hidden lg:block">
           <ul className="flex items-center gap-1">
             {header.links.map((l) => (
               <li key={l.href}>
@@ -224,7 +252,7 @@ export function Header() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="header-dir relative flex items-center gap-2">
           {/* Busca: só a lupa, em todas as larguras (pedido do Mario, 08/12). O atalho Ctrl K / ⌘ K
               continua valendo e fica anunciado para o leitor de tela. Sem o CTA de WhatsApp aqui. */}
           <button
@@ -257,7 +285,7 @@ export function Header() {
         {mostraProgresso && (
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-x-6 -bottom-px h-0.5 overflow-hidden"
+            className="header-progresso pointer-events-none absolute inset-x-6 -bottom-px h-0.5 overflow-hidden"
           >
             <span ref={progresso} className="block h-full origin-left scale-x-0 bg-azul" />
           </span>

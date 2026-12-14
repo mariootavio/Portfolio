@@ -226,7 +226,7 @@ export function Hero() {
         {/* Faixa do pé: logos da stack passando sem parar (sem botão de pausa: pedido do Mario, 07/12). */}
         <div
           data-hero-faixa
-          className="absolute inset-x-0 bottom-0 z-[6] border-t border-linha bg-preto/92 py-4 backdrop-blur-[8px]"
+          className="absolute inset-x-0 bottom-0 z-[6] border-t border-linha bg-preto/95 py-4"
         >
           <div className="container-site">
             <TechMarquee />

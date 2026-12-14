@@ -161,6 +161,8 @@ export function Pilula({ nome, className }: { nome: string; className?: string }
         alt=""
         width={18}
         height={18}
+        loading="lazy"
+        decoding="async"
         className="size-[18px]"
       />
       {nome}
@@ -200,6 +202,7 @@ export function FechamentoFundo() {
             alt=""
             width={s.lado}
             height={s.lado}
+            decoding="async"
             className={clsx(
               'absolute opacity-35',
               s.pos,

@@ -284,7 +284,7 @@ export function ProjectWheel() {
                     transform: `translate(-50%, -50%) rotate(${i * PASSO}deg) translateY(calc(var(--R) * -1))`,
                   }}
                 >
-                  {/* Rodada 11: o realce (sobe e escala) e a cor (filter) só no card aceso. */}
+                  {/* Rodada 11: o realce (sobe e escala) e a cor só no card aceso. */}
                   <span className="roda-realce absolute inset-0 block rounded-[18px]">
                     {/* Só a captura com uma borda levinha (rodada 8): raio 16, 1px branca a 10%.
                         Sem sombra nem brilho. */}
@@ -311,6 +311,9 @@ export function ProjectWheel() {
 
                           className="size-full object-cover object-top"
                         />
+                        {/* Rodada 18: o preto e branco é uma camada (blend "saturation") que some por
+                            opacidade no card aceso; nada de filter animado. */}
+                        <span aria-hidden className="roda-cinza absolute inset-0 block" />
                       </span>
                     </span>
                     {/* Teclado: o selo aparece no card com foco (com mouse, é a etiqueta do cursor). */}

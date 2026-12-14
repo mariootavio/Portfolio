@@ -44,10 +44,13 @@ export function NextProject({ projeto: p }: { projeto: Projeto }) {
           ) : (
             <img
               src={`/images/projetos/${p.slug}/capa-900.webp`}
+              srcSet={`/images/projetos/${p.slug}/capa-900.webp 900w, /images/projetos/${p.slug}/capa.webp 1800w`}
+              sizes="(min-width: 768px) 42vw, 100vw"
               alt=""
               width={900}
               height={600}
               loading="lazy"
+              decoding="async"
               className="w-full translate-y-6 rounded-card object-cover object-top shadow-[0_24px_50px_rgb(0_0_0/0.35)] transition-transform duration-700 ease-out-expo group-hover:translate-y-0 md:absolute md:inset-x-0 md:top-6 md:h-[calc(100%+40px)]"
             />
           )}
