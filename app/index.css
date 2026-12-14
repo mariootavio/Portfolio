@@ -576,103 +576,37 @@ html[data-boot] header [data-logo] {
   }
 }
 
-/* Projetos em destaque (rodada 5, 08/12): 6 cards cheios. Entrada em pontos (a capa acende a
-   partir de uma grade de pontos: máscara radial de 12px com o raio animado por @property --r);
-   hover/foco: imagem 1.05, brilho seguindo o cursor (--mx/--my), painel sobe do
-   pé e os outros cards vão a 55%. No mobile, o card do centro fica com o painel aberto. Só CSS
-   (a inclinação 3D é JS, com quickTo). */
+/* Projetos em destaque (rodada 14, 14/12): faixa de borda a borda com cards que esticam (GSAP,
+   flex-grow). Nada de degradê, desfoque ou escurecimento sobre as capturas: o texto mora numa
+   faixa sólida. Entrada em pontos (rodada 5): a captura acende a partir de uma grade de pontos
+   (máscara radial de 12px com o raio animado por @property --r). */
 @property --r {
   syntax: '<length>';
   inherits: false;
   initial-value: 9px;
 }
-.card-projeto {
-  transition: opacity 0.4s ease;
-}
-.grade-projetos:has(.card-projeto:is(:hover, :focus-visible))
-  .card-projeto:not(:hover, :focus-visible) {
-  opacity: 0.55;
-}
-@media (max-width: 767.98px) {
-  .grade-projetos .card-projeto:not([data-centro]) {
-    opacity: 0.55;
-  }
-}
-.card-projeto .capa-zoom {
-  transition: transform 0.8s var(--ease-out-expo);
-}
-.card-projeto .card-brilho {
+/* Resumo + "Ver projeto": abrem no card ativo (desktop) ou no foco; sempre abertos < 1024px. */
+.card-projeto .card-extra {
+  display: grid;
+  grid-template-rows: 0fr;
   opacity: 0;
-  background: radial-gradient(
-    circle at var(--mx, 50%) var(--my, 50%),
-    rgb(255 255 255 / 0.12),
-    transparent 45%
-  );
-  transition: opacity 0.4s ease;
+  transition:
+    grid-template-rows 0.5s var(--ease-out-expo),
+    opacity 0.3s ease;
 }
-.card-projeto .card-painel {
-  isolation: isolate; /* o scrim (z-index -1) fica atrás do texto, não atrás da imagem */
-  transform: translateY(var(--h-painel));
-  transition: transform 0.45s var(--ease-out-expo);
-}
-/* Legibilidade (14/12): o scrim é do próprio painel, então fica atrás de todo o texto e sobe junto
-   no hover. Preto #0A0B0D a 92% no pé, 86% até o topo do texto e transparente 96px acima (o
-   texto nunca fica sobre menos de 86%: ≥ 4.5:1 mesmo sobre captura branca). Sob o conteúdo, um
-   desfoque leve de 6px que só aparece com o painel aberto. */
-.card-projeto .card-painel::before,
-.card-projeto .card-painel::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-.card-projeto .card-painel::before {
-  top: -96px;
-  background: linear-gradient(
-    to top,
-    rgb(10 11 13 / 0.92) 0,
-    rgb(10 11 13 / 0.86) calc(100% - 96px),
-    rgb(10 11 13 / 0.5) calc(100% - 48px),
-    rgb(10 11 13 / 0) 100%
-  );
-}
-.card-projeto .card-painel::after {
-  top: 0;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 20px), transparent);
-  mask-image: linear-gradient(to top, #000 calc(100% - 20px), transparent);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.card-projeto:is(:hover, :focus-visible) .card-painel::after,
-.card-projeto[data-centro] .card-painel::after {
+[data-card][data-ativo] .card-extra,
+.card-projeto:focus-visible .card-extra {
+  grid-template-rows: 1fr;
   opacity: 1;
+  transition-delay: 0.05s;
 }
-.card-projeto .card-painel-conteudo {
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.card-projeto:is(:hover, :focus-visible) .card-painel,
-.card-projeto[data-centro] .card-painel {
-  transform: none;
-}
-.card-projeto:is(:hover, :focus-visible) .card-painel-conteudo,
-.card-projeto[data-centro] .card-painel-conteudo {
-  opacity: 1;
-  transition-delay: 0.08s;
-}
-@media (hover: hover) and (pointer: fine) {
-  .card-projeto:hover .card-brilho {
+@media (max-width: 1023.98px) {
+  .card-projeto .card-extra {
+    grid-template-rows: 1fr;
     opacity: 1;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .card-projeto:is(:hover, :focus-visible) .capa-zoom {
-    transform: scale(1.05);
-  }
   .grade-projetos:not([data-revelado]) .capa-pontos {
     -webkit-mask-image: radial-gradient(circle, #000 var(--r), transparent calc(var(--r) + 0.6px));
     mask-image: radial-gradient(circle, #000 var(--r), transparent calc(var(--r) + 0.6px));
@@ -688,7 +622,7 @@ html[data-boot] header [data-logo] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card-projeto .card-painel {
+  .card-projeto .card-extra {
     transition: none;
   }
 }

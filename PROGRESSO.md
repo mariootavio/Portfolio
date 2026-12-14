@@ -477,6 +477,17 @@ Guia: skills oficiais `gsap-*` (instaladas via `npx skills add https://github.co
   - **Movimento reduzido:** linha e marcadores parados, sem trecho azul, sem ponto e sem troca de cor do marcador (o card ativo continua marcado no desktop, sem animação).
   - Correção: `gsap.matchMedia` com objeto de condições só chama a função quando alguma é verdadeira; ganhou a condição `sempre` para rodar no mobile sem redução.
   - **Revisão** (1920/1500/1440/1280/390 e 1440/390 com movimento reduzido): sem rolagem horizontal, sem erro de console; build e lint sem erro.
+- **Projetos em destaque — faixa expansível (commit próprio):**
+  - **Desfeito:** o hover da rodada 13 (scrim, degradê, desfoque), o escurecimento dos outros cards a 55%, a inclinação 3D, o brilho seguindo o cursor e o carrossel do mobile com o card do centro. Nada de degradê sobre a captura.
+  - **Faixa de borda a borda** (fora do container; 8px nas laterais e entre os cards), linhas de 3, cards com raio 16 e altura `clamp(440px, 36vw, 640px)` no desktop. Inspirada só na estrutura e no movimento de valkeer.com.
+  - **Expansão (≥ 1024px):** em repouso os 3 cards da linha têm a mesma largura (flex 1). No hover (mouse) ou no foco (teclado), o card ativo estica (`flex-grow` 2.2) e os vizinhos encolhem, com GSAP 0.6s `power3.out`; sair da linha (ou o foco sair dela) volta ao repouso. Medido: em 1440, 469 → 738 / 335px; em 1280, 416 → 654 / 297; em 1920, 629 → 989 / 450. A captura fica em `object-fit: cover` + `object-position: top`.
+  - **Card:** fundo #14161A, captura numa moldura de navegador simples (barra com 3 pontos). **Decisão (revisar):** o app (Amparo app) não tem captura de site; usa a TelaExplodida na cor do app, sem barra de navegador (celular não é navegador).
+  - **Texto fora da imagem:** faixa sólida #0A0B0D no rodapé com título (#F4F5F7), tipo · categoria (#8A909A, ~6:1) e até 3 tags numa linha (a que não cabe some inteira). No ativo (ou no foco) a faixa abre também o resumo (2 linhas) e "Ver projeto" (0.5s; a área da captura diminui por cima, sem distorcer).
+  - **Mobile/tablet (< 1024px):** cards empilhados em largura total (captura 16:11), sem expansão, faixa completa sempre visível.
+  - **Teclado:** o card inteiro é o link; o foco faz a mesma expansão e mostra o contorno azul de 2px.
+  - **Movimento reduzido:** a expansão acontece sem animação; sem pontos na entrada.
+  - "Netlify Functions": confirmado que não aparece (0 ocorrências no HTML da home e na página renderizada).
+  - **Revisão** (1920/1500/1440/1280/390 e 1440 com movimento reduzido): sem rolagem horizontal, sem erro de console; build e lint sem erro.
 
 ### Rodada 13 da home (14/12)
 - **O que eu faço, UX/UI:** símbolo refeito para ler "interface + clique" de cara (forma 8 de `formasPontos.ts`; mesma grade de pontos, mesmo azul, mesma troca). Janela simples no alto à esquerda (barra de topo com 3 pontos, bloco de imagem e 2 linhas de texto) e uma seta de cursor maior e mais cheia (43% do lado do símbolo, com um traço que engorda a cauda), fora da janela, com o bico sobre o canto inferior direito. Um halo apagado de 11 unidades em volta da seta corta a moldura, então a seta nunca encosta na borda. Saíram a seleção pontilhada e as alças. No mobile (grade de ~20 pontos) a seta fica mais grossa, como os outros símbolos, mas a leitura janela + seta continua.
@@ -590,6 +601,13 @@ Só texto e dados; layout e animações iguais (as duas exceções estão abaixo
 - **CPU 4x (1440×900), página inteira, 4 medidas cada, A/B com o build da rodada 8 nas mesmas condições:** rodada 9: 2–12 tarefas > 50ms; rodada 8: 3–19. Mesmas categorias de sempre (ticker do Lenis/ScrollTrigger, Layerize, handler de scroll); nenhuma tarefa nova.
 
 ## Plano da seção atual
+**Rodada 14 da home (14/12)**
+1. Referência: o pedido de 14/12; valkeer.com só como estrutura e movimento (cards que esticam na linha), nada copiado; skills `gsap-*`.
+2. Composição: Trajetória igual (col 1–5 presa, cards nas col 7–12) com a linha do tempo à esquerda dos cards; Projetos numa faixa de borda a borda, fora do container, 2 linhas de 3 cards.
+3. Memorável: o card de projeto que abre de lado e empurra os vizinhos; o ponto que passa por cima de cada marcador na hora em que o card acende.
+4. Técnica: `flex-grow` com GSAP por linha (mouse e foco), faixa de texto com `grid-template-rows`; a linha do tempo inteira sai de uma conta só, com as posições guardadas no refresh.
+5. Não vai ter: degradê ou desfoque sobre as capturas, escurecimento dos outros cards, ano em contorno, vão variável entre os cards.
+
 **Rodada 13 da home (14/12)**
 1. Referência: o pedido de 14/12; skills `gsap-*` (ScrollTrigger com scrub, matchMedia).
 2. Composição: Trajetória com a coluna 1–5 presa (headline, subheadline e o ano) e os cards nas colunas 7–12, ligados por uma linha vertical; mobile em coluna única com a linha à esquerda.
