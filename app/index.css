@@ -737,9 +737,10 @@ html[data-boot] header [data-logo] {
 .ano-cheio {
   color: var(--color-azul);
 }
-/* Teste de 14/12: cada etapa vira um card (branco, borda #E3E6EB, raio 16, sombra bem leve). No
+/* 14/12 (rodadas 13–14): cada etapa vira um card (branco, borda #E3E6EB, raio 16, sombra bem leve). No
    desktop, o card ativo (o mais perto do meio da tela) ganha a borda esquerda azul de 3px (sombra
-   interna, sem mexer no layout) e sobe 4px; os outros a 50%. */
+   interna, sem mexer no layout); os outros a 50%. Sem subir (rodada 14: o vão entre os cards tem
+   que ser igual em todos). */
 .cartao-trajetoria {
   box-shadow:
     0 1px 2px rgb(10 11 13 / 0.04),
@@ -756,7 +757,6 @@ html[data-boot] header [data-logo] {
     opacity: 0.5;
   }
   [data-bloco][data-ativo] .cartao-trajetoria {
-    transform: translateY(-4px);
     box-shadow:
       inset 3px 0 0 var(--color-azul),
       0 1px 2px rgb(10 11 13 / 0.04),
@@ -767,14 +767,24 @@ html[data-boot] header [data-logo] {
   .cartao-trajetoria {
     transition: none;
   }
-  [data-bloco][data-ativo] .cartao-trajetoria {
-    transform: none;
-  }
 }
-/* Ano atual gigante ao fundo da coluna presa: só contorno de 1px, sem preenchimento. */
-.ano-contorno {
-  color: transparent;
-  -webkit-text-stroke: 1px #e3e6eb;
+/* Marcadores da linha do tempo (rodada 14): círculo de 10px, borda 2px #D5DAE1, fundo da seção.
+   Com movimento, o do card ativo vira azul cheio com anel suave; com movimento reduzido ficam
+   parados (sem troca). */
+.marcador-trajetoria {
+  border: 2px solid #d5dae1;
+  background: var(--color-gelo);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-bloco][data-ativo] .marcador-trajetoria {
+    border-color: var(--color-azul);
+    background: var(--color-azul);
+    box-shadow: 0 0 0 6px rgb(43 89 255 / 0.15);
+  }
 }
 
 /* Emendas (rodada 9): entre seções da mesma cor (emenda reta), a de baixo sobe 1px e cobre a de

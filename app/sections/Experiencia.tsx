@@ -48,8 +48,6 @@ const BLOCOS: Bloco[] = experiencia.itens.map((it) => {
   }
 })
 const N = BLOCOS.length
-/** Ano gigante contornado ao fundo (teste de 14/12): o ano atual, que é o do último item. */
-const ANO_FUNDO = BLOCOS[N - 1].ano
 const nn = (n: number) => String(n).padStart(2, '0')
 const DIGITOS = '0123456789'.split('')
 
@@ -85,12 +83,13 @@ function Ano({ valor, className }: { valor: string; className?: string }) {
  *   até o ano dele (0.6s, 0.05s entre dígitos).
  * - O ativo vem de um ScrollTrigger: as posições dos blocos são guardadas no refresh; o onUpdate só
  *   compara números e escreve (atributos e a rolagem dos dígitos quando o índice muda).
- * - Mobile: sem sticky; cada bloco tem o seu ano grande, também preenchido.
+ * - Mobile: sem sticky; o ano está no rótulo de cada card (o ano gigante por card saiu em 14/12, rodada 14).
  * - Movimento reduzido: o ano troca sem rolar e tudo fica a 100%.
- * - Teste de 14/12: cada etapa é um card branco com rótulo "ano · tipo"; o ativo ganha a borda
- *   esquerda azul e sobe 4px, os outros a 50%. Linha vertical ligando os cards com um ponto azul
- *   em scrub, e o ano atual gigante só em contorno atrás da coluna presa (paralaxe; só desktop).
- *   Movimento reduzido: sem ponto, sem paralaxe, sem subida.
+ * - 14/12: cada etapa é um card branco com rótulo "ano · tipo", gap fixo entre eles (32/48px);
+ *   o ativo ganha a borda esquerda azul, os outros a 50% (desktop). Linha do tempo à
+ *   esquerda com um marcador por card, o trecho percorrido em azul e um ponto em cima da linha
+ *   (scrub); o marcador do card ativo fica azul. Mobile: o mesmo, sem o ano gigante por card.
+ *   Movimento reduzido: linha e marcadores parados, sem trecho azul nem ponto.
  */
 export function Experiencia({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
@@ -123,95 +122,87 @@ export function Experiencia({ virada }: { virada?: boolean }) {
         })
       }
 
-      const mm = gsap.matchMedia()
-      mm.add('(min-width: 1024px)', () => {
-        const reduzido = window.matchMedia(MQ.reduce).matches
-        lista.setAttribute('data-ativa', '')
-        // Limpa o translate inline do HTML estático: o GSAP passa a controlar por yPercent.
-        colunas.forEach((c) => (c.style.transform = ''))
-        rolar(0, false)
-        marcar(0)
+      // 14/12, rodada 14: linha do tempo. Uma medida só manda em tudo: o meio da tela comparado aos centros
+      // dos marcadores (guardados no refresh). O trecho azul da linha e o ponto vão do 1º ao último
+      // marcador; o card ativo é o último marcador que o meio da tela já passou (então o ponto
+      // passa exatamente por cima do marcador na hora em que o card dele acende).
+      const trilho = el.querySelector<HTMLElement>('[data-trilho]')!
+      const linha = el.querySelector<HTMLElement>('[data-linha]')!
+      const cheia = el.querySelector<HTMLElement>('[data-linha-cheia]')!
+      const ponto = el.querySelector<HTMLElement>('[data-ponto]')!
+      const marcadores = blocos.map((b) => b.querySelector<HTMLElement>('[data-marcador]')!)
 
-        let pos: { topo: number; fim: number }[] = []
-        let meio = 0
-        let atual = 0
-        const medir = () => {
-          const y = window.scrollY
-          meio = window.innerHeight / 2
-          pos = blocos.map((b) => {
-            const r = b.getBoundingClientRect()
-            return { topo: r.top + y, fim: r.bottom + y }
-          })
-        }
-        const st = ScrollTrigger.create({
-          trigger: lista,
-          start: 'top bottom',
-          end: 'bottom top',
-          onRefresh: medir,
-          onUpdate: (self) => {
-            const c = self.scroll() + meio
+      const mm = gsap.matchMedia()
+      // `sempre`: o GSAP só chama a função se alguma condição for verdadeira (mobile sem redução).
+      mm.add(
+        { sempre: '(min-width: 0px)', desk: '(min-width: 1024px)', reduzido: MQ.reduce },
+        (ctx) => {
+          const { desk, reduzido } = ctx.conditions as { desk: boolean; reduzido: boolean }
+          if (desk) {
+            lista.setAttribute('data-ativa', '')
+            // Limpa o translate inline do HTML estático: o GSAP passa a controlar por yPercent.
+            colunas.forEach((c) => (c.style.transform = ''))
+            rolar(0, false)
+          }
+          marcar(0)
+          ponto.hidden = reduzido
+
+          let centros: number[] = []
+          let meio = 0
+          let alto = 0
+          let atual = 0
+          const medir = () => {
+            const y = window.scrollY
+            meio = window.innerHeight / 2
+            centros = marcadores.map((m) => {
+              const r = m.getBoundingClientRect()
+              return r.top + r.height / 2 + y
+            })
+            const topo = trilho.getBoundingClientRect().top + y
+            alto = centros[N - 1] - centros[0]
+            // A linha vai do centro do 1º marcador ao centro do último.
+            linha.style.top = `${centros[0] - topo}px`
+            linha.style.bottom = 'auto'
+            linha.style.height = `${alto}px`
+            gsap.set(ponto, { top: centros[0] - topo - 5 })
+          }
+          const atualizar = (rolagem: number) => {
+            const c = rolagem + meio
+            if (!reduzido) {
+              const p = gsap.utils.clamp(0, 1, alto ? (c - centros[0]) / alto : 0)
+              gsap.set(cheia, { scaleY: p })
+              gsap.set(ponto, { y: p * alto })
+            }
             let n = 0
-            let menor = Infinity
-            pos.forEach((p, i) => {
-              const d = Math.abs((p.topo + p.fim) / 2 - c)
-              if (d < menor) {
-                menor = d
-                n = i
-              }
+            centros.forEach((y, i) => {
+              if (y <= c) n = i
             })
             if (n !== atual) {
               atual = n
               marcar(n)
-              rolar(n, !reduzido)
+              if (desk) rolar(n, !reduzido)
               setAtivo(n)
             }
-          },
-        })
-        medir()
-        return () => {
-          st.kill()
-          lista.removeAttribute('data-ativa')
-          blocos.forEach((b) => b.removeAttribute('data-ativo'))
-        }
-      })
-
-      // Teste de 14/12: ponto azul que desce pela linha acompanhando a rolagem (scrub) e, no
-      // desktop, o ano contornado ao fundo em paralaxe. Com movimento reduzido nada disso roda:
-      // a linha fica parada, sem ponto, e o ano contornado fica no lugar.
-      const linha = el.querySelector<HTMLElement>('[data-linha]')!
-      const ponto = el.querySelector<HTMLElement>('[data-ponto]')!
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        ponto.hidden = false
-        gsap.fromTo(
-          ponto,
-          { y: 0 },
-          {
-            y: () => linha.offsetHeight,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: linha,
-              start: 'top center',
-              end: 'bottom center',
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          },
-        )
-        return () => {
-          ponto.hidden = true
-        }
-      })
-      mm.add(MQ.desktop, () => {
-        gsap.fromTo(
-          '[data-ano-fundo]',
-          { yPercent: 10 },
-          {
-            yPercent: -10,
-            ease: 'none',
-            scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true },
-          },
-        )
-      })
+          }
+          const st = ScrollTrigger.create({
+            trigger: trilho,
+            start: 'top bottom',
+            end: 'bottom top',
+            onRefresh: medir,
+            onUpdate: (self) => atualizar(self.scroll()),
+          })
+          medir()
+          atualizar(window.scrollY)
+          return () => {
+            st.kill()
+            lista.removeAttribute('data-ativa')
+            blocos.forEach((b) => b.removeAttribute('data-ativo'))
+            ponto.hidden = true
+            gsap.set([cheia, ponto], { clearProps: 'transform' })
+            linha.style.cssText = ''
+          }
+        },
+      )
       return () => mm.revert()
     },
     { scope: raiz },
@@ -245,17 +236,8 @@ export function Experiencia({ virada }: { virada?: boolean }) {
       aria-labelledby="experiencia-titulo"
     >
       <div className="grid grid-cols-12 gap-x-4 md:gap-x-6">
-        {/* Coluna presa (desktop). `isolate`: o ano contornado (-z-10) fica atrás do texto. */}
-        <div className="relative isolate col-span-12 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
-          {/* Teste de 14/12: o ano atual gigante, só contorno, atrás do bloco; paralaxe leve no
-              desktop. Sem ele no mobile. */}
-          <span
-            data-ano-fundo
-            aria-hidden
-            className="ano-contorno pointer-events-none absolute top-8 -left-[0.03em] -z-10 hidden font-display text-[min(22vw,22rem)] leading-none font-extrabold tabular-nums select-none [font-stretch:62%] lg:block"
-          >
-            {ANO_FUNDO}
-          </span>
+        {/* Coluna presa (desktop) */}
+        <div className="col-span-12 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
           <SectionLabel rotulo={experiencia.rotulo} />
           {/* Rodada 12: headline no lugar do H2 "Trajetória" (o rótulo fica) e a subheadline. A
               headline pode ocupar a coluna 6 (o vão antes dos blocos) para ficar em menos linhas. */}
@@ -280,89 +262,90 @@ export function Experiencia({ virada }: { virada?: boolean }) {
         </div>
 
         <div className="col-span-12 lg:col-span-6 lg:col-start-7">
-          {/* Cards (14/12). No mobile, 28px da subheadline até o topo dos dígitos do 1º ano. */}
-          <ol
-            data-trajetoria
-            className="relative mt-[calc(28px-0.135*clamp(4.5rem,24vw,8rem))] flex flex-col gap-14 lg:mt-0 lg:gap-0 lg:pt-[12vh] lg:pb-[24vh]"
-          >
-            {/* Linha que liga os cards e o ponto que desce com a rolagem (escondido sem JS e
-                com movimento reduzido). */}
+          {/* Trilho (14/12, rodada 14): linha + trecho azul + ponto ficam fora do <ol> (só <li> dentro). A
+              linha passa pelo centro dos marcadores (x = 5px); o JS a corta do 1º ao último. */}
+          <div data-trilho className="relative mt-7 lg:mt-0 lg:pt-[12vh]">
             <span
               data-linha
               aria-hidden
-              className="absolute top-0 bottom-0 left-[7px] w-px bg-[#D5DAE1] lg:top-[12vh] lg:bottom-[24vh] lg:left-[11px]"
+              className="absolute top-0 bottom-0 left-[4.5px] w-px overflow-clip bg-[#D5DAE1]"
             >
               <span
-                data-ponto
-                hidden
-                className="absolute top-0 left-1/2 -mt-[4.5px] -ml-[4.5px] size-[9px] rounded-full bg-azul shadow-[0_0_0_4px_var(--t-fundo)]"
+                data-linha-cheia
+                className="absolute inset-0 origin-top scale-y-0 bg-azul motion-reduce:hidden"
               />
             </span>
-            {BLOCOS.map((x) => (
-              <li
-                key={x.cargo}
-                data-bloco
-                className="relative pl-8 lg:flex lg:min-h-[62vh] lg:flex-col lg:justify-center lg:pl-12"
-              >
-                {/* Mobile: o ano do bloco */}
-                <div
-                  aria-hidden
-                  className="mb-5 font-display text-[clamp(4.5rem,24vw,8rem)] font-extrabold [font-stretch:62%] tabular-nums lg:hidden"
-                >
-                  <Ano valor={x.ano} className="ano-cheio" />
-                </div>
-                <div className="cartao-trajetoria rounded-2xl border border-[#E3E6EB] bg-branco p-7 md:p-8">
-                  <p className="text-xs font-semibold tracking-[0.12em] text-azul uppercase tabular-nums">
-                    {x.ano} · {x.tipo}
-                  </p>
-                  {/* Mobile: o período, se diz mais que o ano do rótulo. */}
-                  {x.periodo !== x.ano && (
-                    <p className="mt-3 text-sm text-texto-2 lg:hidden">{x.periodo}</p>
-                  )}
-                  <h3 className="mt-3 text-2xl leading-tight font-semibold lg:text-[1.75rem]">
-                    {x.cargo}
-                  </h3>
-                  <p className="mt-2 flex flex-wrap items-center gap-3 text-texto-2">
-                    <span>
-                      {x.onde}
-                      <span className="sr-only">, {x.periodo}</span>
-                    </span>
-                    {x.atual && (
-                      <span className="inline-flex h-6 items-center rounded-full bg-azul px-2.5 text-xs font-medium text-branco">
-                        {experiencia.atual}
-                      </span>
+            {/* Gap fixo entre os cards, de borda a borda: 32px no mobile, 48px no desktop. */}
+            <ol data-trajetoria className="flex flex-col gap-8 lg:gap-12">
+              {BLOCOS.map((x) => (
+                <li key={x.cargo} data-bloco className="relative pl-8 lg:pl-12">
+                  {/* Marcador fixo na linha, na altura do rótulo do card. */}
+                  <span
+                    data-marcador
+                    aria-hidden
+                    className="marcador-trajetoria absolute top-[31px] left-0 size-[10px] rounded-full md:top-[35px]"
+                  />
+                  <div className="cartao-trajetoria rounded-2xl border border-[#E3E6EB] bg-branco p-7 md:p-8">
+                    <p className="text-xs font-semibold tracking-[0.12em] text-azul uppercase tabular-nums">
+                      {x.ano} · {x.tipo}
+                    </p>
+                    {/* Mobile: o período, se diz mais que o ano do rótulo. */}
+                    {x.periodo !== x.ano && (
+                      <p className="mt-3 text-sm text-texto-2 lg:hidden">{x.periodo}</p>
                     )}
-                  </p>
-                  {x.texto && <p className="mt-5 max-w-[56ch] text-chumbo">{x.texto}</p>}
-                  {x.chips.length > 0 && (
-                    <ul className="mt-5 flex flex-wrap gap-2">
-                      {x.chips.map((c) => (
-                        <li
-                          key={c}
-                          className="inline-flex h-[30px] items-center rounded-lg bg-azul-100 px-2.5 text-xs font-medium text-azul-700"
-                        >
-                          {c}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {x.formacao && (
-                    <a
-                      href={CV}
-                      download="mario-otavio-cv-2026.pdf"
-                      className="mt-6 inline-flex min-h-11 items-center gap-2 font-medium text-azul-700 underline decoration-azul-200 underline-offset-4 hover:decoration-azul-700"
-                    >
-                      <Download aria-hidden className="size-4" />
-                      {experiencia.cv}
-                    </a>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
+                    <h3 className="mt-3 text-2xl leading-tight font-semibold lg:text-[1.75rem]">
+                      {x.cargo}
+                    </h3>
+                    <p className="mt-2 flex flex-wrap items-center gap-3 text-texto-2">
+                      <span>
+                        {x.onde}
+                        <span className="sr-only">, {x.periodo}</span>
+                      </span>
+                      {x.atual && (
+                        <span className="inline-flex h-6 items-center rounded-full bg-azul px-2.5 text-xs font-medium text-branco">
+                          {experiencia.atual}
+                        </span>
+                      )}
+                    </p>
+                    {x.texto && <p className="mt-5 max-w-[56ch] text-chumbo">{x.texto}</p>}
+                    {x.chips.length > 0 && (
+                      <ul className="mt-5 flex flex-wrap gap-2">
+                        {x.chips.map((c) => (
+                          <li
+                            key={c}
+                            className="inline-flex h-[30px] items-center rounded-lg bg-azul-100 px-2.5 text-xs font-medium text-azul-700"
+                          >
+                            {c}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {x.formacao && (
+                      <a
+                        href={CV}
+                        download="mario-otavio-cv-2026.pdf"
+                        className="mt-6 inline-flex min-h-11 items-center gap-2 font-medium text-azul-700 underline decoration-azul-200 underline-offset-4 hover:decoration-azul-700"
+                      >
+                        <Download aria-hidden className="size-4" />
+                        {experiencia.cv}
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {/* Ponto que desce com a rolagem, em cima da linha (escondido sem JS e com movimento
+                reduzido). Fica por cima dos marcadores. */}
+            <span
+              data-ponto
+              aria-hidden
+              hidden
+              className="pointer-events-none absolute top-0 left-0 z-10 size-[10px] rounded-full bg-azul"
+            />
+          </div>
           {/* Rodada 12: certificações e cursos no fim, depois da conclusão do bacharelado. Mesmo
               recuo dos cards (fora da lista: não entram na conta do card ativo nem na linha). */}
-          <div data-certificacoes className="entra-y mt-14 pl-8 lg:mt-4 lg:pl-12">
+          <div data-certificacoes className="entra-y mt-12 pl-8 lg:mt-16 lg:pl-12">
             <h3 className="text-xl leading-tight font-semibold">
               {experiencia.certificacoesTitulo}
             </h3>
