@@ -254,7 +254,7 @@ export const experiencia = {
       tipo: 'Trabalho',
       periodo: 'mar/2025 — atual',
       onde: 'Prime2B',
-      cargo: 'Web Designer & Desenvolvedor Front-End',
+      cargo: 'Web Designer',
       texto:
         'Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Criação e orquestração de agentes de IA de desenvolvimento, conectados a APIs internas, e prototipação rápida com IA (Cursor, Lovable e Bolt).',
       atual: true,

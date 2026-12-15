@@ -48,7 +48,8 @@ export const tecnologias: Tecnologia[] = [
 
   // Design
   { nome: 'Figma', area: 'Design', experiencias: ['Prime2B'] },
-  { nome: 'Design system', area: 'Design', experiencias: ['Prime2B'] },
+  // Rodada 23: sem a experiência Prime2B (a tag saiu do card da Trajetória).
+  { nome: 'Design system', area: 'Design' },
   { nome: 'Framer', area: 'Design' },
 
   // IA

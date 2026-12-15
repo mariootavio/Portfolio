@@ -886,16 +886,10 @@ html[data-boot] header [data-logo] {
   }
 }
 
-/* CTA final (rodada 6): posição dos assets no mobile e no desktop (listas em FechamentoFundo). */
-.asset-pos {
-  left: var(--xm);
-  top: var(--ym);
-}
-@media (min-width: 768px) {
-  .asset-pos {
-    left: var(--xd);
-    top: var(--yd);
-  }
+/* CTA final (rodada 23): os itens da fase preta são posicionados por JS (espalharAssets); até lá,
+   e se não couberem, ficam fora do layout. */
+.asset-solto:not([data-posto]) {
+  display: none;
 }
 
 /* Roda do hero (rodada 11): todos os cards em preto e branco, mesma opacidade, sem escala nem

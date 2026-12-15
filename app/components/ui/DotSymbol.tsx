@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '~/lib/gsap'
 import { desligarLoop, ligarLoop } from '~/lib/loop'
-import { seguirPonteiro } from '~/lib/ponteiro'
 import { amostrar } from './formasPontos'
 
 /**
@@ -20,22 +19,10 @@ import { amostrar } from './formasPontos'
  * - trocar a frente só muda os alvos (não recria canvas nem pontos). Nada passa pelo React.
  * Movimento reduzido: sem loop; a forma ativa é desenhada uma vez a cada troca.
  *
- * Também no banner azul do CTA final (rodada 21): pontos brancos a 35% (`cor`, `alfa`), que
- * acendem e crescem perto do cursor (`brilho`) em vez de serem empurrados, e forma `-1` (vazia)
- * até o azul cobrir a tela; aí os pontos se montam como na troca de frente.
+ * Também no banner azul do CTA final (rodadas 21 e 23): pontos brancos (`cor`, `alfa`), mouse
+ * vindo do palco (`alvo`; os pontos são empurrados igual aqui) e forma `-1` (vazia) até o azul
+ * cobrir a tela; aí os pontos se montam como na troca de frente.
  */
-
-/** Rodada 21 (banner azul do CTA): os pontos acendem e crescem perto do cursor, como a grade
- *  `PontosMouse` (no lugar de serem empurrados). */
-export type BrilhoPontos = {
-  /** Recebe o mouse (o bloco do símbolo pode estar sob uma camada sem clique). */
-  alvo: React.RefObject<HTMLElement | null>
-  raio: number
-  /** Opacidade máxima perto do cursor. */
-  aceso: number
-  /** Tamanho máximo (× o tamanho em repouso). */
-  escala: number
-}
 
 type Props = {
   /** Forma ativa (índice de `formasPontos`); negativa = nenhuma (os pontos somem). */
@@ -48,7 +35,9 @@ type Props = {
   /** Cor e opacidade dos pontos em repouso (padrão: azul a 100%). */
   cor?: string
   alfa?: number
-  brilho?: BrilhoPontos
+  /** Quem recebe o mouse (padrão: o próprio bloco). No banner do CTA o bloco fica sob uma camada
+   *  sem clique: o palco escuta e as coordenadas vão para o canvas. */
+  alvo?: React.RefObject<HTMLElement | null>
   className?: string
   style?: React.CSSProperties
 }
@@ -56,8 +45,6 @@ type Props = {
 const FORMAS_SERVICOS = [0, 1, 2, 3] as const
 
 const AZUL = '#2b59ff'
-/** Suavização do ponteiro por quadro (a mesma da grade `PontosMouse`). */
-const PONTEIRO_K = 0.16
 const MARGEM = 48
 const RAIO_MOUSE = 70
 const ESCALONA = 120 // ms entre o primeiro e o último ponto a sair
@@ -89,7 +76,7 @@ export function DotSymbol({
   formas = FORMAS_SERVICOS,
   cor = AZUL,
   alfa = 1,
-  brilho,
+  alvo,
   className,
   style,
 }: Props) {
@@ -130,19 +117,6 @@ export function DotSymbol({
 
     const px = (v: number) => Math.round(v * dpr) / dpr
 
-    // Modo brilho: ponteiro suavizado (coordenadas do canvas); o movimento acorda o loop.
-    const alvoBrilho = brilho?.alvo.current
-    const ponteiro =
-      brilho && alvoBrilho && !reduz
-        ? seguirPonteiro(alvoBrilho, { referencia: cv, soMouse: true, aoMover: () => acordar() })
-        : null
-    /** Brilho (0–1) de um ponto: queda suave (1 − d²/R²)², a mesma da grade do banner. */
-    const luz = (p: Ponto) => {
-      if (!ponteiro || !brilho || ponteiro.forca < 0.005) return 0
-      const d2 = ((p.x - ponteiro.x) ** 2 + (p.y - ponteiro.y) ** 2) / brilho.raio ** 2
-      return d2 >= 1 ? 0 : (1 - d2) ** 2 * ponteiro.forca
-    }
-
     const desenhar = () => {
       cx.clearRect(0, 0, L, L)
       cx.fillStyle = cor
@@ -150,24 +124,19 @@ export function DotSymbol({
       const meio = sz / 2
       cx.globalAlpha = alfa
       cx.beginPath()
-      for (const p of pts)
-        if (p.al >= 1 && luz(p) < 0.02) cx.rect(px(p.x - meio), px(p.y - meio), sz, sz)
+      for (const p of pts) if (p.al >= 1) cx.rect(px(p.x - meio), px(p.y - meio), sz, sz)
       cx.fill()
       for (const p of pts) {
-        if (p.al < 0.01) continue
-        const g = luz(p)
-        if (p.al >= 1 && g < 0.02) continue
-        const a = brilho ? alfa + (brilho.aceso - alfa) * g : alfa
-        const s = brilho ? sz * (1 + (brilho.escala - 1) * g) : sz
-        cx.globalAlpha = p.al * a
-        cx.fillRect(px(p.x - s / 2), px(p.y - s / 2), s, s)
+        if (p.al >= 1 || p.al < 0.01) continue
+        cx.globalAlpha = p.al * alfa
+        cx.fillRect(px(p.x - meio), px(p.y - meio), sz, sz)
       }
       cx.globalAlpha = 1
     }
 
     const quadro = () => {
       const agora = performance.now()
-      let mexendo = ponteiro ? ponteiro.passo(PONTEIRO_K) : false
+      let mexendo = false
       for (const p of pts) {
         if (agora >= p.ini) {
           p.vx = p.vx * 0.68 + (p.tx - p.x) * 0.18
@@ -316,18 +285,26 @@ export function DotSymbol({
     const onMove = (e: PointerEvent) => {
       if (reduz || e.pointerType !== 'mouse') return
       const r = cv.getBoundingClientRect()
-      mx = e.clientX - r.left
-      my = e.clientY - r.top
+      const x = e.clientX - r.left
+      const y = e.clientY - r.top
+      // Com um alvo maior que o bloco (o palco do CTA), só conta o mouse sobre o canvas.
+      if (x < 0 || y < 0 || x > r.width || y > r.height) {
+        if (dentro) onLeave()
+        return
+      }
+      mx = x
+      my = y
       dentro = true
       sujo = true
       acordar()
     }
-    const onLeave = () => {
+    function onLeave() {
       dentro = false
       mx = my = -1e3
     }
-    bl.addEventListener('pointermove', onMove)
-    bl.addEventListener('pointerleave', onLeave)
+    const ouvinte = alvo?.current ?? bl
+    ouvinte.addEventListener('pointermove', onMove)
+    ouvinte.addEventListener('pointerleave', onLeave)
 
     // Remede (com espera de 150ms) quando o bloco ou a seção mudam de tamanho.
     let espera = 0
@@ -346,12 +323,11 @@ export function DotSymbol({
       clearTimeout(espera)
       io.disconnect()
       ro.disconnect()
-      ponteiro?.parar()
-      bl.removeEventListener('pointermove', onMove)
-      bl.removeEventListener('pointerleave', onLeave)
+      ouvinte.removeEventListener('pointermove', onMove)
+      ouvinte.removeEventListener('pointerleave', onLeave)
       mostrarRef.current = () => {}
     }
-  }, [secao, formas, cor, alfa, brilho])
+  }, [secao, formas, cor, alfa, alvo])
 
   return (
     <div ref={bloco} aria-hidden className={className} style={style}>

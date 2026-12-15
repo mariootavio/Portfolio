@@ -155,7 +155,7 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
      Primeiro contato com o dia a dia de uma equipe de desenvolvimento, trabalhando com PHP, Laravel, MySQL e WordPress.
   3. `2024 — fev/2025` · **Desenvolvedor Web (WordPress)** · MW Online
      Sites institucionais e landing pages em WordPress e Elementor, com customizações em HTML, CSS e PHP, SEO on-page, performance, hospedagem, DNS, SSL e segurança básica.
-  4. `mar/2025 — atual` · **Web Designer & Desenvolvedor Front-End** · Prime2B (selo `Atual`)
+  4. `mar/2025 — atual` · **Web Designer** · Prime2B (selo `Atual`)
      Wireframes, protótipos e design systems no Figma. Interfaces responsivas em HTML, CSS, JavaScript, TypeScript, React e GSAP. Criação e orquestração de agentes de IA de desenvolvimento, conectados a APIs internas, e prototipação rápida com IA (Cursor, Lovable e Bolt).
   5. `2026` · **Conclusão do Bacharelado** · UNIRP — Centro Universitário de São José do Rio Preto
      Conclusão da graduação em Ciência da Computação. Quatro anos de base em computação que hoje sustentam cada projeto, do design ao código.
