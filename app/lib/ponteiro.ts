@@ -1,6 +1,6 @@
 /**
  * Ponteiro suavizado (rodada 19): a lógica do mouse do campo de pontos do hero (`DitherField`),
- * agora compartilhada com o fundo do CTA final (`PontosMouse` e `ObjetosCta`).
+ * agora compartilhada com o fundo do CTA final (`PontosMouse` e os símbolos `DotSymbol` do banner azul).
  * - `alvo` recebe os eventos; as coordenadas são em px CSS a partir do canto de `referencia`
  *   (padrão: o próprio alvo).
  * - `passo(k)` aproxima a posição do mouse (fração `k` por quadro; a primeira entrada encaixa

@@ -1,9 +1,11 @@
 /**
- * Formas dos símbolos de pontos (DotSymbol de #servicos e de #perguntas, e as imagens estáticas do
- * CTA final). 0–3: frentes de "O que eu faço" (`</>`, janela + cursor, grafo, velocímetro); 4–6
+ * Formas dos símbolos de pontos (DotSymbol de #servicos, de #perguntas e do banner azul do CTA
+ * final). 0–3: frentes de "O que eu faço" (`</>`, janela + cursor, grafo, velocímetro); 4–6
  * (rodada 9, FAQ): "?", três pontos e balão de fala; 7–8 (rodada 11, O que eu faço com 5 frentes):
  * navegador (barra com 3 pontos e blocos de conteúdo) e, desde a rodada 12, wireframe de tela com
- * seleção pontilhada, 4 alças e cursor de seta (UX/UI; antes era a caneta de vetor).
+ * seleção pontilhada, 4 alças e cursor de seta (UX/UI; antes era a caneta de vetor); 9–10
+ * (rodada 21, banner azul do CTA final): dev (`</>` com linhas de código) e tela (navegador com
+ * destaque e 3 cards), diferentes dos de "O que eu faço".
  * Separado do componente para o fast refresh (arquivo de componente só exporta componentes).
  */
 const LADO = 400 // canvas de rascunho das formas
@@ -170,6 +172,48 @@ function desenharForma(g: CanvasRenderingContext2D, i: number) {
     seta()
     g.fill()
     g.stroke()
+  } else if (i === 9) {
+    // Dev (rodada 21, banner azul do CTA): faixa larga e baixa (~2,2:1), para caber entre o header
+    // e o título: `</>` à esquerda e 3 linhas de código à direita (um trecho de código, não só a
+    // tag do 0).
+    g.lineWidth = 7 * u
+    g.beginPath()
+    g.moveTo(20 * u, 34 * u)
+    g.lineTo(6 * u, 50 * u)
+    g.lineTo(20 * u, 66 * u)
+    g.moveTo(35 * u, 31 * u)
+    g.lineTo(27 * u, 69 * u)
+    g.moveTo(42 * u, 34 * u)
+    g.lineTo(56 * u, 50 * u)
+    g.lineTo(42 * u, 66 * u)
+    g.stroke()
+    g.lineWidth = 6 * u
+    g.beginPath()
+    g.moveTo(67 * u, 37 * u)
+    g.lineTo(94 * u, 37 * u)
+    g.moveTo(67 * u, 50 * u)
+    g.lineTo(86 * u, 50 * u)
+    g.moveTo(67 * u, 63 * u)
+    g.lineTo(78 * u, 63 * u)
+    g.stroke()
+  } else if (i === 10) {
+    // Tela (rodada 21, banner azul do CTA): navegador com barra e 3 bolinhas, bloco de destaque
+    // na largura toda e 3 cards embaixo (o 7 tem bloco à esquerda e linhas à direita).
+    g.lineWidth = 5 * u
+    g.beginPath()
+    g.roundRect(8 * u, 14 * u, 84 * u, 72 * u, 7 * u)
+    g.stroke()
+    g.beginPath()
+    g.moveTo(8 * u, 28 * u)
+    g.lineTo(92 * u, 28 * u)
+    g.stroke()
+    for (const x of [17, 25, 33]) {
+      g.beginPath()
+      g.arc(x * u, 21 * u, 3.2 * u, 0, Math.PI * 2)
+      g.fill()
+    }
+    g.fillRect(18 * u, 37 * u, 64 * u, 17 * u)
+    for (const x of [18, 41, 64]) g.fillRect(x * u, 61 * u, 18 * u, 16 * u)
   } else if (i === 6) {
     // Balão de fala com duas linhas de texto.
     g.lineWidth = 7 * u
@@ -244,25 +288,15 @@ export function amostrar(forma: number, n: number) {
   return out
 }
 
-/**
- * Símbolo de pontos como imagem estática (rodada 5: fundo do CTA final). Mesma amostragem das
- * formas do bloco de #servicos, desenhada uma vez num canvas e devolvida como data URL (PNG).
- */
-export function simboloDataURL(forma: number, cor: string, lado = 256, n = 22): string {
+/** Caixa da parte desenhada da forma, em fração do lado (0–1): onde os pontos de fato ficam. */
+export function caixaDaForma(forma: number, n = 40) {
   const pts = amostrar(forma, n)
-  const c = document.createElement('canvas')
-  c.width = c.height = lado
-  const g = c.getContext('2d')!
-  const passo = lado / n
-  const r = passo * 0.3
-  g.fillStyle = cor
-  g.beginPath()
-  for (const [x, y] of pts) {
-    const cx = (x + 0.5) * passo
-    const cy = (y + 0.5) * passo
-    g.moveTo(cx + r, cy)
-    g.arc(cx, cy, r, 0, Math.PI * 2)
+  const xs = pts.map((p) => p[0])
+  const ys = pts.map((p) => p[1])
+  return {
+    l: Math.min(...xs) / n,
+    t: Math.min(...ys) / n,
+    r: (Math.max(...xs) + 1) / n,
+    b: (Math.max(...ys) + 1) / n,
   }
-  g.fill()
-  return c.toDataURL('image/png')
 }

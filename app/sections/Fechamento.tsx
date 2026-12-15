@@ -1,6 +1,7 @@
 import clsx from 'clsx'
-import { Fragment, lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Button } from '~/components/ui/Button'
+import { DotSymbol, type BrilhoPontos } from '~/components/ui/DotSymbol'
 import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
 import { PontosMouse } from '~/components/ui/PontosMouse'
 import { fechamento } from '~/content/copy'
@@ -10,58 +11,22 @@ import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
 import { registrarLoop } from '~/lib/loop'
 import { VIRADA } from '~/lib/viradas'
 import { FechamentoFundo } from './FechamentoFundo'
-
-/** Objetos 3D do banner (rodada 19): chunk próprio, só quando a seção chega perto da tela. */
-const ObjetosCta = lazy(() => import('~/components/three/ObjetosCta'))
+import { ocultarAssetsNoTexto, posicionarSimbolos, type PosSimbolo } from './fechamentoLayout'
 
 /** O fundo do banner só desenha com o banner visível (o GSAP o deixa `visibility: hidden` até o
  *  azul nascer). Sem pin (movimento reduzido) ele fica sempre visível. */
 const bannerVisivel = () =>
   document.querySelector<HTMLElement>('[data-banner-fundo]')?.style.visibility !== 'hidden'
 
-function temWebGL() {
-  try {
-    return !!document.createElement('canvas').getContext('webgl2')
-  } catch {
-    return false
-  }
-}
+/** Pontos dos símbolos do banner: brancos a 35%; perto do cursor, como a grade (rodada 21). */
+const SIMBOLO_COR = '#ffffff'
+const SIMBOLO_ALFA = 0.35
+/** Parte da timeline em que o azul já cobre a tela: os símbolos se montam a partir daí. */
+const CHEIO = 0.88
+/** Cada símbolo pré-amostra só a própria forma (array estável por forma). */
+const SO_A_FORMA: Record<number, readonly number[]> = { 9: [9], 10: [10] }
 
-/**
- * Carrega os objetos 3D quando a seção fica a 400px da tela (fora do bundle inicial). Decide
- * mobile (< 768px: 3 objetos, sem paralaxe) e movimento reduzido (1 quadro parado).
- */
-function useObjetos3D(raiz: React.RefObject<HTMLElement | null>) {
-  const [estado, setEstado] = useState<{ mobile: boolean; reduzido: boolean } | null>(null)
-  useEffect(() => {
-    const el = raiz.current
-    if (!el || !temWebGL()) return
-    const mq = window.matchMedia('(max-width: 767.98px)')
-    const reduz = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let perto = false
-    const atualizar = () => {
-      if (perto) setEstado({ mobile: mq.matches, reduzido: reduz.matches })
-    }
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return
-        perto = true
-        atualizar()
-        io.disconnect()
-      },
-      { rootMargin: '400px 0px' },
-    )
-    io.observe(el)
-    mq.addEventListener('change', atualizar)
-    reduz.addEventListener('change', atualizar)
-    return () => {
-      io.disconnect()
-      mq.removeEventListener('change', atualizar)
-      reduz.removeEventListener('change', atualizar)
-    }
-  }, [raiz])
-  return estado
-}
+const mesmaPosicao = (a: PosSimbolo[], b: PosSimbolo[]) => JSON.stringify(a) === JSON.stringify(b)
 
 /** Cada palavra em duas camadas: névoa embaixo e branco por cima (acende só com opacity). */
 function Palavras({ texto }: { texto: string }) {
@@ -95,12 +60,14 @@ const BOTAO_BRANCO = {
  * ~200% da tela (160% abaixo de 1024px), fundo preto, tudo num timeline com `scrub`:
  * 1. "Tem um projeto em mente?": as palavras acendem uma a uma (névoa → branco, por opacity);
  * 2. a frase 1 sobe e some; a frase 2 entra de baixo, já acendendo;
- * 3. um retângulo azul (raio 24) aparece atrás da frase e cresce até a tela inteira (clip-path
- *    inset com o raio indo a 0) e vira o banner: frase em branco, texto e o botão branco
- *    "Chamar no WhatsApp".
- * Fundo das frases (rodada 5, `FechamentoFundo`): os 4 símbolos de pontos, capas e pílulas em 3
- * profundidades com paralaxe e flutuação (loop único, `lib/loop.ts`). Fundo do banner (rodada 19):
- * pontos brancos que acendem em volta do mouse (`PontosMouse`) e objetos 3D em linhas (`ObjetosCta`).
+ * 3. o "_" (branco desde a rodada 21) pisca; o azul sobe da borda de baixo como um painel de cantos
+ *    de cima arredondados (clip-path inset, raio 48 → 0) até a tela inteira e vira o banner: frase
+ *    em branco, texto e o botão branco "Chamar no WhatsApp". Na fase preta não há destaque azul.
+ * Fundo das frases (rodada 5, `FechamentoFundo`): capas e pílulas espalhadas fora da área do texto,
+ * em 3 profundidades com paralaxe e flutuação (loop único, `lib/loop.ts`). Fundo do banner
+ * (rodadas 19 e 21): pontos brancos que acendem em volta do mouse (`PontosMouse`) e os símbolos de
+ * pontos dev e tela (`DotSymbol`, posição em `fechamentoLayout.ts`), que se montam quando o azul cobre
+ * a tela. Sem three.js nesta seção.
  * Só transform, opacity e clip-path. Movimento reduzido: sem pin, as duas frases e o banner um
  * embaixo do outro (classes `motion-safe:`/`motion-reduce:`), fundo parado.
  */
@@ -120,8 +87,44 @@ function relativo(el: HTMLElement, raiz: HTMLElement) {
 export function Fechamento({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
   const palco = useRef<HTMLDivElement>(null)
+  const banner = useRef<HTMLDivElement>(null)
   const conteudo = useRef<HTMLDivElement>(null)
-  const objetos = useObjetos3D(raiz)
+  // Símbolos do banner: posição (medida) e se o azul já cobre a tela (aí os pontos se montam).
+  const [simbolos, setSimbolos] = useState<PosSimbolo[]>([])
+  const [cheio, setCheio] = useState(false)
+  const cheioRef = useRef(false)
+  const [brilho] = useState<BrilhoPontos>(() => ({
+    alvo: palco,
+    raio: 170,
+    aceso: 0.9,
+    escala: 1.6,
+  }))
+
+  const marcarCheio = (v: boolean) => {
+    if (v === cheioRef.current) return
+    cheioRef.current = v
+    setCheio(v)
+  }
+  const posicionar = () => {
+    if (!banner.current || !conteudo.current) return
+    const nova = posicionarSimbolos(banner.current, conteudo.current)
+    setSimbolos((atual) => (mesmaPosicao(atual, nova) ? atual : nova))
+  }
+
+  // Movimento reduzido: sem pin nem timeline; banner sempre visível, símbolos já montados (parados).
+  useEffect(() => {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches || !palco.current) return
+    marcarCheio(true)
+    const frase = raiz.current?.querySelector('[data-frase]')
+    const ro = new ResizeObserver(() => {
+      posicionar()
+      if (palco.current && frase) ocultarAssetsNoTexto(palco.current, [frase], [0, 0, 0])
+    })
+    ro.observe(palco.current)
+    return () => ro.disconnect()
+    // posicionar e marcarCheio só usam refs e setters estáveis.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useGSAPOcioso(
     () => {
@@ -142,40 +145,39 @@ export function Fechamento({ virada }: { virada?: boolean }) {
           const palco = q('[data-palco]')[0] as HTMLElement
           const profs = q('[data-prof]') as HTMLElement[]
           const flutua = q('[data-flutua]') as HTMLElement[]
-          const simbolos = () => q('[data-simbolo]') as HTMLElement[]
           const assets = q('[data-asset]') as HTMLElement[]
-          // O brilho pode estar desligado (BRILHO_CTA, rodada 10): sem ele, o tween vai num objeto vazio.
-          const brilho = q('[data-brilho]')[0] ?? {}
+          const PARALAXE = [-40, -100, -160]
+          // A fuga começa em 56% da timeline: até lá cada profundidade sobe no máximo isto.
+          const SUBIDA = PARALAXE.map((v) => v * 0.56)
 
           // Geometria medida no refresh (offsets ignoram transforms; nada é lido por quadro).
           let W = 0
           let H = 0
-          let cur = { x: 0, y: 0, w: 0, h: 0 }
-          let fr = { x: 0, y: 0, w: 0, h: 0 }
           const medir = () => {
-            // No refresh (pin desfeito): retângulos reais, com o deslocamento da frase 2 zerado só
-            // durante a leitura. A frase usa o retângulo do texto (Range), não o da caixa do h2.
-            const yp = gsap.getProperty(f2, 'yPercent')
-            gsap.set(f2, { yPercent: 0 })
             const P = palco.getBoundingClientRect()
-            const C = cursor.getBoundingClientRect()
-            const faixa = document.createRange()
-            faixa.selectNodeContents(f2)
-            const F = faixa.getBoundingClientRect()
-            gsap.set(f2, { yPercent: yp })
             W = P.width
             H = P.height
-            cur = { x: C.left - P.left, y: C.top - P.top, w: C.width, h: C.height }
-            fr = { x: F.left - P.left, y: F.top - P.top, w: F.width, h: F.height }
+            // Símbolos do banner: o texto é medido na posição final (frase 2 e CTA sem o
+            // deslocamento de entrada, zerado só durante a leitura).
+            const yp = gsap.getProperty(f2, 'yPercent')
+            const yc = gsap.getProperty(cta[0], 'y')
+            gsap.set(f2, { yPercent: 0 })
+            gsap.set(cta, { y: 0 })
+            posicionar()
+            // Fase preta: itens que cairiam atrás das frases ficam fora neste tamanho de tela.
+            ocultarAssetsNoTexto(palco, [f1, f2], SUBIDA)
+            gsap.set(f2, { yPercent: yp })
+            gsap.set(cta, { y: yc })
           }
           medir()
-          // Recorte do azul em números (4 insets + raio), escrito no onUpdate: interpolar o texto do
-          // clip-path desalinhava os números (o navegador normaliza a string e o raio virava inset).
-          const g = { t: 0, r: 0, b: 0, l: 0, raio: 0 }
+          // Recorte do azul (rodada 21): sobe da borda de baixo como um painel de cantos de cima
+          // arredondados (inset de cima de 100% → 0, raio 48 → 0). Antes nascia do "_" e esticava
+          // num retângulo atrás da frase (o destaque azul saiu da fase preta).
+          const g = { t: 0, raio: 48 }
           const aplicar = () => {
-            fundo.style.clipPath = `inset(${g.t.toFixed(1)}px ${g.r.toFixed(1)}px ${g.b.toFixed(1)}px ${g.l.toFixed(1)}px round ${g.raio.toFixed(1)}px)`
+            fundo.style.clipPath = `inset(${g.t.toFixed(1)}px 0px 0px 0px round ${g.raio.toFixed(1)}px ${g.raio.toFixed(1)}px 0px 0px)`
           }
-          // Cada asset foge para fora da tela, na direção oposta ao centro (onde está o cursor).
+          // Cada asset foge para fora da tela, na direção oposta ao centro (onde está o texto).
           const fuga = (el: HTMLElement, eixo: 'x' | 'y') => {
             const p = relativo(el, palco)
             const dx = p.x + p.w / 2 - W / 2
@@ -209,55 +211,28 @@ export function Fechamento({ virada }: { virada?: boolean }) {
             .to(f1, { yPercent: -60, autoAlpha: 0, duration: 0.12, ease: 'power1.in' }, 0.28)
             .to(f2, { yPercent: 0, autoAlpha: 1, duration: 0.12, ease: 'power1.out' }, 0.39)
             .to(acende2, { opacity: 1, duration: 0.04, stagger: 0.04 }, 0.42)
-            // O "_" pisca 2 vezes quando a frase acende.
+            // O "_" (branco) pisca 2 vezes quando a frase acende e fica.
             .to(
               cursor,
               { opacity: 0, duration: 0.008, repeat: 3, yoyo: true, repeatDelay: 0.012 },
               0.5,
             )
-            // O azul nasce exatamente sobre o "_" (o "_" some por baixo dele)…
+            // O azul sobe da borda de baixo até cobrir a tela (raio 48 → 0).
             .set(fundo, { autoAlpha: 1 }, 0.56)
-            .set(cursor, { opacity: 0 }, 0.561)
-            // 1) estica na horizontal até a largura da frase (25% do trecho);
             .fromTo(
               g,
+              { t: () => H, raio: 48 },
               {
-                t: () => cur.y,
-                r: () => W - cur.x - cur.w,
-                b: () => H - cur.y - cur.h,
-                l: () => cur.x,
-                raio: 2,
-              },
-              {
-                t: () => cur.y,
-                r: () => W - fr.x - fr.w,
-                b: () => H - cur.y - cur.h,
-                l: () => fr.x,
-                raio: 8,
-                duration: 0.08,
+                t: 0,
+                raio: 0,
+                duration: 0.32,
                 ease: 'power2.inOut',
                 immediateRender: false,
                 onUpdate: aplicar,
               },
               0.56,
             )
-            // 2) cresce em todas as direções até cobrir a tela (raio 8 → 0).
-            .to(
-              g,
-              {
-                t: 0,
-                r: 0,
-                b: 0,
-                l: 0,
-                raio: 0,
-                duration: 0.24,
-                ease: 'power2.inOut',
-                onUpdate: aplicar,
-              },
-              0.64,
-            )
-            .to(brilho, { scale: 2.6, duration: 0.24, ease: 'power2.inOut' }, 0.64)
-            // Os assets fogem do cursor para fora da tela e somem quando o azul começa a crescer.
+            // Os assets fogem para fora da tela quando o azul começa a subir.
             .to(
               assets,
               {
@@ -274,23 +249,19 @@ export function Fechamento({ virada }: { virada?: boolean }) {
             .to({}, { duration: 0.02 })
 
           // Paralaxe (pelo progresso do pin) e flutuação lenta num único callback do ticker,
-          // parado fora da tela: perto = mais rápido.
+          // parado fora da tela: perto = mais rápido. Também liga os símbolos do banner quando o
+          // azul cobre a tela (e desliga ao voltar).
           const st = tl.scrollTrigger!
           const setP = profs.map((el) => gsap.quickSetter(el, 'y', 'px') as (v: number) => void)
           const setF = flutua.map((el) => gsap.quickSetter(el, 'y', 'px') as (v: number) => void)
-          const PARALAXE = [-40, -100, -160]
           const PER = [9, 7.5, 6]
-          let setS: ((v: number) => void)[] = []
           const parar = registrarLoop(palco, (t) => {
             const p = st.progress
             for (let k = 0; k < setP.length; k++) {
               setP[k](PARALAXE[k] * p)
               setF[k](8 * Math.sin((t * Math.PI * 2) / PER[k] + k * 1.7))
             }
-            // Símbolos (±60px): entram depois, no ocioso; os setters são criados quando chegam.
-            if (setS.length < 4)
-              setS = simbolos().map((el) => gsap.quickSetter(el, 'y', 'px') as (v: number) => void)
-            for (let i = 0; i < setS.length; i++) setS[i]((i < 2 ? -60 : 60) * p)
+            marcarCheio(tl.progress() >= CHEIO)
           })
           return () => parar()
         },
@@ -326,28 +297,31 @@ export function Fechamento({ virada }: { virada?: boolean }) {
           </p>
         </div>
 
-        {/* Banner: o fundo azul cresce atrás da frase 2 e vira o CTA. */}
+        {/* Banner: o fundo azul sobe da borda de baixo e vira o CTA. */}
         <div className="relative grid place-items-center motion-safe:absolute motion-safe:inset-0 motion-reduce:py-24">
-          {/* Rodada 19: fundo em 2 camadas, as duas decorativas e sem clique: a grade de pontos que
-              reage ao mouse (canvas 2D) e os objetos 3D em linhas (lazy). O recorte do azul vale
-              para as duas. */}
+          {/* Rodada 21: fundo em 2 camadas, as duas decorativas e sem clique: a grade de pontos que
+              reage ao mouse (canvas 2D) e 2 símbolos de pontos (dev e tela, `DotSymbol`) na mesma
+              grade, que também acendem perto do cursor. O recorte do azul vale para as duas. */}
           <div
+            ref={banner}
             data-banner-fundo
             aria-hidden
             className="pointer-events-none absolute inset-0 overflow-clip bg-azul"
           >
             <PontosMouse alvo={palco} calma={conteudo} ligado={bannerVisivel} />
-            {objetos && (
-              <Suspense fallback={null}>
-                <ObjetosCta
-                  alvo={palco}
-                  ligado={bannerVisivel}
-                  calma={conteudo}
-                  mobile={objetos.mobile}
-                  reduzido={objetos.reduzido}
-                />
-              </Suspense>
-            )}
+            {simbolos.map((s) => (
+              <DotSymbol
+                key={s.forma}
+                ativo={cheio ? s.forma : -1}
+                formas={SO_A_FORMA[s.forma]}
+                secao={banner}
+                cor={SIMBOLO_COR}
+                alfa={SIMBOLO_ALFA}
+                brilho={brilho}
+                className="absolute"
+                style={{ left: s.x, top: s.y, width: s.s, height: s.s }}
+              />
+            ))}
           </div>
           <div
             ref={conteudo}
@@ -358,7 +332,7 @@ export function Fechamento({ virada }: { virada?: boolean }) {
               <span
                 data-cursor-cta
                 aria-hidden
-                className="ml-[0.04em] inline-block h-[0.12em] w-[0.42em] bg-azul align-baseline"
+                className="ml-[0.04em] inline-block h-[0.12em] w-[0.42em] bg-branco align-baseline"
               />
             </h2>
             {/* Rodada 9: frase, subtítulo e botão num bloco só, em fluxo: 28px (20px no mobile) entre o

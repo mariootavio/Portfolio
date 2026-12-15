@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '~/lib/gsap'
 import { desligarLoop, ligarLoop } from '~/lib/loop'
+import { seguirPonteiro } from '~/lib/ponteiro'
 import { amostrar } from './formasPontos'
 
 /**
@@ -18,22 +19,45 @@ import { amostrar } from './formasPontos'
  *   os que estão aparecendo ou sumindo;
  * - trocar a frente só muda os alvos (não recria canvas nem pontos). Nada passa pelo React.
  * Movimento reduzido: sem loop; a forma ativa é desenhada uma vez a cada troca.
+ *
+ * Também no banner azul do CTA final (rodada 21): pontos brancos a 35% (`cor`, `alfa`), que
+ * acendem e crescem perto do cursor (`brilho`) em vez de serem empurrados, e forma `-1` (vazia)
+ * até o azul cobrir a tela; aí os pontos se montam como na troca de frente.
  */
 
+/** Rodada 21 (banner azul do CTA): os pontos acendem e crescem perto do cursor, como a grade
+ *  `PontosMouse` (no lugar de serem empurrados). */
+export type BrilhoPontos = {
+  /** Recebe o mouse (o bloco do símbolo pode estar sob uma camada sem clique). */
+  alvo: React.RefObject<HTMLElement | null>
+  raio: number
+  /** Opacidade máxima perto do cursor. */
+  aceso: number
+  /** Tamanho máximo (× o tamanho em repouso). */
+  escala: number
+}
+
 type Props = {
-  /** Forma ativa (índice de `formasPontos`). */
+  /** Forma ativa (índice de `formasPontos`); negativa = nenhuma (os pontos somem). */
   ativo: number
   /** Seção dona da grade de pontos (origem do `background`). Sem ela (fundo liso, rodada 9: FAQ),
    *  os pontos usam a grade do próprio bloco. */
   secao?: React.RefObject<HTMLElement | null>
   /** Formas usadas (pré-amostradas no ocioso). Padrão: as 4 frentes de "O que eu faço". */
   formas?: readonly number[]
+  /** Cor e opacidade dos pontos em repouso (padrão: azul a 100%). */
+  cor?: string
+  alfa?: number
+  brilho?: BrilhoPontos
   className?: string
+  style?: React.CSSProperties
 }
 
 const FORMAS_SERVICOS = [0, 1, 2, 3] as const
 
 const AZUL = '#2b59ff'
+/** Suavização do ponteiro por quadro (a mesma da grade `PontosMouse`). */
+const PONTEIRO_K = 0.16
 const MARGEM = 48
 const RAIO_MOUSE = 70
 const ESCALONA = 120 // ms entre o primeiro e o último ponto a sair
@@ -59,7 +83,16 @@ const quandoOcioso = (fn: () => void) => {
   return () => clearTimeout(id)
 }
 
-export function DotSymbol({ ativo, secao, formas = FORMAS_SERVICOS, className }: Props) {
+export function DotSymbol({
+  ativo,
+  secao,
+  formas = FORMAS_SERVICOS,
+  cor = AZUL,
+  alfa = 1,
+  brilho,
+  className,
+  style,
+}: Props) {
   const bloco = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
   const ativoRef = useRef(ativo)
@@ -97,25 +130,44 @@ export function DotSymbol({ ativo, secao, formas = FORMAS_SERVICOS, className }:
 
     const px = (v: number) => Math.round(v * dpr) / dpr
 
+    // Modo brilho: ponteiro suavizado (coordenadas do canvas); o movimento acorda o loop.
+    const alvoBrilho = brilho?.alvo.current
+    const ponteiro =
+      brilho && alvoBrilho && !reduz
+        ? seguirPonteiro(alvoBrilho, { referencia: cv, soMouse: true, aoMover: () => acordar() })
+        : null
+    /** Brilho (0–1) de um ponto: queda suave (1 − d²/R²)², a mesma da grade do banner. */
+    const luz = (p: Ponto) => {
+      if (!ponteiro || !brilho || ponteiro.forca < 0.005) return 0
+      const d2 = ((p.x - ponteiro.x) ** 2 + (p.y - ponteiro.y) ** 2) / brilho.raio ** 2
+      return d2 >= 1 ? 0 : (1 - d2) ** 2 * ponteiro.forca
+    }
+
     const desenhar = () => {
       cx.clearRect(0, 0, L, L)
-      cx.fillStyle = AZUL
+      cx.fillStyle = cor
       const sz = Math.max(1, Math.round(G * 0.46 * dpr)) / dpr
       const meio = sz / 2
+      cx.globalAlpha = alfa
       cx.beginPath()
-      for (const p of pts) if (p.al >= 1) cx.rect(px(p.x - meio), px(p.y - meio), sz, sz)
+      for (const p of pts)
+        if (p.al >= 1 && luz(p) < 0.02) cx.rect(px(p.x - meio), px(p.y - meio), sz, sz)
       cx.fill()
       for (const p of pts) {
-        if (p.al >= 1 || p.al < 0.01) continue
-        cx.globalAlpha = p.al
-        cx.fillRect(px(p.x - meio), px(p.y - meio), sz, sz)
+        if (p.al < 0.01) continue
+        const g = luz(p)
+        if (p.al >= 1 && g < 0.02) continue
+        const a = brilho ? alfa + (brilho.aceso - alfa) * g : alfa
+        const s = brilho ? sz * (1 + (brilho.escala - 1) * g) : sz
+        cx.globalAlpha = p.al * a
+        cx.fillRect(px(p.x - s / 2), px(p.y - s / 2), s, s)
       }
       cx.globalAlpha = 1
     }
 
     const quadro = () => {
       const agora = performance.now()
-      let mexendo = false
+      let mexendo = ponteiro ? ponteiro.passo(PONTEIRO_K) : false
       for (const p of pts) {
         if (agora >= p.ini) {
           p.vx = p.vx * 0.68 + (p.tx - p.x) * 0.18
@@ -169,7 +221,8 @@ export function DotSymbol({ ativo, secao, formas = FORMAS_SERVICOS, className }:
       desligarLoop(quadro)
     }
 
-    const alvos = (i: number) => amostrar(i, n).map(([x, y]) => [ox + x * G, oy + y * G])
+    const alvos = (i: number) =>
+      i < 0 ? [] : amostrar(i, n).map(([x, y]) => [ox + x * G, oy + y * G])
 
     /** Troca a forma: só muda os alvos. `ja`: sem animação (resize, movimento reduzido). */
     const mostra = (i: number, ja = false) => {
@@ -178,7 +231,7 @@ export function DotSymbol({ ativo, secao, formas = FORMAS_SERVICOS, className }:
       const t = performance.now()
       const imediato = ja || reduz
       // Pontos novos nascem perto de um ponto da forma, apagados.
-      while (pts.length < a.length) {
+      while (a.length && pts.length < a.length) {
         const [x, y] = a[Math.floor(Math.random() * a.length)]
         pts.push({
           x: x + (Math.random() - 0.5) * G * 6,
@@ -249,7 +302,7 @@ export function DotSymbol({ ativo, secao, formas = FORMAS_SERVICOS, className }:
       cancelarOcioso()
       const tam = n
       cancelarOcioso = quandoOcioso(() => {
-        for (const i of formas) amostrar(i, tam)
+        for (const i of formas) if (i >= 0) amostrar(i, tam)
       })
     }
 
@@ -293,14 +346,15 @@ export function DotSymbol({ ativo, secao, formas = FORMAS_SERVICOS, className }:
       clearTimeout(espera)
       io.disconnect()
       ro.disconnect()
+      ponteiro?.parar()
       bl.removeEventListener('pointermove', onMove)
       bl.removeEventListener('pointerleave', onLeave)
       mostrarRef.current = () => {}
     }
-  }, [secao, formas])
+  }, [secao, formas, cor, alfa, brilho])
 
   return (
-    <div ref={bloco} aria-hidden className={className}>
+    <div ref={bloco} aria-hidden className={className} style={style}>
       <canvas ref={tela} className="pointer-events-none absolute -top-12 -left-12 block size-0" />
     </div>
   )

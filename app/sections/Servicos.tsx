@@ -181,7 +181,11 @@ export function Servicos({ virada }: { virada?: boolean }) {
         <SectionLabel rotulo={servicos.rotulo} />
 
         <div className="mt-4 mb-[clamp(40px,5vw,72px)] grid-cols-12 gap-6 lg:mt-6 lg:grid">
-          <h2 id="servicos-titulo" aria-label={servicos.h2} className="h2-secao lg:col-span-8 lg:self-start">
+          <h2
+            id="servicos-titulo"
+            aria-label={servicos.h2}
+            className="h2-secao lg:col-span-8 lg:self-start"
+          >
             {servicos.h2Linhas.map((l) => (
               <span key={l} aria-hidden className="block overflow-clip pb-[0.04em]">
                 <span data-linha-h2 className="block">

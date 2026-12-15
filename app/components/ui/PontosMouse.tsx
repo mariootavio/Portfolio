@@ -16,11 +16,14 @@ type Props = {
 
 const COR = '255,255,255'
 const REPOUSO = 0.12
-const ACESO = 0.7
-const RAIO = 140
-/** Raio do ponto (px CSS): em repouso igual ao `.fundo-pontos`; aceso, maior. */
+/** Rodada 21: destaque reforçado (antes 70%, raio 140 e 0,75 → 2px com queda quadrática). */
+const ACESO = 0.9
+const RAIO = 170
+/** Raio do ponto (px CSS): em repouso igual ao `.fundo-pontos`; aceso, 2,2×. */
 const R0 = 0.75
-const R1 = 2
+const R1 = R0 * 2.2
+/** Queda suave do brilho (1 → 0 do centro à borda, sem quina nas duas pontas). */
+const queda = (t: number) => (t >= 1 ? 0 : (1 - t * t) ** 2)
 /** Onda do toque: a cada 7s uma faixa diagonal de 90px cruza a tela em 2.6s. */
 const ONDA_CICLO = 7
 const ONDA_DURA = 2.6
@@ -31,9 +34,9 @@ const CALMA = 0.15
 
 /**
  * Grade de pontos que reage ao mouse (rodada 19), no fundo azul do CTA final. Mesma grade do
- * `.fundo-pontos` (pontos a cada 13px, 10px abaixo de 1024px), brancos a 12%; num raio de 140px
- * em volta do cursor eles crescem e vão a 70% (queda quadrática, a mesma do campo do hero, com o
- * ponteiro suavizado de `lib/ponteiro.ts`). Sem cursor (toque), uma onda leve passa de tempos em
+ * `.fundo-pontos` (pontos a cada 13px, 10px abaixo de 1024px), brancos a 12%; num raio de 170px
+ * em volta do cursor eles crescem até 2,2× e vão a 90% (rodada 21; queda suave, com o ponteiro
+ * suavizado de `lib/ponteiro.ts`, que também faz a entrada e a saída do brilho). Sem cursor (toque), uma onda leve passa de tempos em
  * tempos.
  * Leveza: a grade em repouso é desenhada uma vez num canvas fora da tela; a cada quadro só a
  * região que mudou é recomposta (a do brilho anterior + a do novo). O loop é o único do site
@@ -154,7 +157,7 @@ export function PontosMouse({ alvo, calma, ligado, className }: Props) {
             x += G
           ) {
             const d = Math.hypot(x - mx, y - my)
-            if (d < RAIO) acender(x, y, (1 - d / RAIO) ** 2 * forca)
+            if (d < RAIO) acender(x, y, queda(d / RAIO) * forca)
           }
         suja = [l, tp, r, b]
       }

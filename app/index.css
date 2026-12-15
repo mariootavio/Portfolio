@@ -888,18 +888,6 @@ html[data-boot] header [data-logo] {
   }
 }
 
-/* CTA final (rodada 5): brilho azul pulsando devagar atrás das frases (só transform). */
-@media (prefers-reduced-motion: no-preference) {
-  .brilho-pulsa {
-    animation: brilho-pulsa 5s ease-in-out infinite alternate;
-  }
-}
-@keyframes brilho-pulsa {
-  to {
-    transform: scale(1.08);
-  }
-}
-
 /* CTA final (rodada 6): posição dos assets no mobile e no desktop (listas em FechamentoFundo). */
 .asset-pos {
   left: var(--xm);
