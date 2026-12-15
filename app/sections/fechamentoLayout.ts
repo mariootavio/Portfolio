@@ -158,6 +158,19 @@ const MAX_MOBILE = 12
 const MAX_CAPAS_MOBILE = 5
 /** Candidatos sorteados por item. */
 const CANDIDATOS = 400
+/** Rodada 25: item atrás da caixa do título (ou da frase 2) fica no máximo com esta opacidade. */
+const OPACIDADE_ATRAS = 0.6
+
+/** Retângulo de `el` relativo a `ref`: texto (h2, p) pelo Range, o resto (a caixa) pela caixa. */
+function retangulo(el: Element, ref: DOMRect): Ret {
+  let b: DOMRect
+  if (el.matches('h2, p')) {
+    const faixa = document.createRange()
+    faixa.selectNodeContents(el)
+    b = faixa.getBoundingClientRect()
+  } else b = el.getBoundingClientRect()
+  return { l: b.left - ref.left, t: b.top - ref.top, r: b.right - ref.left, b: b.bottom - ref.top }
+}
 
 /**
  * Rodada 24: distribui os itens (`[data-asset]`, na ordem de `data-ordem`: capturas e pílulas
@@ -172,12 +185,18 @@ const CANDIDATOS = 400
  * As capturas escalam com a largura da tela (`--ec` no palco). O que não entra fica escondido (sem
  * `data-posto`: `display: none`). Posições por `left/top` em px; o giro e a escala ficam no
  * `transform` do próprio item (do React).
+ * Rodada 25 (teste da caixa com blur no título): `textos` pode vir vazio (nada reservado em volta
+ * das frases: os itens passam atrás delas). Os que ficam atrás de `atras` (a caixa do título e a
+ * frase 2, ao longo da subida) ganham opacidade de no máximo `OPACIDADE_ATRAS`; os outros ficam
+ * com a da profundidade (`data-opacidade`). A opacidade final vai em `data-op` e os índices de
+ * `atras` cruzados em `data-atras` (a timeline usa os dois).
  */
 export function espalharAssets(
   palco: HTMLElement,
   textos: Element[],
   subida: readonly number[],
   obstaculos: Element[] = [],
+  atras: Element[] = [],
 ) {
   const W = palco.clientWidth
   const H = palco.clientHeight
@@ -191,6 +210,7 @@ export function espalharAssets(
     areas.push({ l: b.left - P.left, t: b.top - P.top, r: b.right - P.left, b: b.bottom - P.top })
   }
   areas.push(zonaHeader(W, mobile ? 84 : 88))
+  const fundoDe = atras.map((el) => retangulo(el, P))
 
   // As capturas (maiores) entram primeiro, para não ficarem sem vaga; as pílulas preenchem os vãos.
   const capa = (el: HTMLElement) => (el.querySelector('picture') ? 0 : 1)
@@ -255,6 +275,15 @@ export function espalharAssets(
     }
     el.style.left = `${Math.round(melhor.x - w / 2)}px`
     el.style.top = `${Math.round(melhor.y - h / 2)}px`
+    const op = Number(el.dataset.opacidade ?? 1)
+    const caminho = { ...melhor.r, t: melhor.s.t }
+    // Atrás de quais (índices de `atras`); a timeline apaga o que está atrás da frase 2.
+    const quais = fundoDe.flatMap((a, i) => (cruza(caminho, a) ? [i] : []))
+    const final = quais.length ? Math.min(op, OPACIDADE_ATRAS) : op
+    el.style.opacity = String(final)
+    el.dataset.op = String(final)
+    if (quais.length) el.dataset.atras = quais.join(' ')
+    else delete el.dataset.atras
     postos.push({ r: melhor.r, s: melhor.s })
     if (!capa(el)) capas++
   }

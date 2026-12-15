@@ -26,15 +26,23 @@ const CHEIO = 0.88
 /** Cada símbolo pré-amostra só a própria forma (array estável por forma). */
 const SO_A_FORMA: Record<number, readonly number[]> = { 0: [0], 8: [8] }
 
+/**
+ * TESTE (rodada 25): o título "Tem um projeto em mente?" dentro de uma caixa com blur
+ * (`.titulo-vidro` em index.css), título em branco, e os itens da fase preta passando atrás dela
+ * (sem área reservada em volta das frases; os que ficam atrás vão a no máximo 0,6 de opacidade).
+ * `false` volta ao título solto da rodada 24 (névoa → branco e ~60px livres em volta das frases).
+ */
+const TITLE_GLASS = true
+
 const mesmaPosicao = (a: PosSimbolo[], b: PosSimbolo[]) => JSON.stringify(a) === JSON.stringify(b)
 
 /** Cada palavra em duas camadas: névoa embaixo e branco por cima (acende só com opacity). */
-function Palavras({ texto }: { texto: string }) {
+function Palavras({ texto, branco }: { texto: string; branco?: boolean }) {
   // O espaço fica fora do inline-block (dentro dele, colapsaria).
   return texto.split(' ').map((p, i, arr) => (
     <Fragment key={i}>
       <span className="relative inline-block">
-        <span className="text-nevoa motion-reduce:text-branco">{p}</span>
+        <span className={branco ? 'text-branco' : 'text-nevoa motion-reduce:text-branco'}>{p}</span>
         <span
           data-acende
           aria-hidden
@@ -112,11 +120,19 @@ export function Fechamento({ virada }: { virada?: boolean }) {
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches || !palco.current) return
     marcarCheio(true)
     const frase = raiz.current?.querySelector('[data-frase]')
-    // Sem pin, as frases ficam empilhadas: os itens vão em volta da frase 1, fora do banner.
+    const caixa = raiz.current?.querySelector('[data-saida1]')
+    // Sem pin, as frases ficam empilhadas: os itens vão em volta da frase 1 (com a caixa com blur,
+    // também atrás dela), fora do banner.
     const ro = new ResizeObserver(() => {
       posicionar()
-      if (palco.current && frase && banner.current)
-        espalharAssets(palco.current, [frase], [0, 0, 0], [banner.current])
+      if (palco.current && frase && caixa && banner.current)
+        espalharAssets(
+          palco.current,
+          TITLE_GLASS ? [] : [frase],
+          [0, 0, 0],
+          [banner.current],
+          TITLE_GLASS ? [caixa] : [],
+        )
     })
     ro.observe(palco.current)
     return () => ro.disconnect()
@@ -135,6 +151,8 @@ export function Fechamento({ virada }: { virada?: boolean }) {
         (ctx) => {
           const q = gsap.utils.selector(raiz)
           const [f1, f2] = q('[data-frase]') as HTMLElement[]
+          // Bloco da frase 1 (a caixa com blur, ou só o texto): é ele que sai.
+          const saida1 = q('[data-saida1]')[0] as HTMLElement
           const fundo = q('[data-banner-fundo]')[0] as HTMLElement
           const cta = q('[data-cta]')
           const cursor = q('[data-cursor-cta]')[0] as HTMLElement
@@ -159,10 +177,10 @@ export function Fechamento({ virada }: { virada?: boolean }) {
             // No refresh (pin desfeito): retângulos reais, com o deslocamento das frases e do CTA
             // zerado só durante a leitura. A frase usa o retângulo do texto (Range), não o da
             // caixa do h2.
-            const yp1 = gsap.getProperty(f1, 'yPercent')
+            const yp1 = gsap.getProperty(saida1, 'yPercent')
             const yp = gsap.getProperty(f2, 'yPercent')
             const yc = gsap.getProperty(cta[0], 'y')
-            gsap.set([f1, f2], { yPercent: 0 })
+            gsap.set([saida1, f2], { yPercent: 0 })
             gsap.set(cta, { y: 0 })
             const P = palco.getBoundingClientRect()
             const C = cursor.getBoundingClientRect()
@@ -171,8 +189,15 @@ export function Fechamento({ virada }: { virada?: boolean }) {
             const F = faixa.getBoundingClientRect()
             // Símbolos do banner e itens da fase preta (rodada 23), com o texto na posição final.
             posicionar()
-            espalharAssets(palco, [f1, f2], SUBIDA)
-            gsap.set(f1, { yPercent: yp1 })
+            // Rodada 25: com a caixa com blur, nada reservado; atrás da caixa e da frase 2, mais apagado.
+            espalharAssets(
+              palco,
+              TITLE_GLASS ? [] : [f1, f2],
+              SUBIDA,
+              [],
+              TITLE_GLASS ? [saida1, f2] : [],
+            )
+            gsap.set(saida1, { yPercent: yp1 })
             gsap.set(f2, { yPercent: yp })
             gsap.set(cta, { y: yc })
             W = P.width
@@ -218,8 +243,19 @@ export function Fechamento({ virada }: { virada?: boolean }) {
             },
           })
           tl.to(acende1, { opacity: 1, duration: 0.05, stagger: 0.05 }, 0)
-            .to(f1, { yPercent: -60, autoAlpha: 0, duration: 0.12, ease: 'power1.in' }, 0.28)
+            .to(saida1, { yPercent: -60, autoAlpha: 0, duration: 0.12, ease: 'power1.in' }, 0.28)
             .to(f2, { yPercent: 0, autoAlpha: 1, duration: 0.12, ease: 'power1.out' }, 0.39)
+            // Rodada 25 (caixa com blur): a frase 2 não tem caixa; o que está atrás dela some quando
+            // ela entra (o resto fica como está e foge em 0.56). Sem a caixa, ninguém está atrás.
+            .to(
+              assets,
+              {
+                autoAlpha: (_: number, el: HTMLElement) =>
+                  el.dataset.atras?.split(' ').includes('1') ? 0 : Number(el.dataset.op ?? 1),
+                duration: 0.06,
+              },
+              0.36,
+            )
             .to(acende2, { opacity: 1, duration: 0.04, stagger: 0.04 }, 0.42)
             // O "_" pisca 2 vezes quando a frase acende.
             .to(
@@ -328,9 +364,12 @@ export function Fechamento({ virada }: { virada?: boolean }) {
 
         {/* Frase 1 */}
         <div className="container-site grid place-items-center text-center motion-safe:absolute motion-safe:inset-0 motion-reduce:py-24">
-          <p data-frase className={display}>
-            <Palavras texto={fechamento.frase1} />
-          </p>
+          {/* Rodada 25 (teste, `TITLE_GLASS`): a frase numa caixa com blur; a caixa sai junto. */}
+          <div data-saida1 className={clsx(TITLE_GLASS && 'titulo-vidro')}>
+            <p data-frase className={display}>
+              <Palavras texto={fechamento.frase1} branco={TITLE_GLASS} />
+            </p>
+          </div>
         </div>
 
         {/* Banner: o fundo azul cresce atrás da frase 2 e vira o CTA. */}

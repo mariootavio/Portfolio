@@ -892,6 +892,28 @@ html[data-boot] header [data-logo] {
   display: none;
 }
 
+/* TESTE (rodada 25): caixa com blur no título "Tem um projeto em mente?" (TITLE_GLASS no
+   Fechamento.tsx). Só o blur do que está atrás, sem gradiente nem brilho. Sem backdrop-filter, o
+   fundo fica mais fechado (.85). */
+.titulo-vidro {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 20px;
+  background: rgb(10 11 13 / 0.85);
+  padding: 24px;
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .titulo-vidro {
+    background: rgb(10 11 13 / 0.55);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+@media (min-width: 768px) {
+  .titulo-vidro {
+    padding: 40px 64px;
+  }
+}
+
 /* Roda do hero (rodada 11): todos os cards em preto e branco, mesma opacidade, sem escala nem
    elevação (sem card central). Só o card aceso (mouse com ponteiro fino ou foco) ganha cor e sobe
    12px com escala 1.04; ao sair, volta. 0.3s, só transform e opacidade. Sem sombra nem brilho; a borda
