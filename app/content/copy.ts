@@ -36,13 +36,6 @@ export const palette = {
   rodape: '↑↓ navegar · ↵ abrir · esc fechar',
 } as const
 
-/** §1.5: a cortina mostra o nome da página (ajuste de 08/12: antes, a rota em mono). */
-export const rotaCortina = {
-  inicio: 'Início',
-  projetos: 'Projetos',
-  naoEncontrada: 'Página não encontrada',
-} as const
-
 export const consoleEasterEgg = [
   'MO_  mario otavio',
   'Oi! Se você abriu o console, a gente já tem assunto.',
@@ -184,8 +177,8 @@ export const cardProjeto = {
     `Apresentação do projeto ${nome}: ${tipo} em desktop${celular ? ' e celular' : ''}`,
   altApp: (nome: string) => `Apresentação do projeto ${nome}: telas do app ${nome}`,
   /** Capa composta do card da /projetos (rodada 30). */
-  altCapa: (nome: string, tipo: string, formato: string, app: boolean) =>
-    `Capa do projeto ${nome}: ${app ? `telas do app ${nome}` : formato === 'mosaico' ? 'recortes da página' : `${tipo} em desktop`}`,
+  altCapa: (nome: string, tipo: string, app: boolean) =>
+    `Capa do projeto ${nome}: ${app ? `cinco telas do app ${nome}` : `${tipo} em desktop e uma seção interna`}`,
   proximo: 'Próximo projeto',
 } as const
 

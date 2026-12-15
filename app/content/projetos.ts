@@ -17,15 +17,8 @@ export const ROTULO_TIPO: Record<Tipo, string> = {
 
 export type Ferramenta = { nome: string; uso: string }
 
-/**
- * Formato da capa do card da /projetos (rodada 30): `navegador` (escuro, navegador grande),
- * `mosaico` (bento de recortes reais, ou de telas nos apps) ou `titulo` (fundo na cor da marca).
- * Regra: dois vizinhos na grade de 3 (linha e coluna) nunca repetem; ver PROGRESSO "Rodada 30".
- */
-export type FormatoCapa = 'navegador' | 'mosaico' | 'titulo'
-
-/** Recorte da captura longa (px da original, 1920 de largura); `foco` = object-position x (0–1). */
-export type Recorte = { origem: 'desktop' | 'mobile'; y: number; h: number; foco?: number }
+/** Trecho da captura longa (px da original `assets/projetos/<slug>/original/home.png`, 1920 de largura). */
+export type Recorte = { y: number; h: number }
 
 export type Projeto = {
   slug: string
@@ -45,14 +38,13 @@ export type Projeto = {
   capa?: { desktop: string; mobile?: string }
   /** As 3 telas do leque dos apps: abertura/home, ação principal, confirmação (sem extensão). */
   capaTelas?: [string, string, string]
-  /** Formato da capa composta do card da /projetos (`scripts/gerar-capas.mjs`). */
-  capaFormato: FormatoCapa
-  /** Mosaico dos sites: o 1º é o hero (largura toda); os outros alternam 2 e 1 colunas. */
-  mosaico?: Recorte[]
-  /** Mosaico dos apps: telas reais (`telas/...`) nas 3 colunas de celulares. */
-  mosaicoTelas?: string[]
-  /** Nome na capa `titulo`, se diferente de `nome` (o Amparo app vira "Amparo"). */
-  nomeCapa?: string
+  /**
+   * Capa do card da /projetos (rodada 31, `scripts/gerar-capas.mjs`): seção interna real do site
+   * mostrada no card flutuante de apoio (cortada em `assets/projetos/<slug>/recortes/apoio.webp`).
+   */
+  recorte?: Recorte
+  /** Apps: as 5 telas reais da fila de celulares da capa (a do meio é a principal e o fundo). */
+  capaFila?: string[]
   /** 1 linha, também é a meta description do case e a descrição do card (rodada 28). */
   resumo: string
   visaoGeral?: string
@@ -76,7 +68,7 @@ const WP_PAPEL = 'Desenvolvimento WordPress'
 const lista: Projeto[] = [
   {
     slug: 'amparo-landing',
-    capaFormato: 'navegador',
+    recorte: { y: 3620, h: 900 },
     destaque: 2,
     nome: 'Amparo',
     tipo: 'Landing page',
@@ -120,8 +112,14 @@ const lista: Projeto[] = [
   },
   {
     slug: 'amparo-app',
-    capaFormato: 'titulo',
-    nomeCapa: 'Amparo',
+    // Só fluxos prontos: cadastro, abertura, SOS (meio), rede de apoio e modo disfarce.
+    capaFila: [
+      'telas/cadastro-01',
+      'telas/acesso-01',
+      'telas/home-01',
+      'telas/rede-de-apoio-01',
+      'telas/modo-disfarce-01',
+    ],
     destaque: 1,
     nome: 'Amparo (app)',
     tipo: 'App',
@@ -166,16 +164,7 @@ const lista: Projeto[] = [
   },
   {
     slug: 'vision2b',
-    capaFormato: 'mosaico',
-    mosaico: [
-      { origem: 'desktop', y: 420, h: 780 },
-      { origem: 'desktop', y: 1480, h: 1000 },
-      { origem: 'desktop', y: 3330, h: 1000 },
-      { origem: 'desktop', y: 2620, h: 600 },
-      { origem: 'desktop', y: 4280, h: 1000, foco: 0.3 },
-      { origem: 'desktop', y: 5800, h: 900 },
-      { origem: 'desktop', y: 11880, h: 700 },
-    ],
+    recorte: { y: 1480, h: 1000 },
     destaque: 3,
     nome: 'Vision2B',
     tipo: 'Landing page',
@@ -203,16 +192,7 @@ const lista: Projeto[] = [
   },
   {
     slug: 'boi-delivery',
-    capaFormato: 'mosaico',
-    mosaico: [
-      { origem: 'desktop', y: 0, h: 1000 },
-      { origem: 'desktop', y: 1050, h: 900, foco: 0.4 },
-      { origem: 'desktop', y: 2150, h: 900, foco: 0.35 },
-      { origem: 'desktop', y: 8020, h: 620 },
-      { origem: 'desktop', y: 3100, h: 900 },
-      { origem: 'desktop', y: 5200, h: 900, foco: 0.4 },
-      { origem: 'desktop', y: 10650, h: 760 },
-    ],
+    recorte: { y: 1050, h: 900 },
     destaque: 4,
     nome: 'Boi Delivery',
     tipo: 'Landing page',
@@ -240,7 +220,7 @@ const lista: Projeto[] = [
   },
   {
     slug: 'cardio-dherma',
-    capaFormato: 'navegador',
+    recorte: { y: 2260, h: 840 },
     nome: 'Cardio Dherma',
     tipo: 'Landing page',
     categoria: 'Saúde · Clínica médica',
@@ -252,7 +232,7 @@ const lista: Projeto[] = [
   },
   {
     slug: 'originare',
-    capaFormato: 'titulo',
+    recorte: { y: 1440, h: 1180 },
     destaque: 6,
     nome: 'Originare',
     tipo: 'Institucional',
@@ -265,7 +245,7 @@ const lista: Projeto[] = [
   },
   {
     slug: 'polimetal',
-    capaFormato: 'titulo',
+    recorte: { y: 1480, h: 1000 },
     destaque: 5,
     nome: 'Polimetal',
     tipo: 'Institucional',
@@ -278,16 +258,7 @@ const lista: Projeto[] = [
   },
   {
     slug: 'maestralle',
-    capaFormato: 'mosaico',
-    mosaico: [
-      { origem: 'desktop', y: 0, h: 780 },
-      { origem: 'desktop', y: 1700, h: 1000 },
-      { origem: 'desktop', y: 4100, h: 900 },
-      { origem: 'desktop', y: 2900, h: 700 },
-      { origem: 'desktop', y: 830, h: 1000, foco: 0.3 },
-      { origem: 'desktop', y: 4950, h: 700 },
-      { origem: 'desktop', y: 3600, h: 460 },
-    ],
+    recorte: { y: 1700, h: 1000 },
     nome: 'Maestralle',
     tipo: 'Institucional',
     categoria: 'Design de interiores',
@@ -299,7 +270,7 @@ const lista: Projeto[] = [
   },
   {
     slug: 'mportes',
-    capaFormato: 'navegador',
+    recorte: { y: 1480, h: 900 },
     nome: 'Mportes',
     tipo: 'Landing page',
     categoria: 'Imobiliária',
@@ -311,7 +282,7 @@ const lista: Projeto[] = [
   },
   {
     slug: 'allentare',
-    capaFormato: 'navegador',
+    recorte: { y: 820, h: 800 },
     nome: 'Allentare',
     tipo: 'Landing page',
     categoria: 'Varejo · Colchões',
@@ -324,7 +295,7 @@ const lista: Projeto[] = [
   },
   {
     slug: 'dih-studio',
-    capaFormato: 'titulo',
+    recorte: { y: 1250, h: 760 },
     nome: 'DIH Studio',
     tipo: 'Landing page',
     categoria: 'Produtora musical',
@@ -336,16 +307,7 @@ const lista: Projeto[] = [
   },
   {
     slug: 'play-arte',
-    capaFormato: 'mosaico',
-    mosaico: [
-      { origem: 'desktop', y: 0, h: 880, foco: 0.4 },
-      { origem: 'desktop', y: 650, h: 800 },
-      { origem: 'desktop', y: 2780, h: 700, foco: 0.6 },
-      { origem: 'desktop', y: 1600, h: 650 },
-      { origem: 'desktop', y: 2280, h: 560 },
-      { origem: 'desktop', y: 3450, h: 520, foco: 0.3 },
-      { origem: 'desktop', y: 3950, h: 690 },
-    ],
+    recorte: { y: 650, h: 800 },
     nome: 'Play Arte',
     tipo: 'Landing page',
     categoria: 'Brindes personalizados',
@@ -357,15 +319,10 @@ const lista: Projeto[] = [
   },
   {
     slug: 'lava-jato-carlinhos',
-    capaFormato: 'mosaico',
-    mosaicoTelas: [
+    capaFila: [
       'telas/acesso-01',
-      'telas/home-02',
       'telas/agendamento-01',
-      'telas/acesso-08',
-      'telas/agendamento-02',
-      'telas/historico-03',
-      'telas/home-01',
+      'telas/home-02',
       'telas/agendamento-03',
       'telas/historico-02',
     ],
@@ -400,7 +357,7 @@ const completar = (p: Projeto): Projeto & { cor: string } => {
               : undefined,
           }),
     capaTelas: p.capaTelas?.map((t) => `${pasta}/${t}`) as Projeto['capaTelas'],
-    mosaicoTelas: p.mosaicoTelas?.map((t) => `${pasta}/${t}`),
+    capaFila: p.capaFila?.map((t) => `${pasta}/${t}`),
   }
 }
 

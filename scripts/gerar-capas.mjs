@@ -1,19 +1,19 @@
 /**
- * Capas dos cards da /projetos e og:image (rodada 30). `npm run capas`. Não roda no build (nem na
+ * Capas dos cards da /projetos e og:image (rodadas 30 e 31). `npm run capas`. Não roda no build (nem na
  * Netlify): as imagens ficam versionadas.
  * 1. Prepara as imagens de base (`preparar-capas.mjs`: capa-desktop, telas de 390px, ruído).
- * 2. Recorta, da captura longa (`assets/projetos/<slug>/original/home.png`), os trechos do
- *    `mosaico` de cada projeto em `assets/projetos/<slug>/recortes/<i>.webp`.
+ * 2. Recorta, da captura longa (`assets/projetos/<slug>/original/home.png`), a seção do card de
+ *    apoio (`recorte` em `projetos.ts`) em `assets/projetos/<slug>/recortes/apoio.webp`.
  * 3. Abre o servidor de desenvolvimento com a rota interna `/capa-preview/:slug` (`CAPA_PREVIEW=1`)
- *    e fotografa cada capa (960×1280) com o Chrome instalado (playwright-core):
- *    `public/projetos/<slug>/capa-card.webp` (qualidade 82) e `capa-card-480.webp`.
+ *    e fotografa cada capa (1280×960) com o Chrome instalado (playwright-core):
+ *    `public/projetos/<slug>/capa-card.webp` (qualidade 82) e `capa-card-640.webp`.
  * 4. Do mesmo jeito, o og:image de cada case (`public/og/<slug>.png`) e o da /projetos.
  * O servidor de desenvolvimento é usado no lugar do `vite preview` porque a rota de prévia não
  * existe no build final.
  */
 import { spawn, execSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { chromium } from 'playwright-core'
 import sharp from 'sharp'
@@ -36,23 +36,20 @@ const { projetos } = await vite.ssrLoadModule('/app/content/projetos.ts')
 await vite.close()
 const alvos = projetos.filter((p) => !so.length || so.includes(p.slug))
 
-// 2. Recortes do mosaico.
+// 2. Recorte do card de apoio (sites).
 for (const p of alvos) {
-  if (!p.mosaico) continue
+  if (!p.recorte) continue
   const original = path.join(RAIZ, `assets/projetos/${p.slug}/original/home.png`)
   const pasta = path.join(RAIZ, `assets/projetos/${p.slug}/recortes`)
+  await rm(pasta, { recursive: true, force: true }) // tira os recortes antigos do mosaico
   await mkdir(pasta, { recursive: true })
   const { width, height } = await sharp(original).metadata()
-  for (const [i, r] of p.mosaico.entries()) {
-    if (r.origem !== 'desktop') throw new Error(`${p.slug}: recorte mobile sem captura mobile`)
-    const h = Math.min(r.h, height - r.y)
-    await sharp(original)
-      .extract({ left: 0, top: r.y, width, height: h })
-      .resize(1200)
-      .webp({ quality: 86 })
-      .toFile(path.join(pasta, `${i}.webp`))
-  }
-  console.log(`capas: ${p.mosaico.length} recortes de ${p.slug}`)
+  const h = Math.min(p.recorte.h, height - p.recorte.y)
+  await sharp(original)
+    .extract({ left: 0, top: p.recorte.y, width, height: h })
+    .resize(1000)
+    .webp({ quality: 86 })
+    .toFile(path.join(pasta, 'apoio.webp'))
 }
 
 // 3 e 4. Servidor de desenvolvimento com a rota de prévia.
@@ -117,19 +114,20 @@ async function foto(url, w, h) {
 
 try {
   // Aquecimento: na 1ª visita o Vite otimiza as dependências e recarrega a página.
-  await foto(`${base}/capa-preview/${alvos[0].slug}`, 960, 1280).catch(() => {})
+  await foto(`${base}/capa-preview/${alvos[0].slug}`, 1280, 960).catch(() => {})
   for (const p of alvos) {
     const pasta = path.join(RAIZ, `public/projetos/${p.slug}`)
     await mkdir(pasta, { recursive: true })
-    const capa = await foto(`${base}/capa-preview/${p.slug}`, 960, 1280)
+    const capa = await foto(`${base}/capa-preview/${p.slug}`, 1280, 960)
     await sharp(capa).webp({ quality: 82 }).toFile(path.join(pasta, 'capa-card.webp'))
     await sharp(capa)
-      .resize(480)
+      .resize(640)
       .webp({ quality: 82 })
-      .toFile(path.join(pasta, 'capa-card-480.webp'))
+      .toFile(path.join(pasta, 'capa-card-640.webp'))
+    await rm(path.join(pasta, 'capa-card-480.webp'), { force: true })
     const og = await foto(`${base}/capa-preview/${p.slug}?og=1`, 1200, 630)
     await writeFile(path.join(RAIZ, `public/og/${p.slug}.png`), og)
-    console.log(`capas: ${p.slug} (${p.capaFormato})`)
+    console.log(`capas: ${p.slug}`)
   }
   if (!so.length) {
     await writeFile(

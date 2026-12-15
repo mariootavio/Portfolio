@@ -290,6 +290,21 @@
   }
 }
 
+/* Transição de página (rodada 31): o "_" pisca 2 vezes em 0.35s e segue enquanto a tela está coberta. */
+@keyframes transicao-cursor {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  25%,
+  75% {
+    opacity: 0;
+  }
+}
+.transicao-cursor {
+  animation: transicao-cursor 0.35s steps(1) infinite;
+}
+
 /* Toast (prompt 02) */
 @keyframes toast-in {
   from {
@@ -1038,7 +1053,7 @@ html[data-boot] header [data-logo] {
 }
 .card-capa {
   position: relative;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   isolation: isolate;
   border-radius: 16px;

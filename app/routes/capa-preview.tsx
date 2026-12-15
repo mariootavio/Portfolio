@@ -6,9 +6,9 @@ import { getProjeto, projetos, ROTULO_TIPO } from '~/content/projetos'
 import { seo } from '~/lib/seo'
 
 /**
- * Rota interna `/capa-preview/:slug` (rodada 30): só existe no servidor de desenvolvimento aberto
+ * Rota interna `/capa-preview/:slug` (rodadas 30 e 31): só existe no servidor de desenvolvimento aberto
  * pelo `scripts/gerar-capas.mjs` (`CAPA_PREVIEW=1`, ver `routes.ts`); fora do sitemap, noindex,
- * não pré-renderizada. Mostra a CapaComposta em 960×1280 no canto da tela, por cima de tudo.
+ * não pré-renderizada. Mostra a CapaComposta em 1280×960 no canto da tela, por cima de tudo.
  * `?og=1`: o quadro 1200×630 do og:image (nome e tipo à esquerda, a capa à direita). `projetos`
  * no lugar do slug: o og da /projetos (título e 3 capas).
  */
@@ -43,14 +43,15 @@ export default function CapaPreview() {
             key={p.slug}
             className="absolute overflow-hidden rounded-[16px] border border-branco/10"
             style={{
-              width: CAPA_W * 0.32,
-              height: CAPA_H * 0.32,
-              left: 730 + i * 160,
-              top: 120 - (i % 2) * 60,
-              rotate: `${(i - 1) * 4}deg`,
+              width: CAPA_W * 0.36,
+              height: CAPA_H * 0.36,
+              left: 700 + i * 40,
+              top: 70 + i * 150,
+              rotate: `${(i - 1) * 3}deg`,
+              zIndex: i,
             }}
           >
-            <div style={{ transform: 'scale(0.32)', transformOrigin: 'top left' }}>
+            <div style={{ transform: 'scale(0.36)', transformOrigin: 'top left' }}>
               <CapaComposta projeto={p} />
             </div>
           </div>
@@ -65,7 +66,7 @@ export default function CapaPreview() {
   if (og) {
     return (
       <div data-capa-pronta className={CAMADA} style={{ width: 1200, height: 630 }}>
-        <div className="absolute top-16 bottom-16 left-16 flex w-[560px] flex-col justify-between">
+        <div className="absolute top-16 bottom-16 left-16 flex w-[500px] flex-col justify-between">
           <p className="font-display text-[34px] font-extrabold tracking-wide">MO_</p>
           <div>
             <p className="text-[24px] text-azul-claro">
@@ -78,9 +79,9 @@ export default function CapaPreview() {
         </div>
         <div
           className="absolute overflow-hidden rounded-[20px]"
-          style={{ right: 56, top: 40, width: CAPA_W * 0.5, height: CAPA_H * 0.5 }}
+          style={{ right: 56, top: 99, width: CAPA_W * 0.45, height: CAPA_H * 0.45 }}
         >
-          <div style={{ transform: 'scale(0.5)', transformOrigin: 'top left' }}>
+          <div style={{ transform: 'scale(0.45)', transformOrigin: 'top left' }}>
             <CapaComposta projeto={p} />
           </div>
         </div>

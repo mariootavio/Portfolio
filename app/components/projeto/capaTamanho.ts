@@ -1,3 +1,3 @@
-/** Quadro da CapaComposta (rodada 30): a capa do card é gerada em 960×1280 (3:4). */
-export const CAPA_W = 960
-export const CAPA_H = 1280
+/** Quadro da capa composta do card da /projetos (rodada 31): paisagem 4:3. */
+export const CAPA_W = 1280
+export const CAPA_H = 960

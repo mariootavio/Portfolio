@@ -253,13 +253,13 @@ export default function Projetos() {
             {anuncio}
           </p>
 
-          <ul className="mt-10 grid grid-cols-1 gap-x-6 gap-y-14 md:mt-12 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="mt-10 grid grid-cols-1 gap-x-8 gap-y-16 md:mt-12 md:grid-cols-2">
             {projetos.map((p, i) => (
               <li key={p.slug} data-tile hidden={!visiveis.has(p)}>
                 <CardProjeto
                   projeto={p}
                   titulo="h2"
-                  prioridade={i === 0 ? 'alta' : i < 3 ? 'eager' : undefined}
+                  prioridade={i === 0 ? 'alta' : i < 2 ? 'eager' : undefined}
                 />
               </li>
             ))}

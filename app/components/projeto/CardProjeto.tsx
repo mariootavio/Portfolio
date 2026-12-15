@@ -16,14 +16,14 @@ type Props = {
 }
 
 const MAX_TAGS = 3
-/** Larguras da capa na grade: 3 colunas ≥ 1280 (container 1280/1440), 2 a partir de 768, 1 abaixo. */
+/** Larguras da capa na grade: 2 colunas a partir de 768 (container 1440/1280, gap 32), 1 abaixo. */
 const SIZES_CAPA =
-  '(min-width: 1500px) 464px, (min-width: 1280px) calc((100vw - 112px) / 3), (min-width: 768px) calc((100vw - 88px) / 2), calc(100vw - 40px)'
+  '(min-width: 1500px) 704px, (min-width: 1344px) 624px, (min-width: 768px) calc((100vw - 96px) / 2), calc(100vw - 40px)'
 
 /**
  * Card do projeto. O card inteiro é um link só para o case.
- * - `card` (grade da /projetos, rodada 30): a capa composta em retrato 3:4 (`capa-card.webp`, gerada
- *   por `scripts/gerar-capas.mjs`), raio 16 e borda branca a 6%; 14px abaixo, nome (22px),
+ * - `card` (grade da /projetos, rodada 31): a capa composta em paisagem 4:3 (`capa-card.webp`,
+ *   gerada por `scripts/gerar-capas.mjs`), raio 16 e borda branca a 6%; 14px abaixo, nome (22px),
  *   descrição de 1 linha (15px) e "Tipo · Categoria · Papel" + até 3 tags. Hover (mouse): a imagem
  *   vai a 1.04 e a pílula branca "Ver projeto ↗" aparece no centro (CSS, `.card-capa`).
  * - `grande` ("Próximo projeto" dos cases, rodada 28): o palco da CapaApresentacao em largura total,
@@ -60,12 +60,12 @@ export function CardProjeto({
           <div className="card-moldura card-moldura--capa">
             <div data-capa={p.slug} className="card-capa">
               <img
-                src={`${base}-480.webp`}
-                srcSet={`${base}-480.webp 480w, ${base}.webp 960w`}
+                src={`${base}-640.webp`}
+                srcSet={`${base}-640.webp 640w, ${base}.webp 1280w`}
                 sizes={SIZES_CAPA}
-                alt={t.altCapa(p.nome, ROTULO_TIPO[p.tipo], p.capaFormato, p.tipo === 'App')}
-                width={960}
-                height={1280}
+                alt={t.altCapa(p.nome, ROTULO_TIPO[p.tipo], p.tipo === 'App')}
+                width={1280}
+                height={960}
                 loading={prioridade ? 'eager' : 'lazy'}
                 fetchPriority={prioridade === 'alta' ? 'high' : undefined}
                 decoding="async"

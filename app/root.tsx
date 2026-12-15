@@ -3,7 +3,7 @@ import './index.css'
 
 import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url'
 import { Suspense, type ReactNode } from 'react'
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
+import { isRouteErrorResponse, Links, Meta, Outlet, Scripts } from 'react-router'
 import type { Route } from './+types/root'
 import { Grain } from './components/shell/Grain'
 import { NaoEncontrada } from './components/shell/NaoEncontrada'
@@ -36,7 +36,7 @@ export function Layout({ children }: { children: ReactNode }) {
             preserva os nós antigos do <body> e o conteúdo aparece duplicado. */}
         <Suspense>{children}</Suspense>
         <Grain />
-        <ScrollRestoration />
+        {/* Sem ScrollRestoration (rodada 31): o PageTransition põe toda troca de página no topo. */}
         <Scripts />
       </body>
     </html>
