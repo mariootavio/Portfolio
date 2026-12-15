@@ -36,7 +36,7 @@ export function CardProjeto({
   const descricao = useId()
 
   return (
-    <article data-card-projeto className={clsx('card-projeto', className)}>
+    <article data-card-projeto className={clsx('card-apresentacao', className)}>
       <Link
         to={`/projetos/${p.slug}`}
         aria-label={t.aria(p.nome)}

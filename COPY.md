@@ -122,10 +122,11 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 - Remodelagem (08/12): subtítulo `Do layout no Figma ao deploy: interface, API e banco.` (a frase do §2.1; o mockup não estava no projeto). Os selos `</>` · `◇` · `○—○` · `◔` viraram `+` / `−` (08/12).
 
 ### 2.5 Projetos `#projetos` (grade de destaques, 08/12)
-- Rótulo: `Projetos` · H2: `Projetos selecionados` (rodada 28; antes `PROJETOS EM DESTAQUE`)
+- Rótulo: `Projetos` · H2: `PROJETOS EM DESTAQUE` (a troca da rodada 28 foi desfeita na 29)
 - Intro: `Landing pages, sites institucionais e apps. Cada um com a captura completa, a stack e o que eu fiz.` (o texto do antigo índice, §2.5.1)
 - Card: nome + `Tipo · Categoria`; no hover/foco, pílula `Ver projeto ↗`
-- Botão no cabeçalho (rodada 28): `Ver todos os projetos (13)`, com a contagem calculada. Card: aria `Ver o projeto <nome>`, cursor `Ver projeto`, alt `Apresentação do projeto <nome>: <tipo> em desktop e celular` (apps: `telas do app <nome>`).
+- Fim: `Ver todos os projetos`
+- Cards da `/projetos` e do "Próximo projeto" (rodada 28): aria `Ver o projeto <nome>`, cursor `Ver projeto`, alt `Apresentação do projeto <nome>: <tipo> em desktop e celular` (apps: `telas do app <nome>`).
 - Destaques (campo `destaque` em `projetos.ts`, 1–6, sem repetir; grade 3×2 desde a rodada 5): 1 Amparo (app) · 2 Amparo (landing) · 3 Vision2B · 4 Boi Delivery · 5 Polimetal · 6 Originare
 - Painel do card (hover/foco; no mobile, o card do centro): o `resumo` do projeto (1 linha), até 3 itens da `stack` e a pílula `Ver projeto ↗`
 - Sem numeração nos cards nem contador no mobile (rodada 6)

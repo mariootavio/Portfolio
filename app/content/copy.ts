@@ -163,11 +163,16 @@ export const servicos = {
 } as const
 
 /** Projetos em destaque (grade de capas, 08/12; COPY §2.5). */
-/** Rodada 28: cabeçalho à esquerda (pílula, H2 e botão com a contagem calculada). */
+/** Seção Projetos da home (como na rodada 27; a rodada 29 desfez a troca da 28). */
 export const projetosHome = {
   rotulo: 'Projetos',
-  h2: 'Projetos selecionados',
-  verTodos: (n: number) => `Ver todos os projetos (${n})`,
+  h2: 'PROJETOS EM DESTAQUE',
+  /** COPY §2.5 (texto do antigo índice, §2.5.1). */
+  intro:
+    'Landing pages, sites institucionais e apps. Cada um com a captura completa, a stack e o que eu fiz.',
+  verProjeto: 'Ver projeto',
+  verTodos: 'Ver todos os projetos',
+  selo: 'Em desenvolvimento',
 } as const
 
 /** Card do projeto e palco da CapaApresentacao (rodada 28). */
