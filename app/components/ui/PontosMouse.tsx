@@ -1,14 +1,11 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import { prefersReducedMotion } from '~/lib/gsap'
 import { registrarLoop } from '~/lib/loop'
-import { areaDoTexto, seguirPonteiro } from '~/lib/ponteiro'
+import { seguirPonteiro } from '~/lib/ponteiro'
 
 type Props = {
-  /** Recebe o mouse; o loop só roda com ele na tela. */
+  /** Recebe o mouse (a seção inteira; o texto e o botão ficam por cima do canvas). */
   alvo: RefObject<HTMLElement | null>
-  /** Bloco do texto e do botão (usa o retângulo do texto dos h2, p e a dentro dele): ali o brilho
-   *  fica fraco (o contraste do texto não muda). */
-  calma?: RefObject<HTMLElement | null>
   /** Enquanto devolver `false`, o loop não desenha (ex.: banner ainda escondido). */
   ligado?: () => boolean
   className?: string
@@ -29,21 +26,22 @@ const ONDA_CICLO = 7
 const ONDA_DURA = 2.6
 const ONDA_LARGO = 90
 const ONDA_FORCA = 0.4
-/** Brilho máximo dentro da área do texto. */
-const CALMA = 0.15
 
 /**
  * Grade de pontos que reage ao mouse (rodada 19), no fundo azul do CTA final. Mesma grade do
  * `.fundo-pontos` (pontos a cada 13px, 10px abaixo de 1024px), brancos a 12%; num raio de 170px
  * em volta do cursor eles crescem até 2,2× e vão a 90% (rodada 21; queda suave, com o ponteiro
  * suavizado de `lib/ponteiro.ts`, que também faz a entrada e a saída do brilho). Sem cursor (toque), uma onda leve passa de tempos em
- * tempos.
+ * tempos. Rodada 24: o brilho vale igual na seção inteira (antes ficava a 15% na área do texto,
+ * que no desktop é quase a faixa toda do meio). O canvas cobre 100% da seção, sem clique; o mouse
+ * vem da seção, e a posição é relativa ao canvas (retângulo relido a cada movimento e também na
+ * rolagem e no resize, `seguirPonteiro`).
  * Leveza: a grade em repouso é desenhada uma vez num canvas fora da tela; a cada quadro só a
  * região que mudou é recomposta (a do brilho anterior + a do novo). O loop é o único do site
  * (`registrarLoop`: ticker do GSAP, parado fora da tela) e não desenha nada sem mudança.
  * Movimento reduzido: só a grade parada.
  */
-export function PontosMouse({ alvo, calma, ligado, className }: Props) {
+export function PontosMouse({ alvo, ligado, className }: Props) {
   const tela = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -61,20 +59,12 @@ export function PontosMouse({ alvo, calma, ligado, className }: Props) {
     let H = 0
     let G = 13
     let dpr = 1
-    // Área do texto em px do canvas (sem margem).
-    let zona = { l: 0, t: 0, r: 0, b: 0 }
     // Região suja do quadro anterior (precisa ser recomposta) e se a onda passou.
     let suja: [number, number, number, number] | null = null
 
     const ponto = (c: CanvasRenderingContext2D, x: number, y: number, r: number) => {
       c.moveTo(x + r, y)
       c.arc(x, y, r, 0, Math.PI * 2)
-    }
-
-    const medirZona = () => {
-      const z = calma?.current
-      const area = z && areaDoTexto(z, cv)
-      if (area) zona = area
     }
 
     const medir = () => {
@@ -100,7 +90,6 @@ export function PontosMouse({ alvo, calma, ligado, className }: Props) {
       cx.drawImage(base, 0, 0)
       cx.setTransform(dpr, 0, 0, dpr, 0, 0)
       suja = null
-      medirZona()
     }
 
     /** Recompõe a grade em repouso no retângulo (px CSS). */
@@ -116,9 +105,8 @@ export function PontosMouse({ alvo, calma, ligado, className }: Props) {
       cx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
-    /** Brilho g (0–1) num ponto: alfa e raio sobem juntos; fraco na área do texto. */
+    /** Brilho g (0–1) num ponto: alfa e raio sobem juntos. */
     const acender = (x: number, y: number, g: number) => {
-      if (x > zona.l && x < zona.r && y > zona.t && y < zona.b) g = Math.min(g, CALMA)
       if (g < 0.02) return
       cx.globalAlpha = (REPOUSO + (ACESO - REPOUSO) * g) / ACESO
       cx.beginPath()
@@ -184,18 +172,14 @@ export function PontosMouse({ alvo, calma, ligado, className }: Props) {
     medir()
     const ro = new ResizeObserver(medir)
     ro.observe(cv)
-    // O texto pode mudar de lugar com o pin (refresh do ScrollTrigger): remede a área ao entrar.
-    const aoEntrar = () => medirZona()
-    el.addEventListener('pointerenter', aoEntrar)
     const parar = reduz ? () => {} : registrarLoop(cv, quadro)
 
     return () => {
       parar()
       ro.disconnect()
       ponteiro?.parar()
-      el.removeEventListener('pointerenter', aoEntrar)
     }
-  }, [alvo, calma, ligado])
+  }, [alvo, ligado])
 
   return (
     <canvas

@@ -21,7 +21,8 @@ import { amostrar } from './formasPontos'
  *
  * Também no banner azul do CTA final (rodadas 21 e 23): pontos brancos (`cor`, `alfa`), mouse
  * vindo do palco (`alvo`; os pontos são empurrados igual aqui) e forma `-1` (vazia) até o azul
- * cobrir a tela; aí os pontos se montam como na troca de frente.
+ * cobrir a tela; aí os pontos se montam como na troca de frente. Rodada 24: lá com `cobertura`
+ * (o símbolo pode ser menor que aqui e os traços não podem ter falha).
  */
 
 type Props = {
@@ -38,6 +39,8 @@ type Props = {
   /** Quem recebe o mouse (padrão: o próprio bloco). No banner do CTA o bloco fica sob uma camada
    *  sem clique: o palco escuta e as coordenadas vão para o canvas. */
   alvo?: React.RefObject<HTMLElement | null>
+  /** Amostragem por cobertura (`amostrar`): traço contínuo em símbolo pequeno (banner do CTA). */
+  cobertura?: boolean
   className?: string
   style?: React.CSSProperties
 }
@@ -77,6 +80,7 @@ export function DotSymbol({
   cor = AZUL,
   alfa = 1,
   alvo,
+  cobertura = false,
   className,
   style,
 }: Props) {
@@ -191,7 +195,7 @@ export function DotSymbol({
     }
 
     const alvos = (i: number) =>
-      i < 0 ? [] : amostrar(i, n).map(([x, y]) => [ox + x * G, oy + y * G])
+      i < 0 ? [] : amostrar(i, n, cobertura).map(([x, y]) => [ox + x * G, oy + y * G])
 
     /** Troca a forma: só muda os alvos. `ja`: sem animação (resize, movimento reduzido). */
     const mostra = (i: number, ja = false) => {
@@ -271,7 +275,7 @@ export function DotSymbol({
       cancelarOcioso()
       const tam = n
       cancelarOcioso = quandoOcioso(() => {
-        for (const i of formas) if (i >= 0) amostrar(i, tam)
+        for (const i of formas) if (i >= 0) amostrar(i, tam, cobertura)
       })
     }
 
@@ -327,7 +331,7 @@ export function DotSymbol({
       ouvinte.removeEventListener('pointerleave', onLeave)
       mostrarRef.current = () => {}
     }
-  }, [secao, formas, cor, alfa, alvo])
+  }, [secao, formas, cor, alfa, alvo, cobertura])
 
   return (
     <div ref={bloco} aria-hidden className={className} style={style}>

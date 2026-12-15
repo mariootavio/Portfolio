@@ -6,6 +6,8 @@
  * - `passo(k)` aproxima a posição do mouse (fração `k` por quadro; a primeira entrada encaixa
  *   direto) e a `forca` (0 fora, 1 dentro), para o brilho sumir suave ao sair.
  * - `soMouse`: ignora toque e caneta (o brilho segue só o cursor de verdade).
+ * - Rodada 24: com o mouse dentro, a posição é recalculada também na rolagem e no resize (o
+ *   retângulo de `referencia` muda sem o mouse se mexer).
  */
 export type Ponteiro = {
   /** Posição suavizada (px CSS). */
@@ -58,14 +60,29 @@ export function seguirPonteiro(
     parar() {
       alvo.removeEventListener('pointermove', mover)
       alvo.removeEventListener('pointerleave', sair)
+      window.removeEventListener('scroll', remedir)
+      window.removeEventListener('resize', remedir)
     },
+  }
+  // Última posição do mouse na janela (para recalcular sem um pointermove novo).
+  let cx = 0
+  let cy = 0
+  function atualizar() {
+    const r = referencia.getBoundingClientRect()
+    p.tx = cx - r.left
+    p.ty = cy - r.top
   }
   function mover(e: PointerEvent) {
     if (soMouse && e.pointerType !== 'mouse') return
-    const r = referencia.getBoundingClientRect()
-    p.tx = e.clientX - r.left
-    p.ty = e.clientY - r.top
+    cx = e.clientX
+    cy = e.clientY
+    atualizar()
     p.dentro = true
+    aoMover?.()
+  }
+  function remedir() {
+    if (!p.dentro) return
+    atualizar()
     aoMover?.()
   }
   function sair() {
@@ -74,6 +91,8 @@ export function seguirPonteiro(
   }
   alvo.addEventListener('pointermove', mover)
   alvo.addEventListener('pointerleave', sair)
+  window.addEventListener('scroll', remedir, { passive: true })
+  window.addEventListener('resize', remedir)
   return p
 }
 

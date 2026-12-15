@@ -18,9 +18,9 @@ import { espalharAssets, posicionarSimbolos, type PosSimbolo } from './fechament
 const bannerVisivel = () =>
   document.querySelector<HTMLElement>('[data-banner-fundo]')?.style.visibility !== 'hidden'
 
-/** Pontos dos símbolos do banner: brancos a 40% (rodada 23). */
+/** Pontos dos símbolos do banner: brancos a 50% (rodada 24; 40% na 23). */
 const SIMBOLO_COR = '#ffffff'
-const SIMBOLO_ALFA = 0.4
+const SIMBOLO_ALFA = 0.5
 /** Parte da timeline em que o azul já cobre a tela: os símbolos se montam a partir daí. */
 const CHEIO = 0.88
 /** Cada símbolo pré-amostra só a própria forma (array estável por forma). */
@@ -66,10 +66,10 @@ const BOTAO_BRANCO = {
  *    borda de baixo; a rodada 23 voltou a esta, igual à da rodada 20.)
  * Fundo das frases (rodada 5, `FechamentoFundo`): todas as capturas e tecnologias, espalhadas pela
  * seção inteira fora da área das frases (`espalharAssets`), em 3 profundidades com paralaxe e
- * flutuação (loop único, `lib/loop.ts`). Fundo do banner (rodadas 19, 21 e 23): pontos brancos que
- * acendem em volta do mouse (`PontosMouse`) e os símbolos `</>` e tela com cursor de "O que eu
- * faço" (`DotSymbol`, posição em `fechamentoLayout.ts`), que se montam quando o azul cobre a tela
- * e são empurrados pelo mouse como lá. Sem three.js nesta seção.
+ * flutuação (loop único, `lib/loop.ts`). Fundo do banner (rodadas 19, 21, 23 e 24): pontos brancos
+ * que acendem em volta do mouse na seção inteira (`PontosMouse`) e os símbolos `</>` e tela com
+ * cursor de "O que eu faço" (`DotSymbol`, posição e tamanho em `fechamentoLayout.ts`), que se
+ * montam quando o azul cobre a tela e são empurrados pelo mouse como lá. Sem three.js nesta seção.
  * Só transform, opacity e clip-path. Movimento reduzido: sem pin, as duas frases e o banner um
  * embaixo do outro (classes `motion-safe:`/`motion-reduce:`), fundo parado.
  */
@@ -144,7 +144,9 @@ export function Fechamento({ virada }: { virada?: boolean }) {
           const profs = q('[data-prof]') as HTMLElement[]
           const flutua = q('[data-flutua]') as HTMLElement[]
           const assets = q('[data-asset]') as HTMLElement[]
-          const PARALAXE = [-40, -100, -160]
+          // Rodada 24: no mobile a paralaxe é 60% da do desktop (a tela é baixa e o texto ocupa o
+          // meio; com o desktop, a faixa livre em volta do texto ficava grande demais).
+          const PARALAXE = ctx.conditions!.desktop ? [-40, -100, -160] : [-24, -60, -96]
           // A fuga começa em 56% da timeline: até lá cada profundidade sobe no máximo isto.
           const SUBIDA = PARALAXE.map((v) => v * 0.56)
 
@@ -333,7 +335,7 @@ export function Fechamento({ virada }: { virada?: boolean }) {
 
         {/* Banner: o fundo azul cresce atrás da frase 2 e vira o CTA. */}
         <div className="relative grid place-items-center motion-safe:absolute motion-safe:inset-0 motion-reduce:py-24">
-          {/* Rodadas 21 e 23: fundo em 2 camadas, as duas decorativas e sem clique: a grade de
+          {/* Rodadas 21, 23 e 24: fundo em 2 camadas, as duas decorativas e sem clique: a grade de
               pontos que reage ao mouse (canvas 2D) e os 2 símbolos de "O que eu faço" (`</>` e
               tela com cursor, `DotSymbol`) na mesma grade, empurrados pelo mouse como lá. O recorte
               do azul vale para as duas. */}
@@ -343,16 +345,18 @@ export function Fechamento({ virada }: { virada?: boolean }) {
             aria-hidden
             className="pointer-events-none absolute inset-0 overflow-clip bg-azul"
           >
-            <PontosMouse alvo={palco} calma={conteudo} ligado={bannerVisivel} />
+            <PontosMouse alvo={palco} ligado={bannerVisivel} />
             {simbolos.map((s) => (
               <DotSymbol
-                key={s.forma}
+                // A posição entra na chave: o DotSymbol prende os pontos à malha ao montar.
+                key={`${s.forma}-${s.x}-${s.y}-${s.s}`}
                 ativo={cheio ? s.forma : -1}
                 formas={SO_A_FORMA[s.forma]}
                 secao={banner}
                 cor={SIMBOLO_COR}
                 alfa={SIMBOLO_ALFA}
                 alvo={palco}
+                cobertura
                 className="absolute"
                 style={{ left: s.x, top: s.y, width: s.s, height: s.s }}
               />
