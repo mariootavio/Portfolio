@@ -28,7 +28,7 @@ const SO_A_FORMA: Record<number, readonly number[]> = { 0: [0], 8: [8] }
 
 /**
  * TESTE (rodadas 25 e 26): os dois títulos da fase preta numa caixa com blur (`.titulo-vidro` em
- * index.css, a mesma classe): "Tem um projeto em mente?" (em branco) e, na rodada 26, "Vamos tirar
+ * index.css, a mesma classe): "Tem um projeto em mente?" e, na rodada 26, "Vamos tirar
  * ele do papel." (camada atrás do texto, que some com fade no início da transição para o azul).
  * Os itens da fase preta passam atrás delas (sem área reservada em volta das frases; os que ficam
  * atrás vão a no máximo 0,6 de opacidade). `false` volta ao título solto da rodada 24 (névoa →
@@ -39,12 +39,12 @@ const TITLE_GLASS = true
 const mesmaPosicao = (a: PosSimbolo[], b: PosSimbolo[]) => JSON.stringify(a) === JSON.stringify(b)
 
 /** Cada palavra em duas camadas: névoa embaixo e branco por cima (acende só com opacity). */
-function Palavras({ texto, branco }: { texto: string; branco?: boolean }) {
+function Palavras({ texto }: { texto: string }) {
   // O espaço fica fora do inline-block (dentro dele, colapsaria).
   return texto.split(' ').map((p, i, arr) => (
     <Fragment key={i}>
       <span className="relative inline-block">
-        <span className={branco ? 'text-branco' : 'text-nevoa motion-reduce:text-branco'}>{p}</span>
+        <span className="text-nevoa motion-reduce:text-branco">{p}</span>
         <span
           data-acende
           aria-hidden
@@ -371,7 +371,9 @@ export function Fechamento({ virada }: { virada?: boolean }) {
           {/* Rodada 25 (teste, `TITLE_GLASS`): a frase numa caixa com blur; a caixa sai junto. */}
           <div data-saida1 className={clsx(TITLE_GLASS && 'titulo-vidro titulo-vidro--envolve')}>
             <p data-frase className={display}>
-              <Palavras texto={fechamento.frase1} branco={TITLE_GLASS} />
+              {/* Rodada 27: de volta ao cinza → branco palavra por palavra (o mesmo da frase 2), também
+                dentro da caixa com blur. */}
+              <Palavras texto={fechamento.frase1} />
             </p>
           </div>
         </div>
