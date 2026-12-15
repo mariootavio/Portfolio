@@ -1,5 +1,5 @@
 /**
- * Capas da CapaApresentacao (rodada 28). Roda no `prebuild`; cada arquivo só é gerado se ainda
+ * Imagens de base das capas (rodadas 28 e 30). Roda no `prebuild` e no começo do `npm run capas`; cada arquivo só é gerado se ainda
  * não existir (apague o arquivo para refazer).
  * - Sites: `desktop/home-01.webp` (1440×2000) → `capa-desktop.webp` (1440×1600) + `capa-desktop-720.webp`.
  *   O pedido era 1440×900; ficou mais alto porque o navegador do palco sangra pelo pé e, no 4:5 do

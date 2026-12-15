@@ -10,18 +10,25 @@ type Props = {
   projeto: Projeto
   variante?: VarianteCapa
   prioridade?: PrioridadeCapa
-  /** Nível do título (h3 nas grades; o "Próximo projeto" do case usa h2). */
+  /** Nível do título (h2 na /projetos e no "Próximo projeto"). */
   titulo?: 'h2' | 'h3'
   className?: string
 }
 
 const MAX_TAGS = 3
+/** Larguras da capa na grade: 3 colunas ≥ 1280 (container 1280/1440), 2 a partir de 768, 1 abaixo. */
+const SIZES_CAPA =
+  '(min-width: 1500px) 464px, (min-width: 1280px) calc((100vw - 112px) / 3), (min-width: 768px) calc((100vw - 88px) / 2), calc(100vw - 40px)'
 
 /**
- * Card do projeto (rodada 28): o card inteiro é um link só para o case. Palco (CapaApresentacao)
- * e, 16px abaixo, sem texto sobre a imagem: nome + círculo com ↗; descrição de 1 linha (2 no
- * mobile); "Tipo · Categoria · Papel" e até 3 tags + "+N". Todos os projetos com o mesmo peso.
- * Entrada e hover em `animarCards.ts` (GSAP); o círculo enche de azul em CSS (`.card-seta`).
+ * Card do projeto. O card inteiro é um link só para o case.
+ * - `card` (grade da /projetos, rodada 30): a capa composta em retrato 3:4 (`capa-card.webp`, gerada
+ *   por `scripts/gerar-capas.mjs`), raio 16 e borda branca a 6%; 14px abaixo, nome (22px),
+ *   descrição de 1 linha (15px) e "Tipo · Categoria · Papel" + até 3 tags. Hover (mouse): a imagem
+ *   vai a 1.04 e a pílula branca "Ver projeto ↗" aparece no centro (CSS, `.card-capa`).
+ * - `grande` ("Próximo projeto" dos cases, rodada 28): o palco da CapaApresentacao em largura total,
+ *   com o hover dos dispositivos (`animarCards.ts`) e o círculo ↗.
+ * Entrada (clip da capa, uma vez) e filtros (Flip) em `animarCards.ts` e na rota.
  */
 export function CardProjeto({
   projeto: p,
@@ -34,6 +41,8 @@ export function CardProjeto({
   const tags = p.stack.slice(0, MAX_TAGS)
   const resto = p.stack.length - tags.length
   const descricao = useId()
+  const grande = variante === 'grande'
+  const base = `/projetos/${p.slug}/capa-card`
 
   return (
     <article data-card-projeto className={clsx('card-apresentacao', className)}>
@@ -41,19 +50,50 @@ export function CardProjeto({
         to={`/projetos/${p.slug}`}
         aria-label={t.aria(p.nome)}
         aria-describedby={descricao}
-        className="card-link block rounded-[20px] outline-none"
+        className="card-link block rounded-[16px] outline-none"
       >
-        <div data-cursor-bolha={t.bolha} className="card-moldura">
-          <CapaApresentacao projeto={p} variante={variante} prioridade={prioridade} />
-        </div>
+        {grande ? (
+          <div className="card-moldura">
+            <CapaApresentacao projeto={p} variante="grande" prioridade={prioridade} />
+          </div>
+        ) : (
+          <div className="card-moldura card-moldura--capa">
+            <div data-capa={p.slug} className="card-capa">
+              <img
+                src={`${base}-480.webp`}
+                srcSet={`${base}-480.webp 480w, ${base}.webp 960w`}
+                sizes={SIZES_CAPA}
+                alt={t.altCapa(p.nome, ROTULO_TIPO[p.tipo], p.capaFormato, p.tipo === 'App')}
+                width={960}
+                height={1280}
+                loading={prioridade ? 'eager' : 'lazy'}
+                fetchPriority={prioridade === 'alta' ? 'high' : undefined}
+                decoding="async"
+              />
+              <span aria-hidden className="card-capa-pilula">
+                {t.verProjeto} ↗
+              </span>
+            </div>
+          </div>
+        )}
 
-        <div data-card-texto className="mt-4 flex items-center justify-between gap-4">
-          <Titulo className="min-w-0 truncate font-display text-[22px] leading-tight font-semibold tracking-[-0.01em] text-branco md:text-[28px]">
+        <div
+          data-card-texto
+          className={clsx('flex items-center justify-between gap-4', grande ? 'mt-4' : 'mt-3.5')}
+        >
+          <Titulo
+            className={clsx(
+              'min-w-0 truncate font-display leading-tight font-semibold tracking-[-0.01em] text-branco',
+              grande ? 'text-[22px] md:text-[28px]' : 'text-[22px]',
+            )}
+          >
             {p.nome}
           </Titulo>
-          <span aria-hidden className="card-seta">
-            <ArrowUpRight className="size-[18px]" strokeWidth={1.75} />
-          </span>
+          {grande && (
+            <span aria-hidden className="card-seta">
+              <ArrowUpRight className="size-[18px]" strokeWidth={1.75} />
+            </span>
+          )}
         </div>
 
         {/* Descrição e linha de tipo/tags: o nome do link é o aria-label ("Ver o projeto X"), que
@@ -63,7 +103,10 @@ export function CardProjeto({
           id={descricao}
           aria-hidden
           data-card-texto
-          className="mt-2 line-clamp-2 text-base text-nevoa md:line-clamp-1"
+          className={clsx(
+            'mt-1.5 line-clamp-2 text-nevoa md:line-clamp-1',
+            grande ? 'text-base' : 'text-[15px]',
+          )}
         >
           {p.resumo}
         </span>
@@ -71,7 +114,10 @@ export function CardProjeto({
         <div
           aria-hidden
           data-card-texto
-          className="mt-4 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-6"
+          className={clsx(
+            'mt-3.5 flex flex-col gap-3',
+            grande && 'md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-6',
+          )}
         >
           <span className="min-w-0 text-sm text-nevoa">
             {ROTULO_TIPO[p.tipo]} · {p.categoria} · {p.papel}

@@ -32,3 +32,16 @@ export function razaoContraste(a: string, b: string): number {
 export function textoSobre(hex: string): 'branco' | 'preto' {
   return razaoContraste(hex, BRANCO) >= razaoContraste(hex, PRETO) ? 'branco' : 'preto'
 }
+
+/** Rodada 30: escurece a cor até o branco passar de 4.5:1 (fundo do formato `titulo`). */
+export function corComContraste(hex: string) {
+  let [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  const paraHex = () =>
+    `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`
+  for (let i = 0; i < 60 && razaoContraste(paraHex(), '#ffffff') < 4.5; i++) {
+    r *= 0.95
+    g *= 0.95
+    b *= 0.95
+  }
+  return paraHex()
+}

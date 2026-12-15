@@ -96,8 +96,7 @@ function relativo(el: HTMLElement, raiz: HTMLElement) {
   return { x, y, w: el.offsetWidth, h: el.offsetHeight }
 }
 
-/** `mensagem`: texto do WhatsApp do botão (padrão `MSG.cta`; a /projetos usa `MSG.projetos`). */
-export function Fechamento({ virada, mensagem = MSG.cta }: { virada?: boolean; mensagem?: string }) {
+export function Fechamento({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
   const palco = useRef<HTMLDivElement>(null)
   const banner = useRef<HTMLDivElement>(null)
@@ -435,7 +434,7 @@ export function Fechamento({ virada, mensagem = MSG.cta }: { virada?: boolean; m
             <div data-cta className="mt-5 flex flex-col items-center gap-8 md:mt-7">
               <p className="max-w-[46ch] text-lg text-branco/85 md:text-xl">{fechamento.texto}</p>
               <Button
-                href={wa(mensagem)}
+                href={wa(MSG.cta)}
                 external
                 iconeInicio={<IconeWhatsApp className="size-[18px]" />}
                 className="h-14! px-7! text-base!"

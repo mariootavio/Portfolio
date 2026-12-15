@@ -19,7 +19,7 @@ import {
 } from '~/lib/gsap'
 import { seo } from '~/lib/seo'
 import type { HandleRota } from '~/lib/viradas'
-import { Fechamento } from '~/sections/Fechamento'
+import { FechamentoPixels } from '~/sections/FechamentoPixels'
 
 /** Termina no banner azul do CTA: o footer sobe com virada (rodada 8). */
 export const handle: HandleRota = { temaFim: 'azul' }
@@ -253,20 +253,20 @@ export default function Projetos() {
             {anuncio}
           </p>
 
-          <ul className="mt-10 grid grid-cols-1 gap-12 md:mt-12 md:grid-cols-2 md:gap-x-8 md:gap-y-[72px]">
+          <ul className="mt-10 grid grid-cols-1 gap-x-6 gap-y-14 md:mt-12 md:grid-cols-2 xl:grid-cols-3">
             {projetos.map((p, i) => (
               <li key={p.slug} data-tile hidden={!visiveis.has(p)}>
                 <CardProjeto
                   projeto={p}
                   titulo="h2"
-                  prioridade={i === 0 ? 'alta' : i === 1 ? 'eager' : undefined}
+                  prioridade={i === 0 ? 'alta' : i < 3 ? 'eager' : undefined}
                 />
               </li>
             ))}
           </ul>
         </div>
       </section>
-      <Fechamento mensagem={MSG.projetos} />
+      <FechamentoPixels mensagem={MSG.projetos} />
     </main>
   )
 }

@@ -178,11 +178,14 @@ export const projetosHome = {
 /** Card do projeto e palco da CapaApresentacao (rodada 28). */
 export const cardProjeto = {
   aria: (nome: string) => `Ver o projeto ${nome}`,
-  bolha: 'Ver projeto',
+  verProjeto: 'Ver projeto',
   selo: 'Em desenvolvimento',
   altSite: (nome: string, tipo: string, celular: boolean) =>
     `Apresentação do projeto ${nome}: ${tipo} em desktop${celular ? ' e celular' : ''}`,
   altApp: (nome: string) => `Apresentação do projeto ${nome}: telas do app ${nome}`,
+  /** Capa composta do card da /projetos (rodada 30). */
+  altCapa: (nome: string, tipo: string, formato: string, app: boolean) =>
+    `Capa do projeto ${nome}: ${app ? `telas do app ${nome}` : formato === 'mosaico' ? 'recortes da página' : `${tipo} em desktop`}`,
   proximo: 'Próximo projeto',
 } as const
 

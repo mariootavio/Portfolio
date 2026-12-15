@@ -14,8 +14,8 @@ import { gsap, ScrollTrigger } from '~/lib/gsap'
  * no pointerenter/focusin, nunca por quadro.
  */
 
-export const CLIP_FECHADO = 'inset(14% 0% 0% 0% round 20px)'
-export const CLIP_ABERTO = 'inset(0% 0% 0% 0% round 20px)'
+export const CLIP_FECHADO = 'inset(14% 0% 0% 0% round 16px)'
+export const CLIP_ABERTO = 'inset(0% 0% 0% 0% round 16px)'
 const HOVER = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 const BRILHO = { repouso: 0.18, ativo: 0.28 }
 
