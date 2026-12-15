@@ -323,7 +323,7 @@ export const faq = {
     {
       pergunta: 'Você faz só o design ou só o desenvolvimento?',
       resposta:
-        'Dá para contratar só o UX/UI no Figma ou só o desenvolvimento a partir de um layout pronto.',
+        'Faço os dois separados também. Dá para contratar só o UX/UI: entrego o layout no Figma, com as telas desktop e mobile prontas para outro dev construir. Ou só o desenvolvimento: você me manda o layout pronto e eu transformo em site, rápido, responsivo e pronto para o Google.',
     },
     {
       pergunta: 'O site fica pronto para aparecer no Google?',
@@ -333,7 +333,12 @@ export const faq = {
     {
       pergunta: 'E depois que o projeto vai ao ar?',
       resposta:
-        'Ajustes simples entram no projeto, com a quantidade combinada antes de começar. Novas seções ou reformulações são orçadas à parte. Também faço ajustes em sites que já estão no ar.',
+        'Ajustes simples entram no projeto, com a quantidade combinada antes de começar. Novas seções ou reformulações são orçadas à parte.',
+    },
+    {
+      pergunta: 'Você faz ajustes em sites que já existem?',
+      resposta:
+        'Faço. Pode ser uma correção, uma seção nova, uma melhoria de layout ou de velocidade, em WordPress ou em código. Você me manda o link e o que precisa, eu avalio e passo o orçamento.',
     },
   ],
 } as const

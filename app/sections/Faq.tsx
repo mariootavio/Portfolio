@@ -24,16 +24,22 @@ const BALAO = 'rounded-2xl rounded-br-[4px] border border-[rgb(143_176_255/0.22)
 
 /** Grade da conversa: a mesma do container (12 colunas, mesmos gaps do cabeçalho). */
 const GRADE = 'grid grid-cols-12 gap-x-4 md:gap-x-6'
-/** Linha da resposta: col 3–10 (desktop) ou recuo de 24px (mobile); balão + avatar no fim. */
+/**
+ * Linha da resposta. Mobile: recuo fixo de 40px, balão na largura restante, avatar no fim.
+ * md+: grade de 12; balão da coluna 6 à 11 (até 560px, encostado à direita) e avatar na 12,
+ * puxado para ficar a 10px do balão.
+ */
 const RESPOSTA =
-  'col-span-12 flex items-end justify-end gap-2.5 pl-6 md:col-span-8 md:col-start-3 md:pl-0'
+  'flex items-end justify-end gap-2.5 pl-10 md:grid md:grid-cols-12 md:gap-x-6 md:pl-0'
+/** Posição do balão dentro da linha (desktop). */
+const COLUNA_BALAO = 'md:col-span-6 md:col-start-6 md:justify-self-end'
 
 /** Avatar 32px com o monograma `MO_` (decorativo: quem responde é sempre o Mario). */
 function Avatar() {
   return (
     <span
       aria-hidden
-      className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#1f232b] bg-preto text-branco"
+      className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#1f232b] bg-preto text-branco md:col-start-12 md:-ml-3.5"
     >
       <Monogram className="h-2!" />
     </span>
@@ -55,9 +61,12 @@ function Avatar() {
  *   três pontos enquanto digita, balão de fala com a resposta aberta (mesma mola de "O que eu faço";
  *   o loop dorme parado e fora da tela).
  * - Movimento reduzido: sem "digitando" nem entrada; símbolo parado no "?".
- * - Grade (rodada 19): a conversa usa a mesma grade de 12 colunas do container. Perguntas
- *   alinhadas à borda esquerda (até a coluna 8); respostas da coluna 3 à 10, todas com a mesma
- *   largura e o avatar MO_ no fim da coluna 10. Mobile: largura total, respostas com recuo de 24px.
+ * - Grade (rodadas 19 e 20): a conversa usa a mesma grade de 12 colunas do container. Perguntas
+ *   alinhadas à borda esquerda (até a coluna 8); respostas da coluna 6 à 11, todas com a mesma
+ *   largura (até 560px, encostadas à direita) e o avatar MO_ na coluna 12. Mobile: respostas com
+ *   recuo fixo de 40px e a largura restante.
+ * - Fundo: o brilho e os pontos têm máscara vertical que zera antes da borda de baixo da seção
+ *   (rodada 20), para não desenhar uma linha na emenda com a seção seguinte.
  */
 export function Faq({ virada }: { virada?: boolean }) {
   const base = useId()
@@ -158,12 +167,18 @@ export function Faq({ virada }: { virada?: boolean }) {
 
         {/* Conversa, com o símbolo de pontos ao fundo */}
         <div className="relative mt-[clamp(56px,6vw,96px)]">
+          {/* Camada da máscara: vai da largura da tela até a borda de baixo da seção (o padding
+              inferior do container) e apaga brilho e pontos antes dela, sem linha na emenda. */}
           <div
             aria-hidden
-            className="pointer-events-none absolute top-0 left-1/2 size-[300px] -translate-x-1/2 lg:top-1/2 lg:size-[clamp(520px,44vw,680px)] lg:-translate-y-1/2"
+            className="pointer-events-none absolute -top-[600px] bottom-[calc(clamp(80px,9vw,140px)*-1)] left-1/2 w-screen -translate-x-1/2 [mask-image:linear-gradient(to_bottom,#000_calc(100%_-_clamp(80px,9vw,140px)),transparent)]"
           >
-            <div className="absolute -inset-[20%] rounded-full bg-[radial-gradient(circle,rgb(43_89_255/0.16),transparent_62%)]" />
-            <DotSymbol ativo={forma} formas={FORMAS} className="absolute inset-0 opacity-55" />
+            <div className="absolute inset-x-0 top-[600px] bottom-[clamp(80px,9vw,140px)]">
+              <div className="absolute top-0 left-1/2 size-[300px] -translate-x-1/2 lg:top-1/2 lg:size-[clamp(520px,44vw,680px)] lg:-translate-y-1/2">
+                <div className="absolute -inset-[20%] rounded-full bg-[radial-gradient(circle,rgb(43_89_255/0.16),transparent_62%)]" />
+                <DotSymbol ativo={forma} formas={FORMAS} className="absolute inset-0 opacity-55" />
+              </div>
+            </div>
           </div>
 
           <ol ref={lista} className="chat-lista relative flex flex-col gap-3">
@@ -199,12 +214,13 @@ export function Faq({ virada }: { virada?: boolean }) {
                     {/* Digitando */}
                     <div aria-hidden inert className={clsx('chat-altura', digita && 'is-on')}>
                       <div className="overflow-hidden">
-                        <div className={clsx(GRADE, 'pt-3')}>
+                        <div className="pt-3">
                           <div className={RESPOSTA}>
                             <span
                               data-on={digita || undefined}
                               className={clsx(
                                 BALAO,
+                                COLUNA_BALAO,
                                 'chat-digitando flex gap-1.5 px-[18px] py-[18px]',
                               )}
                             >
@@ -223,13 +239,14 @@ export function Faq({ virada }: { virada?: boolean }) {
                       className={clsx('chat-altura', responde && 'is-on')}
                     >
                       <div className="overflow-hidden">
-                        <div className={clsx(GRADE, 'pt-3')}>
+                        <div className="pt-3">
                           <div className={RESPOSTA}>
                             <p
                               data-on={responde || undefined}
                               className={clsx(
                                 BALAO,
-                                'chat-resposta flex-1 px-[18px] py-[14px] text-[15px] leading-relaxed text-[#d6dae1]',
+                                COLUNA_BALAO,
+                                'chat-resposta flex-1 px-[18px] py-[14px] text-[15px] leading-relaxed text-[#d6dae1] md:w-full md:max-w-[560px]',
                               )}
                             >
                               {it.resposta}

@@ -175,9 +175,10 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
   1. **Que tipos de projeto você faz?** — Landing pages, sites institucionais, apps e sistemas sob medida para o seu negócio. Do design no Figma até o projeto no ar.
   2. **Quanto tempo leva um projeto?** — Depende do tamanho: uma landing page leva menos tempo que um site institucional, e um app ou sistema leva mais. O prazo é combinado no início, depois que eu entendo o escopo.
   3. **Como funciona o orçamento?** — Você me conta a ideia pelo WhatsApp, eu faço algumas perguntas e envio uma proposta com escopo, prazo e valor.
-  4. **Você faz só o design ou só o desenvolvimento?** — Dá para contratar só o UX/UI no Figma ou só o desenvolvimento a partir de um layout pronto.
+  4. **Você faz só o design ou só o desenvolvimento?** — Faço os dois separados também. Dá para contratar só o UX/UI: entrego o layout no Figma, com as telas desktop e mobile prontas para outro dev construir. Ou só o desenvolvimento: você me manda o layout pronto e eu transformo em site, rápido, responsivo e pronto para o Google.
   5. **O site fica pronto para aparecer no Google?** — Sim. HTML semântico, dados estruturados, velocidade e configuração de domínio e SSL fazem parte do trabalho.
-  6. **E depois que o projeto vai ao ar?** — Ajustes simples entram no projeto, com a quantidade combinada antes de começar. Novas seções ou reformulações são orçadas à parte. Também faço ajustes em sites que já estão no ar.
+  6. **E depois que o projeto vai ao ar?** — Ajustes simples entram no projeto, com a quantidade combinada antes de começar. Novas seções ou reformulações são orçadas à parte.
+  7. **Você faz ajustes em sites que já existem?** — Faço. Pode ser uma correção, uma seção nova, uma melhoria de layout ou de velocidade, em WordPress ou em código. Você me manda o link e o que precisa, eu avalio e passo o orçamento.
   - Saiu (rodada 19): **Consigo atualizar o conteúdo sozinho?**
 
 ### 2.8 Frases + banner CTA `#contato` (rodada 4, 08/12) — RASCUNHO, o Mario aprova
