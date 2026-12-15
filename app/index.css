@@ -892,14 +892,27 @@ html[data-boot] header [data-logo] {
   display: none;
 }
 
-/* TESTE (rodada 25): caixa com blur no título "Tem um projeto em mente?" (TITLE_GLASS no
-   Fechamento.tsx). Só o blur do que está atrás, sem gradiente nem brilho. Sem backdrop-filter, o
-   fundo fica mais fechado (.85). */
+/* TESTE (rodadas 25 e 26): caixa com blur nos dois títulos da fase preta do CTA (TITLE_GLASS no
+   Fechamento.tsx). Só o blur do que está atrás, sem gradiente, brilho nem sombra; borda azul-clara
+   #8FB0FF a 35% (rodada 26). Sem backdrop-filter, o fundo fica mais fechado (.85).
+   --envolve: a caixa envolve o texto (frase 1); --fundo: camada atrás do texto, do mesmo tamanho
+   (frase 2: não muda o layout do banner, que vira o CTA). O padding é o mesmo nas duas. */
 .titulo-vidro {
-  border: 1px solid rgb(255 255 255 / 0.1);
+  --vidro-y: 24px;
+  --vidro-x: 24px;
+  border: 1px solid rgb(143 176 255 / 0.35);
   border-radius: 20px;
   background: rgb(10 11 13 / 0.85);
-  padding: 24px;
+}
+.titulo-vidro--envolve {
+  padding: var(--vidro-y) var(--vidro-x);
+}
+.titulo-vidro--fundo {
+  inset: calc(var(--vidro-y) * -1) calc(var(--vidro-x) * -1);
+  /* O título da frase 2 pode ocupar o container todo (mobile): a camada não passa de 8px da
+     borda da tela. */
+  left: max(calc(var(--vidro-x) * -1), calc((100% - 100vw) / 2 + 8px));
+  right: max(calc(var(--vidro-x) * -1), calc((100% - 100vw) / 2 + 8px));
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .titulo-vidro {
@@ -910,7 +923,8 @@ html[data-boot] header [data-logo] {
 }
 @media (min-width: 768px) {
   .titulo-vidro {
-    padding: 40px 64px;
+    --vidro-y: 40px;
+    --vidro-x: 64px;
   }
 }
 

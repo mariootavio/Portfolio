@@ -21,8 +21,10 @@ import { amostrar } from './formasPontos'
  *
  * Também no banner azul do CTA final (rodadas 21 e 23): pontos brancos (`cor`, `alfa`), mouse
  * vindo do palco (`alvo`; os pontos são empurrados igual aqui) e forma `-1` (vazia) até o azul
- * cobrir a tela; aí os pontos se montam como na troca de frente. Rodada 24: lá com `cobertura`
- * (o símbolo pode ser menor que aqui e os traços não podem ter falha).
+ * cobrir a tela; aí os pontos se montam como na troca de frente. Rodada 26: lá com a mesma
+ * matriz daqui (`matriz`: o n×n que "O que eu faço" usa nesta tela) e um `passo` próprio (px
+ * inteiros entre os pontos; o tamanho do ponto acompanha), com cada ponto num pixel inteiro: em
+ * repouso o desenho é o mesmo, só em outra escala, reto e sem ponto faltando.
  */
 
 type Props = {
@@ -39,8 +41,11 @@ type Props = {
   /** Quem recebe o mouse (padrão: o próprio bloco). No banner do CTA o bloco fica sob uma camada
    *  sem clique: o palco escuta e as coordenadas vão para o canvas. */
   alvo?: React.RefObject<HTMLElement | null>
-  /** Amostragem por cobertura (`amostrar`): traço contínuo em símbolo pequeno (banner do CTA). */
-  cobertura?: boolean
+  /** Distância entre os pontos em px inteiros (padrão: a grade da seção, 13 ou 10). Com ele, a
+   *  grade é a do próprio bloco e cada ponto fica num pixel inteiro. */
+  passo?: number
+  /** Lado da matriz da forma (n×n; padrão: lado do bloco ÷ passo). */
+  matriz?: number
   className?: string
   style?: React.CSSProperties
 }
@@ -80,7 +85,8 @@ export function DotSymbol({
   cor = AZUL,
   alfa = 1,
   alvo,
-  cobertura = false,
+  passo,
+  matriz,
   className,
   style,
 }: Props) {
@@ -124,8 +130,11 @@ export function DotSymbol({
     const desenhar = () => {
       cx.clearRect(0, 0, L, L)
       cx.fillStyle = cor
-      const sz = Math.max(1, Math.round(G * 0.46 * dpr)) / dpr
-      const meio = sz / 2
+      // Com `passo`: ponto de lado inteiro, centrado num pixel inteiro (nada de subpixel).
+      const sz = passo
+        ? Math.max(1, Math.round(G * 0.46))
+        : Math.max(1, Math.round(G * 0.46 * dpr)) / dpr
+      const meio = passo ? Math.floor(sz / 2) : sz / 2
       cx.globalAlpha = alfa
       cx.beginPath()
       for (const p of pts) if (p.al >= 1) cx.rect(px(p.x - meio), px(p.y - meio), sz, sz)
@@ -195,7 +204,7 @@ export function DotSymbol({
     }
 
     const alvos = (i: number) =>
-      i < 0 ? [] : amostrar(i, n, cobertura).map(([x, y]) => [ox + x * G, oy + y * G])
+      i < 0 ? [] : amostrar(i, n).map(([x, y]) => [ox + x * G, oy + y * G])
 
     /** Troca a forma: só muda os alvos. `ja`: sem animação (resize, movimento reduzido). */
     const mostra = (i: number, ja = false) => {
@@ -247,10 +256,14 @@ export function DotSymbol({
       if (!b.width) return
       const novoDpr = Math.min(window.devicePixelRatio || 1, 2)
       const novoL = b.width + MARGEM * 2
-      const novoG = desktop.matches ? 13 : 10
+      const novoG = passo ?? (desktop.matches ? 13 : 10)
       // A grade da seção tem pontos em (k + 0.5)·G a partir do canto dela: o símbolo começa no
       // primeiro ponto dentro do bloco (deslocamento do canvas em relação à seção, módulo G).
-      const primeiro = (d: number) => (Math.ceil((MARGEM + d) / novoG - 0.5) + 0.5) * novoG - d
+      // Com `passo`, a grade é a do bloco: o 1º ponto num pixel inteiro, a meio passo da borda.
+      const primeiro = (d: number) =>
+        passo
+          ? MARGEM + Math.floor(passo / 2)
+          : (Math.ceil((MARGEM + d) / novoG - 0.5) + 0.5) * novoG - d
       const novoOx = primeiro(b.left - MARGEM - s.left)
       const novoOy = primeiro(b.top - MARGEM - s.top)
       const igual =
@@ -269,13 +282,13 @@ export function DotSymbol({
       cv.height = Math.round(L * dpr)
       cv.style.width = cv.style.height = `${L}px`
       cx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      n = Math.floor(b.width / G)
+      n = matriz ?? Math.floor(b.width / G)
       mostra(ativoRef.current, true)
       // As outras formas deste tamanho ficam prontas num momento livre.
       cancelarOcioso()
       const tam = n
       cancelarOcioso = quandoOcioso(() => {
-        for (const i of formas) if (i >= 0) amostrar(i, tam, cobertura)
+        for (const i of formas) if (i >= 0) amostrar(i, tam)
       })
     }
 
@@ -331,7 +344,7 @@ export function DotSymbol({
       ouvinte.removeEventListener('pointerleave', onLeave)
       mostrarRef.current = () => {}
     }
-  }, [secao, formas, cor, alfa, alvo, cobertura])
+  }, [secao, formas, cor, alfa, alvo, passo, matriz])
 
   return (
     <div ref={bloco} aria-hidden className={className} style={style}>

@@ -46,46 +46,71 @@ const sorteio = (i: number) => {
 
 // ── Banner azul: os 2 símbolos de "O que eu faço" ─────────────────────────────────────────────
 
-export type PosSimbolo = { forma: number; x: number; y: number; s: number }
+export type PosSimbolo = {
+  forma: number
+  /** Canto do bloco (px inteiros, relativo ao banner). */
+  x: number
+  y: number
+  /** Lado do bloco (n × p). */
+  s: number
+  /** Distância entre os pontos (px inteiros). */
+  p: number
+  /** Lado da matriz da forma (a de "O que eu faço" nesta tela). */
+  n: number
+}
 
 /** Os mesmos de "O que eu faço": 0 = `</>` (Full-stack), 8 = tela com cursor (UX/UI). */
 export const FORMA_CODIGO = 0
 export const FORMA_TELA = 8
 
 /** Distância livre entre qualquer ponto do símbolo e o texto (título, subtítulo e botão). */
-const FOLGA_SIMBOLO = 28
-const FOLGA_SIMBOLO_MOBILE = 20
+const FOLGA_SIMBOLO = 20
+const FOLGA_SIMBOLO_MOBILE = 16
 /** Onde o `</>` começa: logo abaixo da altura do menu (pílula até 80px; barra até ~76 no mobile). */
-const ABAIXO_MENU = 96
-const ABAIXO_MENU_MOBILE = 88
+const ABAIXO_MENU = 88
+/** Largura desenhada pedida (rodada 26): `</>` ~320px e tela ~360px no desktop. */
+const LARGURA_ALVO: Record<number, number> = { [FORMA_CODIGO]: 320, [FORMA_TELA]: 360 }
+/** Menor passo aceito (px entre os pontos) antes de desistir do símbolo. */
+const PASSO_MIN = 5
+
+/** Matriz do símbolo de "O que eu faço" no desktop em 1440 (bloco de ~519px ÷ 13). */
+const MATRIZ_DESKTOP = 39
 
 /**
- * Rodada 24: `</>` no canto de cima à esquerda, com a parte desenhada começando logo abaixo da
- * altura do menu, e a tela com cursor no canto de baixo à direita (mobile: só o `</>`). Cada
- * símbolo é o maior que cabe (de `smax` para baixo, no passo da grade): o teste é ponto a ponto
- * (a forma amostrada na grade, igual ao `DotSymbol`), então um ponto não pode cair no texto + folga,
- * no header nem fora da tela, mas o vazio da forma (ex.: embaixo das setas do `</>`) pode passar ao
- * lado do título. Posição sempre presa à grade do banner (os pontos caem na malha do fundo).
+ * Matriz (n×n) que o símbolo de "O que eu faço" usa nesta tela: lado do bloco ÷ grade. No mobile
+ * (lá o bloco tem ~210px, matriz 21×21) o ícone do azul é maior que o de lá e a matriz de 21
+ * ampliada fica com traço de um ponto e falhas: usa a do desktop (decisão da rodada 26).
+ */
+function matrizServicos(mobile: boolean) {
+  // Abaixo de 1024px (mobile e tablet) o bloco de lá é pequeno: a matriz do desktop.
+  if (mobile || !window.matchMedia('(min-width: 1024px)').matches) return MATRIZ_DESKTOP
+  const bloco = document.querySelector<HTMLElement>('[data-simbolo-servicos]')
+  const n = bloco ? Math.floor(bloco.offsetWidth / 13) : 0
+  return n > 8 ? n : MATRIZ_DESKTOP
+}
+
+/**
+ * Rodada 26: `</>` no canto de cima à esquerda (a parte desenhada começa logo abaixo da altura do
+ * menu) e a tela com cursor no canto de baixo à direita (mobile: só o `</>`). Os pontos são os de
+ * "O que eu faço": a mesma matriz (`amostrar(forma, n)` com o n de lá), só com outro passo, e o
+ * tamanho do ponto acompanha (`DotSymbol` com `passo`/`matriz`); nada é amostrado de novo em outra
+ * resolução. O passo parte do que dá a largura pedida (`LARGURA_ALVO`; no mobile, ~2/3 da tela) e
+ * desce 1px por vez até nenhum ponto cair no texto + folga, no menu ou fora da tela (o vazio da
+ * forma pode passar ao lado do título). Tudo em px inteiros.
  */
 export function posicionarSimbolos(banner: HTMLElement, conteudo: HTMLElement): PosSimbolo[] {
   const W = banner.clientWidth
   const H = banner.clientHeight
   if (!W || !H) return []
   const mobile = W < 768
-  const G = window.matchMedia('(min-width: 1024px)').matches ? 13 : 10
-  const topo = mobile ? ABAIXO_MENU_MOBILE : ABAIXO_MENU
   const barreiras = areasDoTexto(
     [...conteudo.querySelectorAll('h2, p, a')],
     banner.getBoundingClientRect(),
     mobile ? FOLGA_SIMBOLO_MOBILE : FOLGA_SIMBOLO,
   )
-  barreiras.push(zonaHeader(W, topo))
-
-  // Abaixo de 1440 o título chega perto das bordas: o símbolo encosta mais no canto (20px).
+  barreiras.push(zonaHeader(W, ABAIXO_MENU))
   const pad = mobile || W < 1440 ? 20 : Math.max(24, Math.round(W * 0.03))
-  const smax = mobile ? Math.min(300, W * 0.78) : Math.min(720, W * 0.36)
-  const smin = mobile ? 120 : 200
-  const meio = G * 0.25 // meio lado do ponto desenhado (0,46 G)
+  const n = matrizServicos(mobile)
 
   const lista: { forma: number; canto: 'cima' | 'baixo' }[] = mobile
     ? [{ forma: FORMA_CODIGO, canto: 'cima' }]
@@ -96,44 +121,31 @@ export function posicionarSimbolos(banner: HTMLElement, conteudo: HTMLElement): 
 
   const out: PosSimbolo[] = []
   for (const { forma, canto } of lista) {
-    for (let n = Math.floor(smax / G); n * G >= smin; n--) {
-      const pts = amostrar(forma, n, true)
-      if (!pts.length) continue
-      const xs = pts.map((p) => p[0])
-      const ys = pts.map((p) => p[1])
-      const [cl, cr, ct, cb] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-      // Canto do bloco (múltiplo de G: o 1º ponto cai em G/2, como na malha do banner). Testa os
-      // dois encaixes vizinhos na grade, em x e em y (o mais perto do canto primeiro).
-      const ex = (canto === 'cima' ? pad - cl * G : W - pad - (cr + 1) * G) / G
-      const ey = (canto === 'cima' ? topo - ct * G : H - pad - (cb + 1) * G) / G
-      const [xa, xb] =
-        canto === 'cima' ? [Math.floor(ex), Math.ceil(ex)] : [Math.ceil(ex), Math.floor(ex)]
-      const [ya, yb] =
-        canto === 'cima' ? [Math.floor(ey), Math.ceil(ey)] : [Math.ceil(ey), Math.floor(ey)]
-      const livre = (x0: number, y0: number) =>
-        pts.every(([x, y]) => {
-          const cx = x0 + (x + 0.5) * G
-          const cy = y0 + (y + 0.5) * G
-          const p = { l: cx - meio, t: cy - meio, r: cx + meio, b: cy + meio }
-          return p.l >= 0 && p.t >= 0 && p.r <= W && p.b <= H && !barreiras.some((b) => cruza(p, b))
-        })
-      const encaixe = [
-        [xa, ya],
-        [xb, ya],
-        [xa, yb],
-        [xb, yb],
-      ]
-        .map(([i, j]) => [i * G, j * G])
-        .find(([x0, y0]) => livre(x0, y0))
-      if (!encaixe) continue
-      const [x0, y0] = encaixe
-      out.push({ forma, x: x0, y: y0, s: n * G })
+    const pts = amostrar(forma, n)
+    if (!pts.length) continue
+    const xs = pts.map((q) => q[0])
+    const ys = pts.map((q) => q[1])
+    const [cl, cr, ct, cb] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+    const alvo = mobile ? Math.min(260, W * 0.66) : LARGURA_ALVO[forma]
+    for (let p = Math.max(PASSO_MIN, Math.round(alvo / (cr - cl + 1))); p >= PASSO_MIN; p--) {
+      const sz = Math.max(1, Math.round(p * 0.46))
+      const x0 = canto === 'cima' ? pad - cl * p : W - pad - (cr + 1) * p
+      const y0 = canto === 'cima' ? ABAIXO_MENU - ct * p : H - pad - (cb + 1) * p
+      // Centro de cada ponto, como o DotSymbol desenha: x0 + x·p + ⌊p/2⌋ (pixel inteiro).
+      const livre = pts.every(([x, y]) => {
+        const cx = x0 + x * p + Math.floor(p / 2)
+        const cy = y0 + y * p + Math.floor(p / 2)
+        const d = { l: cx - sz / 2, t: cy - sz / 2, r: cx + sz / 2, b: cy + sz / 2 }
+        return d.l >= 0 && d.t >= 0 && d.r <= W && d.b <= H && !barreiras.some((b) => cruza(d, b))
+      })
+      if (!livre) continue
+      out.push({ forma, x: x0, y: y0, s: n * p, p, n })
       // O outro símbolo não encosta neste (48px em volta da parte desenhada).
       barreiras.push({
-        l: x0 + cl * G - 48,
-        t: y0 + ct * G - 48,
-        r: x0 + (cr + 1) * G + 48,
-        b: y0 + (cb + 1) * G + 48,
+        l: x0 + cl * p - 48,
+        t: y0 + ct * p - 48,
+        r: x0 + (cr + 1) * p + 48,
+        b: y0 + (cb + 1) * p + 48,
       })
       break
     }
@@ -189,7 +201,7 @@ function retangulo(el: Element, ref: DOMRect): Ret {
  * das frases: os itens passam atrás delas). Os que ficam atrás de `atras` (a caixa do título e a
  * frase 2, ao longo da subida) ganham opacidade de no máximo `OPACIDADE_ATRAS`; os outros ficam
  * com a da profundidade (`data-opacidade`). A opacidade final vai em `data-op` e os índices de
- * `atras` cruzados em `data-atras` (a timeline usa os dois).
+ * `atras` cruzados em `data-atras`.
  */
 export function espalharAssets(
   palco: HTMLElement,

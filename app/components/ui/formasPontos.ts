@@ -217,14 +217,10 @@ function desenharForma(g: CanvasRenderingContext2D, i: number) {
 const cache = new Map<string, [number, number][]>()
 let rascunho: CanvasRenderingContext2D | null = null
 
-/**
- * Células acesas da forma numa grade n×n, ordenadas pelo ângulo (os pontos "giram" na troca).
- * Padrão: a célula acende se o centro dela cai no traço. `cobertura` (rodada 24, banner do CTA):
- * acende se ≥ 30% da célula é traço; numa grade mais grossa (símbolo menor que o de "O que eu
- * faço") os traços ficam contínuos, sem ponto faltando. Com a grade fina o resultado é quase igual.
- */
-export function amostrar(forma: number, n: number, cobertura = false) {
-  const chave = `${forma}-${n}${cobertura ? '-c' : ''}`
+/** Células acesas da forma numa grade n×n (a célula acende se o centro dela cai no traço),
+ *  ordenadas pelo ângulo (os pontos "giram" na troca). */
+export function amostrar(forma: number, n: number) {
+  const chave = `${forma}-${n}`
   const pronto = cache.get(chave)
   if (pronto) return pronto
   if (!rascunho) {
@@ -237,22 +233,11 @@ export function amostrar(forma: number, n: number, cobertura = false) {
   const d = g.getImageData(0, 0, LADO, LADO).data
   const out: [number, number][] = []
   const passo = LADO / n
-  const cheio = (px: number, py: number) => d[(py * LADO + px) * 4 + 3] > 110
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
-      if (!cobertura) {
-        if (cheio(Math.floor((x + 0.5) * passo), Math.floor((y + 0.5) * passo))) out.push([x, y])
-        continue
-      }
-      // Fração de traço na célula (amostra de 4 em 4 px).
-      let tem = 0
-      let total = 0
-      for (let py = Math.floor(y * passo); py < Math.floor((y + 1) * passo); py += 4)
-        for (let px = Math.floor(x * passo); px < Math.floor((x + 1) * passo); px += 4) {
-          total++
-          if (cheio(px, py)) tem++
-        }
-      if (total && tem / total >= 0.3) out.push([x, y])
+      const px = Math.floor((x + 0.5) * passo)
+      const py = Math.floor((y + 0.5) * passo)
+      if (d[(py * LADO + px) * 4 + 3] > 110) out.push([x, y])
     }
   out.sort(
     (a, b) => Math.atan2(a[1] - n / 2, a[0] - n / 2) - Math.atan2(b[1] - n / 2, b[0] - n / 2),

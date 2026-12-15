@@ -27,10 +27,12 @@ const CHEIO = 0.88
 const SO_A_FORMA: Record<number, readonly number[]> = { 0: [0], 8: [8] }
 
 /**
- * TESTE (rodada 25): o título "Tem um projeto em mente?" dentro de uma caixa com blur
- * (`.titulo-vidro` em index.css), título em branco, e os itens da fase preta passando atrás dela
- * (sem área reservada em volta das frases; os que ficam atrás vão a no máximo 0,6 de opacidade).
- * `false` volta ao título solto da rodada 24 (névoa → branco e ~60px livres em volta das frases).
+ * TESTE (rodadas 25 e 26): os dois títulos da fase preta numa caixa com blur (`.titulo-vidro` em
+ * index.css, a mesma classe): "Tem um projeto em mente?" (em branco) e, na rodada 26, "Vamos tirar
+ * ele do papel." (camada atrás do texto, que some com fade no início da transição para o azul).
+ * Os itens da fase preta passam atrás delas (sem área reservada em volta das frases; os que ficam
+ * atrás vão a no máximo 0,6 de opacidade). `false` volta ao título solto da rodada 24 (névoa →
+ * branco e ~60px livres em volta das frases).
  */
 const TITLE_GLASS = true
 
@@ -153,6 +155,8 @@ export function Fechamento({ virada }: { virada?: boolean }) {
           const [f1, f2] = q('[data-frase]') as HTMLElement[]
           // Bloco da frase 1 (a caixa com blur, ou só o texto): é ele que sai.
           const saida1 = q('[data-saida1]')[0] as HTMLElement
+          // Caixa com blur da frase 2 (rodada 26; só com TITLE_GLASS).
+          const vidro2 = q('[data-vidro2]')[0] as HTMLElement | undefined
           const fundo = q('[data-banner-fundo]')[0] as HTMLElement
           const cta = q('[data-cta]')
           const cursor = q('[data-cursor-cta]')[0] as HTMLElement
@@ -195,7 +199,7 @@ export function Fechamento({ virada }: { virada?: boolean }) {
               TITLE_GLASS ? [] : [f1, f2],
               SUBIDA,
               [],
-              TITLE_GLASS ? [saida1, f2] : [],
+              TITLE_GLASS && vidro2 ? [saida1, vidro2] : [],
             )
             gsap.set(saida1, { yPercent: yp1 })
             gsap.set(f2, { yPercent: yp })
@@ -223,6 +227,7 @@ export function Fechamento({ virada }: { virada?: boolean }) {
           }
 
           gsap.set(f2, { yPercent: 60, autoAlpha: 0 })
+          if (vidro2) gsap.set(vidro2, { autoAlpha: 0 })
           gsap.set(fundo, { autoAlpha: 0 })
           gsap.set(cta, { y: 16, autoAlpha: 0 })
 
@@ -245,17 +250,6 @@ export function Fechamento({ virada }: { virada?: boolean }) {
           tl.to(acende1, { opacity: 1, duration: 0.05, stagger: 0.05 }, 0)
             .to(saida1, { yPercent: -60, autoAlpha: 0, duration: 0.12, ease: 'power1.in' }, 0.28)
             .to(f2, { yPercent: 0, autoAlpha: 1, duration: 0.12, ease: 'power1.out' }, 0.39)
-            // Rodada 25 (caixa com blur): a frase 2 não tem caixa; o que está atrás dela some quando
-            // ela entra (o resto fica como está e foge em 0.56). Sem a caixa, ninguém está atrás.
-            .to(
-              assets,
-              {
-                autoAlpha: (_: number, el: HTMLElement) =>
-                  el.dataset.atras?.split(' ').includes('1') ? 0 : Number(el.dataset.op ?? 1),
-                duration: 0.06,
-              },
-              0.36,
-            )
             .to(acende2, { opacity: 1, duration: 0.04, stagger: 0.04 }, 0.42)
             // O "_" pisca 2 vezes quando a frase acende.
             .to(
@@ -323,6 +317,16 @@ export function Fechamento({ virada }: { virada?: boolean }) {
           // Paralaxe (pelo progresso do pin) e flutuação lenta num único callback do ticker,
           // parado fora da tela: perto = mais rápido. Também liga os símbolos do banner quando o
           // azul cobre a tela (e desliga ao voltar).
+          // Rodada 26: a caixa com blur da frase 2 entra junto com ela (só o fade; o texto segue a
+          // animação dele) e some com fade logo antes do azul nascer no "_", para não cobrir a
+          // transição. Ela não mexe no layout (camada atrás do texto), então o banner fica igual.
+          if (vidro2)
+            tl.to(vidro2, { autoAlpha: 1, duration: 0.12, ease: 'power1.out' }, 0.39).to(
+              vidro2,
+              { autoAlpha: 0, duration: 0.03 },
+              0.535,
+            )
+
           const st = tl.scrollTrigger!
           const setP = profs.map((el) => gsap.quickSetter(el, 'y', 'px') as (v: number) => void)
           const setF = flutua.map((el) => gsap.quickSetter(el, 'y', 'px') as (v: number) => void)
@@ -365,7 +369,7 @@ export function Fechamento({ virada }: { virada?: boolean }) {
         {/* Frase 1 */}
         <div className="container-site grid place-items-center text-center motion-safe:absolute motion-safe:inset-0 motion-reduce:py-24">
           {/* Rodada 25 (teste, `TITLE_GLASS`): a frase numa caixa com blur; a caixa sai junto. */}
-          <div data-saida1 className={clsx(TITLE_GLASS && 'titulo-vidro')}>
+          <div data-saida1 className={clsx(TITLE_GLASS && 'titulo-vidro titulo-vidro--envolve')}>
             <p data-frase className={display}>
               <Palavras texto={fechamento.frase1} branco={TITLE_GLASS} />
             </p>
@@ -388,14 +392,15 @@ export function Fechamento({ virada }: { virada?: boolean }) {
             {simbolos.map((s) => (
               <DotSymbol
                 // A posição entra na chave: o DotSymbol prende os pontos à malha ao montar.
-                key={`${s.forma}-${s.x}-${s.y}-${s.s}`}
+                key={`${s.forma}-${s.x}-${s.y}-${s.p}-${s.n}`}
                 ativo={cheio ? s.forma : -1}
                 formas={SO_A_FORMA[s.forma]}
                 secao={banner}
                 cor={SIMBOLO_COR}
                 alfa={SIMBOLO_ALFA}
                 alvo={palco}
-                cobertura
+                passo={s.p}
+                matriz={s.n}
                 className="absolute"
                 style={{ left: s.x, top: s.y, width: s.s, height: s.s }}
               />
@@ -405,14 +410,23 @@ export function Fechamento({ virada }: { virada?: boolean }) {
             ref={conteudo}
             className="relative container-site flex flex-col items-center text-center"
           >
-            <h2 id="contato-titulo" data-frase className={display}>
-              <Palavras texto={fechamento.frase2} />
-              <span
-                data-cursor-cta
-                aria-hidden
-                className="ml-[0.04em] inline-block h-[0.12em] w-[0.42em] bg-azul align-baseline"
-              />
-            </h2>
+            <div className="relative">
+              {TITLE_GLASS && (
+                <div
+                  data-vidro2
+                  aria-hidden
+                  className="titulo-vidro titulo-vidro--fundo pointer-events-none absolute motion-reduce:hidden"
+                />
+              )}
+              <h2 id="contato-titulo" data-frase className={clsx(display, 'relative')}>
+                <Palavras texto={fechamento.frase2} />
+                <span
+                  data-cursor-cta
+                  aria-hidden
+                  className="ml-[0.04em] inline-block h-[0.12em] w-[0.42em] bg-azul align-baseline"
+                />
+              </h2>
+            </div>
             {/* Rodada 9: frase, subtítulo e botão num bloco só, em fluxo: 28px (20px no mobile) entre o
                 título e o subtítulo, 32px até o botão. */}
             <div data-cta className="mt-5 flex flex-col items-center gap-8 md:mt-7">

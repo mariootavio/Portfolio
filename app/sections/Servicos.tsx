@@ -215,6 +215,7 @@ export function Servicos({ virada }: { virada?: boolean }) {
               no desktop nas col 8–12, no topo da lista e 40px acima dela (até 560px). */}
           <div
             ref={caixaSimbolo}
+            data-simbolo-servicos
             className="relative col-span-12 aspect-square w-[60%] max-w-[320px] justify-self-end lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:-mt-10 lg:w-full lg:max-w-[560px] lg:self-start"
           >
             <DotSymbol
