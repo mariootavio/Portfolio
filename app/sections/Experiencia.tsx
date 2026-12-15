@@ -9,6 +9,7 @@ import { tecnologias } from '~/content/stack'
 import { CV } from '~/lib/config'
 import { gsap, MQ, ScrollTrigger } from '~/lib/gsap'
 import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
+import { useGradeContinua } from '~/lib/gradeContinua'
 
 type Bloco = {
   ano: string
@@ -227,6 +228,8 @@ export function Experiencia({ virada }: { virada?: boolean }) {
 
   const b = BLOCOS[ativo]
 
+  useGradeContinua(raiz)
+
   return (
     <ThemeSection
       ref={raiz}
@@ -235,8 +238,8 @@ export function Experiencia({ virada }: { virada?: boolean }) {
       virada={virada}
       id="experiencia"
       aria-labelledby="experiencia-titulo"
-      // Rodada 15: fundo branco (o resto do tema claro igual). `data-tema="branco"` para a emenda
-      // não tratar como mesma cor do Faixa (#F4F5F7) e a virada arredondada valer.
+      // Rodada 15: fundo branco (o resto do tema claro igual). Rodada 22: a faixa e "Como eu
+      // trabalho" também ficaram brancas, então a emenda é reta (sem topo arredondado nem subida).
       data-tema="branco"
       style={{ '--t-fundo': 'var(--color-branco)' } as CSSProperties}
     >
@@ -293,7 +296,7 @@ export function Experiencia({ virada }: { virada?: boolean }) {
                     aria-hidden
                     className="marcador-trajetoria absolute top-[31px] left-0 size-[10px] rounded-full md:top-[35px]"
                   />
-                  <div className="cartao-trajetoria rounded-2xl border border-[#E3E6EB] bg-branco p-7 md:p-8">
+                  <div className="cartao-trajetoria rounded-2xl border border-[rgb(10_11_13/0.08)] bg-branco p-7 md:p-8">
                     <p className="text-xs font-semibold tracking-[0.12em] text-azul uppercase tabular-nums">
                       {x.ano} · {x.tipo}
                     </p>

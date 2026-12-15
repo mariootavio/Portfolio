@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { Button } from '~/components/ui/Button'
 import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
 import { SectionLabel } from '~/components/ui/SectionLabel'
@@ -7,6 +7,7 @@ import { processo } from '~/content/copy'
 import { MSG, wa } from '~/lib/config'
 import { gsap, MQ } from '~/lib/gsap'
 import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
+import { useGradeContinua } from '~/lib/gradeContinua'
 
 const nn = (i: number) => String(i + 1).padStart(2, '0')
 
@@ -87,12 +88,18 @@ export function Processo({ virada }: { virada?: boolean }) {
     { scope: raiz },
   )
 
+  useGradeContinua(raiz)
+
   return (
     <ThemeSection
       ref={raiz}
       tema="claro"
       fundo="pontos"
       virada={virada}
+      // Rodada 22: fundo #FFFFFF, contínuo com a faixa e a Trajetória (mesmo `data-tema`: emenda
+      // reta, sem virada entre elas); o resto do tema claro igual.
+      data-tema="branco"
+      style={{ '--t-fundo': 'var(--color-branco)' } as CSSProperties}
       id="processo"
       aria-labelledby="processo-titulo"
     >

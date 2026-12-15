@@ -746,7 +746,7 @@ html[data-boot] header [data-logo] {
 }
 .etapa-no {
   border: 2px solid var(--color-azul-200);
-  background: var(--color-gelo);
+  background: var(--t-fundo);
   transition:
     background-color 0.4s ease,
     border-color 0.4s ease;
@@ -766,9 +766,8 @@ html[data-boot] header [data-logo] {
    desktop, o card ativo (o mais perto do meio da tela) ganha a borda esquerda azul de 3px (sombra
    interna, sem mexer no layout); os outros a 50%. Sem subir (rodada 14: o vão entre os cards tem
    que ser igual em todos). */
-/* Rodada 15: a seção ficou branca; borda 1px #E3E6EB + sombra 0 8px 24px a 6% separam o card. */
+/* Rodada 22: só a borda 1px rgba(10,11,13,.08) separa o card do branco (a sombra saiu). */
 .cartao-trajetoria {
-  box-shadow: 0 8px 24px rgb(10 11 13 / 0.06);
   transition: box-shadow 0.5s var(--ease-out-expo);
 }
 @media (min-width: 1024px) {
@@ -779,9 +778,7 @@ html[data-boot] header [data-logo] {
     opacity: 0.5;
   }
   [data-bloco][data-ativo] .cartao-trajetoria {
-    box-shadow:
-      inset 3px 0 0 var(--color-azul),
-      0 8px 24px rgb(10 11 13 / 0.06);
+    box-shadow: inset 3px 0 0 var(--color-azul);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -811,6 +808,7 @@ html[data-boot] header [data-logo] {
 /* Emendas (rodada 9): entre seções da mesma cor (emenda reta), a de baixo sobe 1px e cobre a de
    cima. Sem isso, com zoom (110%) ou alturas fracionadas, aparecia uma fresta de 1px. */
 [data-tema='claro'] + [data-tema='claro'],
+[data-tema='branco'] + [data-tema='branco'],
 [data-tema='escuro'] + [data-tema='escuro'] {
   margin-top: -1px;
 }

@@ -1,10 +1,11 @@
-import { Fragment, useRef } from 'react'
+import { Fragment, useRef, type CSSProperties } from 'react'
 import { faixa } from '~/content/copy'
 import clsx from 'clsx'
 import { gsap } from '~/lib/gsap'
 import { useGSAPOcioso } from '~/lib/useGSAPOcioso'
 import { registrarLoop } from '~/lib/loop'
 import { VIRADA } from '~/lib/viradas'
+import { useGradeContinua } from '~/lib/gradeContinua'
 
 const ROT_A = -3
 const ROT_B = 2.5
@@ -26,6 +27,7 @@ const REPETICOES = 4 // por metade (a outra metade é a cópia que fecha o loop)
  */
 export function Faixa({ virada }: { virada?: boolean }) {
   const raiz = useRef<HTMLElement>(null)
+  useGradeContinua(raiz)
 
   useGSAPOcioso(
     () => {
@@ -93,7 +95,10 @@ export function Faixa({ virada }: { virada?: boolean }) {
     <section
       ref={raiz}
       data-theme="claro"
-      data-tema="claro"
+      // Rodada 22: fundo #FFFFFF entre "Como eu trabalho" e a Trajetória (as três em branco
+      // contínuo, com a grade de pontos alinhada entre elas). As faixas não mudam.
+      data-tema="branco"
+      style={{ '--t-fundo': 'var(--color-branco)' } as CSSProperties}
       className={clsx(virada && VIRADA, 'fundo-pontos relative overflow-x-clip bg-fundo')}
     >
       <p className="sr-only">{faixa.frase}</p>
