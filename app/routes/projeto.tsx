@@ -4,7 +4,8 @@ import { NaoEncontrada } from '~/components/shell/NaoEncontrada'
 import { AnchorTabs, type Aba } from '~/components/projeto/AnchorTabs'
 import { FlowGallery } from '~/components/projeto/FlowGallery'
 import { PhoneJourney } from '~/components/projeto/PhoneJourney'
-import { NextProject } from '~/components/projeto/NextProject'
+import { animarCards } from '~/components/projeto/animarCards'
+import { CardProjeto } from '~/components/projeto/CardProjeto'
 import { SiteViewer } from '~/components/projeto/SiteViewer'
 import { TelaExplodida } from '~/components/projeto/TelaExplodida'
 import { Button } from '~/components/ui/Button'
@@ -12,7 +13,7 @@ import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
 import { SectionLabel } from '~/components/ui/SectionLabel'
 import { ThemeSection } from '~/components/ui/ThemeSection'
 import { jornada, manifestApp, manifestSite } from '~/content/capturas'
-import { caseRotulos, seoTextos } from '~/content/copy'
+import { cardProjeto, caseRotulos, seoTextos } from '~/content/copy'
 import { getProjeto, numeroProjeto, proximoProjeto, type Projeto } from '~/content/projetos'
 import { initAppear } from '~/lib/appear'
 import { MSG, SITE_URL, wa } from '~/lib/config'
@@ -20,8 +21,8 @@ import { gsap, useGSAP } from '~/lib/gsap'
 import { seo } from '~/lib/seo'
 import type { Route } from './+types/projeto'
 
-/** Imagem OG do case (`npm run og`); sem ela, a da home. */
-const ogDe = (slug: string) => `/og/og-${slug}.png`
+/** Imagem OG do case: a CapaApresentacao em 1200×630 (`scripts/build-og.mjs`, rodada 28). */
+const ogDe = (slug: string) => `/og/${slug}.png`
 
 export const meta = ({ params }: Route.MetaArgs) => {
   const p = getProjeto(params.slug)
@@ -75,7 +76,11 @@ export default function Projeto({ params }: Route.ComponentProps) {
     () => {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => initAppear(raiz.current!))
-      return () => mm.revert()
+      const desfazerCards = animarCards(raiz.current!)
+      return () => {
+        mm.revert()
+        desfazerCards()
+      }
     },
     { scope: raiz, dependencies: [params.slug], revertOnUpdate: true },
   )
@@ -272,8 +277,10 @@ export default function Projeto({ params }: Route.ComponentProps) {
         ))}
 
         {/* Fim: próximo projeto, voltar e CTA */}
-        <div data-appear className="pb-8">
-          <NextProject projeto={proximo} />
+        <div className="pb-8">
+          {/* Rodada 28: a CapaApresentacao grande, com o mesmo card e hover da grade. */}
+          <p className="mb-6 label text-texto-2">{cardProjeto.proximo}</p>
+          <CardProjeto projeto={proximo} variante="grande" titulo="h2" />
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <Button href="/projetos" variant="secondary" icon={null}>
               {r.voltar}

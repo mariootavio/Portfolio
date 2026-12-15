@@ -4,7 +4,16 @@
  * Este arquivo também é lido pelo `react-router.config.ts` (slugs do prerender): sem imports de alias.
  */
 
+import capasGeradas from './cores-projetos.json'
+
 export type Tipo = 'Landing page' | 'Institucional' | 'App'
+
+/** Rótulo do tipo na pílula do palco e na linha "Tipo · Categoria · Papel" (rodada 28). */
+export const ROTULO_TIPO: Record<Tipo, string> = {
+  'Landing page': 'Landing page',
+  Institucional: 'Site institucional',
+  App: 'App',
+}
 
 export type Ferramenta = { nome: string; uso: string }
 
@@ -15,9 +24,18 @@ export type Projeto = {
   categoria: string
   papel: string
   stack: string[]
-  /** Cor principal da marca do cliente (hex). `undefined` = [PREENCHER]. */
+  /**
+   * Cor principal da marca do cliente (hex), usada só no brilho do palco e no "Próximo projeto".
+   * Sem valor, vale a sugestão do `scripts/capas.mjs` (`cores-projetos.json`).
+   */
   cor?: string
-  /** 1 linha, também é a meta description do case. */
+  /** Logo branco monocromático do cliente (SVG/PNG em `public/`). Sem ele, o palco mostra o nome. */
+  logo?: string
+  /** Capas da CapaApresentacao (sites e landings), sem extensão; geradas por `scripts/capas.mjs`. */
+  capa?: { desktop: string; mobile?: string }
+  /** As 3 telas do leque dos apps: abertura/home, ação principal, confirmação (sem extensão). */
+  capaTelas?: [string, string, string]
+  /** 1 linha, também é a meta description do case e a descrição do card (rodada 28). */
   resumo: string
   visaoGeral?: string
   desafio?: string
@@ -37,7 +55,7 @@ export type Projeto = {
 const WP_STACK = ['WordPress', 'HTML', 'CSS', 'JavaScript', 'GSAP']
 const WP_PAPEL = 'Desenvolvimento WordPress'
 
-export const projetos: Projeto[] = [
+const lista: Projeto[] = [
   {
     slug: 'amparo-landing',
     destaque: 2,
@@ -121,6 +139,8 @@ export const projetos: Projeto[] = [
       { nome: 'scikit-learn', uso: 'modelo Random Forest' },
       { nome: 'Figma', uso: 'telas e fluxos do app' },
     ],
+    // TODO(Mario): não há tela de confirmação finalizada; a 3ª do leque é a rede de guardiãs.
+    capaTelas: ['telas/acesso-01', 'telas/home-01', 'telas/rede-de-apoio-01'],
     paginas: [],
   },
   {
@@ -130,15 +150,7 @@ export const projetos: Projeto[] = [
     tipo: 'Landing page',
     categoria: 'Evento empresarial',
     papel: 'UX/UI + Full-stack',
-    stack: [
-      'three.js',
-      'Node.js',
-      'React 19',
-      'TypeScript',
-      'Vite',
-      'Tailwind CSS',
-      'GSAP',
-    ],
+    stack: ['three.js', 'Node.js', 'React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'GSAP'],
     cor: '#FF3300', // extraída do CTA no Figma, conferir
     resumo: 'LP de evento com modelo 3D sob demanda e formulário de lead em Netlify Function.',
     visaoGeral:
@@ -286,9 +298,33 @@ export const projetos: Projeto[] = [
     cor: '#EEB61B', // extraída do CTA no Figma, conferir
     resumo:
       'App de lava jato com agendamento em 3 passos, histórico de serviços e telas de acesso em três temas (claro, escuro e amarelo).',
+    capaTelas: ['telas/home-02', 'telas/agendamento-02', 'telas/agendamento-03'],
     paginas: [],
   },
 ]
+
+/** Sites ganham a capa gerada (`capa-desktop`, e `capa-mobile` se existir); a cor cai na sugerida. */
+const completar = (p: Projeto): Projeto & { cor: string } => {
+  const pasta = `/images/projetos/${p.slug}`
+  const cores: Record<string, string> = capasGeradas.cores
+  return {
+    ...p,
+    cor: p.cor ?? cores[p.slug] ?? '#2B59FF',
+    capa:
+      p.capa ??
+      (p.tipo === 'App'
+        ? undefined
+        : {
+            desktop: `${pasta}/capa-desktop`,
+            mobile: (capasGeradas.mobile as string[]).includes(p.slug)
+              ? `${pasta}/capa-mobile`
+              : undefined,
+          }),
+    capaTelas: p.capaTelas?.map((t) => `${pasta}/${t}`) as Projeto['capaTelas'],
+  }
+}
+
+export const projetos = lista.map(completar)
 
 export const getProjeto = (slug: string | undefined) => projetos.find((p) => p.slug === slug)
 

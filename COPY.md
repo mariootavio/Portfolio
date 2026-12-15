@@ -122,10 +122,10 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 - Remodelagem (08/12): subtítulo `Do layout no Figma ao deploy: interface, API e banco.` (a frase do §2.1; o mockup não estava no projeto). Os selos `</>` · `◇` · `○—○` · `◔` viraram `+` / `−` (08/12).
 
 ### 2.5 Projetos `#projetos` (grade de destaques, 08/12)
-- Rótulo: `Projetos` · H2: `PROJETOS EM DESTAQUE`
+- Rótulo: `Projetos` · H2: `Projetos selecionados` (rodada 28; antes `PROJETOS EM DESTAQUE`)
 - Intro: `Landing pages, sites institucionais e apps. Cada um com a captura completa, a stack e o que eu fiz.` (o texto do antigo índice, §2.5.1)
 - Card: nome + `Tipo · Categoria`; no hover/foco, pílula `Ver projeto ↗`
-- Fim: `Ver todos os projetos`
+- Botão no cabeçalho (rodada 28): `Ver todos os projetos (13)`, com a contagem calculada. Card: aria `Ver o projeto <nome>`, cursor `Ver projeto`, alt `Apresentação do projeto <nome>: <tipo> em desktop e celular` (apps: `telas do app <nome>`).
 - Destaques (campo `destaque` em `projetos.ts`, 1–6, sem repetir; grade 3×2 desde a rodada 5): 1 Amparo (app) · 2 Amparo (landing) · 3 Vision2B · 4 Boi Delivery · 5 Polimetal · 6 Originare
 - Painel do card (hover/foco; no mobile, o card do centro): o `resumo` do projeto (1 linha), até 3 itens da `stack` e a pílula `Ver projeto ↗`
 - Sem numeração nos cards nem contador no mobile (rodada 6)
@@ -199,7 +199,7 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 - Breadcrumb: `Início / Projetos`
 - Rótulo: `Projetos · 13 projetos` (contagem calculada)
 - H1: `PROJETOS`
-- Intro: `Tudo o que está aqui eu desenhei, desenvolvi ou os dois. Sites de clientes aparecem pelas capturas completas, sem link externo.`
+- Rótulo (rodada 28): `Portfólio` · H1: `PROJETOS` com `(13)` em sobrescrito · Subtítulo: `Sites, landing pages e apps em que atuei no design, no código ou nos dois.` · Filtros: `Todos · Sites institucionais · Landing pages · Apps` · WhatsApp do CTA azul: `Olá, Mario! Vi seus projetos no portfólio e quero conversar sobre um projeto.`
 - Filtros (com contagem calculada): `Todos` · `Landing pages` · `Institucionais` · `Apps`
 - Estado vazio: `Nenhum projeto nessa categoria ainda.`
 - CTA no fim: o mesmo bloco 2.8.
@@ -296,7 +296,7 @@ Desafio: **TODO** nos quatro (não há fato no handoff para o problema de cada u
 | Página | `<title>` | description |
 |---|---|---|
 | `/` | `Mario Otavio · Desenvolvedor Full-stack & UX/UI Designer` | `Portfólio de Mario Otavio, desenvolvedor full-stack e UX/UI designer em São José do Rio Preto. Sites, landing pages e apps do Figma ao deploy.` |
-| `/projetos` | `Projetos · Mario Otavio` | `Landing pages, sites institucionais e apps desenvolvidos por Mario Otavio, com capturas completas e a stack de cada projeto.` |
+| `/projetos` | `Projetos \| Mario Otavio — Full-stack & UX/UI Designer` | `Landing pages, sites institucionais e apps desenvolvidos por Mario Otavio, com capturas completas e a stack de cada projeto.` |
 | `/projetos/:slug` | `<nome> · <tipo> · Mario Otavio` | `<resumo>` (≤ 155 caracteres) |
 | 404 | `Página não encontrada · Mario Otavio` | — (`noindex`) |
 

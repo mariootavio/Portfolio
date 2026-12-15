@@ -283,9 +283,10 @@ export function Footer({ virada }: { virada?: boolean }) {
       <div data-caixa-nome className="container-site">
         <p
           data-nome
-          aria-label={rodape.nome}
           className="relative z-10 flex items-end overflow-clip font-display text-[13vw] leading-[0.82] font-extrabold whitespace-nowrap text-branco uppercase [font-stretch:62%]"
         >
+          {/* Rodada 28: `aria-label` não vale em <p> (Lighthouse); o leitor lê esta cópia. */}
+          <span className="sr-only">{rodape.nome}</span>
           {rodape.nome.split('').map((l, i) => (
             <span key={i} aria-hidden className="inline-block overflow-clip">
               <span data-letra className="inline-block">

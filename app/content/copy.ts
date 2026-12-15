@@ -163,15 +163,22 @@ export const servicos = {
 } as const
 
 /** Projetos em destaque (grade de capas, 08/12; COPY §2.5). */
+/** Rodada 28: cabeçalho à esquerda (pílula, H2 e botão com a contagem calculada). */
 export const projetosHome = {
   rotulo: 'Projetos',
-  h2: 'PROJETOS EM DESTAQUE',
-  /** COPY §2.5 (texto do antigo índice, §2.5.1). */
-  intro:
-    'Landing pages, sites institucionais e apps. Cada um com a captura completa, a stack e o que eu fiz.',
-  verProjeto: 'Ver projeto',
-  verTodos: 'Ver todos os projetos',
+  h2: 'Projetos selecionados',
+  verTodos: (n: number) => `Ver todos os projetos (${n})`,
+} as const
+
+/** Card do projeto e palco da CapaApresentacao (rodada 28). */
+export const cardProjeto = {
+  aria: (nome: string) => `Ver o projeto ${nome}`,
+  bolha: 'Ver projeto',
   selo: 'Em desenvolvimento',
+  altSite: (nome: string, tipo: string, celular: boolean) =>
+    `Apresentação do projeto ${nome}: ${tipo} em desktop${celular ? ' e celular' : ''}`,
+  altApp: (nome: string) => `Apresentação do projeto ${nome}: telas do app ${nome}`,
+  proximo: 'Próximo projeto',
 } as const
 
 /** Como eu trabalho (seção nova de 08/12; COPY §2.5.2). */
@@ -383,12 +390,12 @@ export const rodape = {
 // ── §3 /projetos ─────────────────────────────────────────────────────────────
 
 export const paginaProjetos = {
-  breadcrumb: ['Início', 'Projetos'],
-  rotulo: 'Projetos',
+  rotulo: 'Portfólio',
   anuncio: (n: number) => `${n} ${n === 1 ? 'projeto' : 'projetos'}`,
   h1: 'PROJETOS',
-  intro:
-    'Tudo o que está aqui eu desenhei, desenvolvi ou os dois. Sites de clientes aparecem pelas capturas completas, sem link externo.',
+  /** Rodada 28. */
+  intro: 'Sites, landing pages e apps em que atuei no design, no código ou nos dois.',
+  filtros: 'Filtrar projetos por tipo',
   vazio: 'Nenhum projeto nessa categoria ainda.',
 } as const
 
@@ -433,7 +440,7 @@ export const seoTextos = {
       'Portfólio de Mario Otavio, desenvolvedor full-stack e UX/UI designer em São José do Rio Preto. Sites, landing pages e apps do Figma ao deploy.',
   },
   projetos: {
-    title: 'Projetos · Mario Otavio',
+    title: 'Projetos | Mario Otavio — Full-stack & UX/UI Designer',
     description:
       'Landing pages, sites institucionais e apps desenvolvidos por Mario Otavio, com capturas completas e a stack de cada projeto.',
   },

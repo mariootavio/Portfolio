@@ -62,7 +62,7 @@ export type Categoria = 'Todos' | Tipo
 export const ROTULO_CATEGORIA: Record<Categoria, string> = {
   Todos: 'Todos',
   'Landing page': 'Landing pages',
-  Institucional: 'Institucionais',
+  Institucional: 'Sites institucionais',
   App: 'Apps',
 }
 

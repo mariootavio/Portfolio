@@ -6,6 +6,8 @@ export const MSG = {
   case: (nome: string) =>
     `Olá, Mario! Vi o projeto ${nome} no seu portfólio e quero conversar sobre algo parecido.`,
   cta: 'Olá, Mario! Quero tirar uma ideia do papel. Podemos conversar?',
+  /** CTA azul no fim da /projetos (rodada 28). */
+  projetos: 'Olá, Mario! Vi seus projetos no portfólio e quero conversar sobre um projeto.',
   palette: 'Olá, Mario! Vim pelo seu portfólio.',
 }
 export const EMAIL = 'mariootaviova@gmail.com'

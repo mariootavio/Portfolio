@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "react-router dev",
-    "build": "react-router typegen && tsc && react-router build && node scripts/postbuild.mjs",
+    "prebuild": "node scripts/capas.mjs",
+    "build": "react-router typegen && tsc && react-router build && node scripts/postbuild.mjs && node scripts/build-og.mjs",
     "preview": "vite preview --outDir build/client",
     "typecheck": "react-router typegen && tsc",
     "lint": "oxlint",
@@ -18,7 +19,7 @@
     "icons": "node scripts/build-icons.mjs",
     "campo": "node scripts/build-campo.mjs",
     "og": "node scripts/build-og.mjs",
-    "capas": "node scripts/build-capas.mjs",
+    "capas": "node scripts/capas.mjs",
     "camadas": "node scripts/build-camadas.mjs",
     "heros": "node scripts/build-heros.mjs"
   },

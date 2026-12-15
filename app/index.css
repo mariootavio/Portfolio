@@ -636,87 +636,359 @@ html[data-boot] header [data-logo] {
   }
 }
 
-/* Projetos em destaque (rodadas 14, 16 e 17, 14/12): faixa de borda a borda com cards que esticam (GSAP,
-   flex-grow). Nada de escurecimento sobre as capturas. Entrada em pontos (rodada 5): a captura acende a partir de uma grade de pontos
-   (máscara radial de 12px com o raio animado por @property --r). */
-@property --r {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 9px;
+/* ── CapaApresentacao e card de projeto (rodada 28) ──────────────────────────
+   Palco 4:3 (4:5 abaixo de 768px; `grande`: 2:1), raio 20, borda branca a 6%, #111318. Brilho radial
+   único na cor do projeto saindo do pé (0.18; 0.28 no hover, pelo GSAP), granulado de 128px a 4% e a
+   malha de pontos a 5% com máscara radial: nada animado no fundo. Geometria dos dispositivos em % do
+   palco (variáveis abaixo), sem medir nada no JS. */
+.palco {
+  /* Navegador (sites com celular) */
+  --nav-x: 8%;
+  --nav-y: 20%;
+  --nav-w: 74%;
+  /* Navegador sozinho (sem capa mobile): maior e centralizado */
+  --solo-w: 84%;
+  /* Celular dos sites */
+  --cel-w: 22%;
+  --cel-dir: 7%;
+  /* Leque dos apps: central, laterais, deslocamento dos laterais e topo do central */
+  --app-c: 31%;
+  --app-l: 27%;
+  --app-dx: 23%;
+  --app-y: 17%;
+  --app-desce: 10%;
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 20px;
+  border: 1px solid rgb(255 255 255 / 0.06);
+  background: #111318;
 }
-/* Card (rodada 17): informações só no ativo (hover/foco, `data-ativo` posto pelo JS no <li>, ou
-   :focus-visible); sempre visíveis abaixo de 1024px. O fade (#14161A → transparente, ~30% da
-   captura, no mínimo 140px para caber nome + tipo + tags; 90% até 55% da altura) entra junto com o
-   texto: opacidade 0.4s e o texto sobe 12px. O resto da captura fica com a cor original. */
-.card-projeto .card-fade {
-  height: max(30%, 140px);
-  background: linear-gradient(to top, #14161a 0%, rgb(20 22 26 / 0.9) 55%, rgb(20 22 26 / 0) 100%);
+.palco--grande {
+  aspect-ratio: 2 / 1;
+  --nav-x: 22%;
+  --nav-y: 16%;
+  --nav-w: 56%;
+  --solo-w: 60%;
+  --cel-w: 15%;
+  --cel-dir: 20%;
+  --app-c: 21%;
+  --app-l: 18%;
+  --app-dx: 15%;
+  --app-y: 14%;
+  --app-desce: 12%;
 }
-.card-projeto .card-info {
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-.card-projeto .card-texto {
-  transform: translateY(12px);
-  transition: transform 0.4s var(--ease-out-expo);
-}
-[data-card][data-ativo] .card-info,
-.card-projeto:focus-visible .card-info {
-  opacity: 1;
-}
-[data-card][data-ativo] .card-texto,
-.card-projeto:focus-visible .card-texto {
-  transform: none;
-}
-@media (max-width: 1023.98px) {
-  .card-projeto .card-info {
-    opacity: 1;
+@media (max-width: 767.98px) {
+  .palco,
+  .palco--grande {
+    aspect-ratio: 4 / 5;
+    --nav-x: 8%;
+    --nav-y: 20%;
+    --nav-w: 74%;
+    --solo-w: 84%;
+    --cel-w: 30%;
+    --cel-dir: 7%;
+    --app-c: 40%;
+    --app-l: 34%;
+    --app-dx: 18%;
+    --app-y: 30%;
+    --app-desce: 8%;
   }
-  .card-projeto .card-texto {
-    transform: none;
+}
+.palco-brilho,
+.palco-grao,
+.palco-pontos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.palco-brilho {
+  z-index: -1;
+  opacity: 0.18;
+  background: radial-gradient(62% 72% at 50% 100%, var(--cor) 0%, transparent 70%);
+}
+.palco-grao {
+  z-index: -1;
+  opacity: 0.04;
+  background: url('/images/ruido.png') repeat;
+  background-size: 128px 128px;
+}
+.palco-pontos {
+  z-index: -1;
+  opacity: 0.05;
+  background-image: radial-gradient(circle, #fff 0.75px, transparent 1.05px);
+  background-size: 13px 13px;
+  -webkit-mask-image: radial-gradient(60% 60% at 50% 45%, #000, transparent);
+  mask-image: radial-gradient(60% 60% at 50% 45%, #000, transparent);
+}
+.palco-marca {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  z-index: 4;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #fff;
+}
+.palco-tipo {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+}
+@media (max-width: 767.98px) {
+  .palco-marca {
+    top: 20px;
+    left: 20px;
   }
+  .palco-tipo {
+    top: 16px;
+    right: 16px;
+  }
+}
+.palco-cena {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+[data-disp] {
+  position: absolute;
+  display: block;
+}
+[data-mov] {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Navegador: raio 12 só no topo, barra de 26px #1A1D23 com os 3 pontos, sem URL nem nome. */
+.disp-nav {
+  left: var(--nav-x);
+  top: var(--nav-y);
+  width: var(--nav-w);
+  bottom: -12%;
+}
+.palco-cena--solo .disp-nav {
+  left: calc((100% - var(--solo-w)) / 2);
+  width: var(--solo-w);
+}
+.disp-nav-corpo {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  background: #1a1d23;
+  box-shadow: 0 30px 60px rgb(0 0 0 / 0.45);
+}
+.disp-nav-barra {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 12px;
+}
+.disp-nav-barra i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #3a3f48;
+}
+.disp-nav-img {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  object-fit: cover;
+  object-position: top;
+  background: #0a0b0d;
+}
+/* Celular: moldura em CSS (raio 28, borda 6px #0B0C0E, ilha de 26% da largura, reflexo de 1px). */
+.disp-cel {
+  aspect-ratio: 390 / 844;
+}
+.disp-cel-corpo {
+  position: relative;
+  overflow: hidden;
+  border: 6px solid #0b0c0e;
+  border-radius: 28px;
+  background: #0b0c0e;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 24px 48px rgb(0 0 0 / 0.55);
+}
+.disp-cel-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 22px;
+  object-fit: cover;
+  object-position: top;
+}
+.disp-cel-ilha {
+  position: absolute;
+  top: 3.2%;
+  left: 37%;
+  width: 26%;
+  height: 3.4%;
+  border-radius: 999px;
+  background: #0b0c0e;
+}
+.disp-cel--site {
+  right: var(--cel-dir);
+  bottom: -6%;
+  width: var(--cel-w);
+  z-index: 2;
+}
+/* Leque dos apps: central reto e na frente; laterais atrás, ±6°, mais baixos. */
+.disp-cel--centro {
+  left: calc(50% - var(--app-c) / 2);
+  top: var(--app-y);
+  width: var(--app-c);
+  z-index: 3;
+}
+.disp-cel--esq,
+.disp-cel--dir {
+  top: calc(var(--app-y) + var(--app-desce));
+  width: var(--app-l);
+  z-index: 2;
+}
+.disp-cel--esq {
+  left: calc(50% - var(--app-dx) - var(--app-l) / 2);
+  rotate: -6deg;
+}
+.disp-cel--dir {
+  left: calc(50% + var(--app-dx) - var(--app-l) / 2);
+  rotate: 6deg;
+}
+
+/* Card: foco com anel azul de 2px a 4px do palco; o link em si não tem contorno. O anel fica no
+   invólucro do palco (`.card-moldura`): no próprio palco o clip-path da entrada o cortaria. */
+.card-moldura {
+  border-radius: 20px;
+}
+.card-link:focus-visible .card-moldura {
+  outline: 2px solid var(--color-azul);
+  outline-offset: 4px;
+}
+/* Círculo de 40px com ↗ (borda branca a 12%): no hover/foco a seta gira 45° e o círculo enche de
+   azul de baixo para cima (o mesmo do `.btn-fill`). Movimento reduzido: só a troca de cor. */
+.card-seta {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  color: #fff;
+  transition: border-color 0.45s cubic-bezier(0.7, 0, 0.3, 1);
+}
+.card-seta::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-azul);
+  transform: translateY(101%);
+  transition: transform 0.45s cubic-bezier(0.7, 0, 0.3, 1);
+}
+.card-seta svg {
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-link:hover .card-seta::before {
+    transform: translateY(0);
+  }
+  .card-link:hover .card-seta {
+    border-color: var(--color-azul);
+  }
+  .card-link:hover .card-seta svg {
+    transform: rotate(45deg);
+  }
+}
+.card-link:focus-visible .card-seta::before {
+  transform: translateY(0);
+}
+.card-link:focus-visible .card-seta {
+  border-color: var(--color-azul);
+}
+.card-link:focus-visible .card-seta svg {
+  transform: rotate(45deg);
 }
 @media (prefers-reduced-motion: reduce) {
-  .card-projeto .card-info,
-  .card-projeto .card-texto {
+  .card-seta,
+  .card-seta::before,
+  .card-seta svg {
     transition: none;
   }
-  .card-projeto .card-texto {
-    transform: none;
+  .card-link .card-seta svg {
+    transform: none !important;
   }
 }
-.card-projeto .card-nome {
-  text-shadow: 0 1px 2px rgb(10 11 13 / 0.35);
+.card-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  font-size: 0.8125rem;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
 }
-/* No ativo (hover/foco, posto pelo JS no <li>): zoom leve na captura. */
-/* Rodada 18: a captura só ganha camada própria (will-change) enquanto o mouse está na linha.
-   (`contain: layout` na linha foi testado e piorou: 35 quadros > 20ms contra 14 sem ele, CPU 4x.) */
-[data-linha-projetos]:hover .card-captura {
-  will-change: transform;
+
+/* Hero da /projetos: único lugar com textura, o campo de pontos estático (7%) que some até o fim
+   do hero. Nada de pontos atrás dos cards. */
+.projetos-campo {
+  opacity: 0.07;
+  background-image: radial-gradient(circle, #fff 0.75px, transparent 1.05px);
+  background-size: 13px 13px;
+  -webkit-mask-image: linear-gradient(#000 30%, transparent);
+  mask-image: linear-gradient(#000 30%, transparent);
 }
-.card-projeto .card-captura {
-  transition: transform 0.6s var(--ease-out-expo);
+/* Filtros da /projetos: o fundo (preto a 70% + blur 12px) só quando a linha está colada. Ele sobe
+   até o topo da tela (atrás do header), para nada aparecer entre o header e a linha. */
+.filtros-projetos {
+  isolation: isolate;
 }
-@media (prefers-reduced-motion: no-preference) {
-  [data-card][data-ativo] .card-captura {
-    transform: scale(1.03);
-  }
+.filtros-projetos::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--topo-filtros) * -1) 0 0;
+  z-index: -1;
+  opacity: 0;
+  background: rgb(10 11 13 / 0.7);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: opacity 0.3s ease;
+  pointer-events: none;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .grade-projetos:not([data-revelado]) .capa-pontos {
-    -webkit-mask-image: radial-gradient(circle, #000 var(--r), transparent calc(var(--r) + 0.6px));
-    mask-image: radial-gradient(circle, #000 var(--r), transparent calc(var(--r) + 0.6px));
-    -webkit-mask-size: 12px 12px;
-    mask-size: 12px 12px;
-    -webkit-mask-position: center;
-    mask-position: center;
-    transition: --r 0.9s var(--ease-out-expo);
-    transition-delay: calc(var(--i) * 80ms);
-  }
-  .grade-projetos:not([data-visto]) .capa-pontos {
-    --r: 0px;
-  }
+.filtros-projetos[data-colado]::before {
+  opacity: 1;
 }
+
 .sem-barra {
   scrollbar-width: none;
 }
