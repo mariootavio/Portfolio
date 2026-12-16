@@ -223,14 +223,16 @@ Rodada 7 (08/12): fundo liso, o logo `MO_` desenhando (o `_` fica piscando no lo
 
 ### 4.2 Dados por projeto (`projetos.ts`)
 Campos: `slug, nome, tipo, categoria, papel, stack[], cor, resumo (1 linha), visaoGeral, desafio, oQueFiz, ferramentas[{nome, uso}], resultado?, status?, paginas[], link?`.
-**Regra:** nada de métrica ou resultado que não seja verificável. Se `resultado` estiver vazio, a seção 06 não aparece.
+**Regra:** nada de métrica ou resultado que não seja verificável.
+
+**Stack (rodada 38):** nos projetos fora do WordPress, só as tecnologias principais (linguagens, frameworks principais, banco, IA e ferramenta de design), nesta ordem. Saem bibliotecas, versões, hospedagem/infra e utilitários (Lenis, React Three Fiber, TanStack Query, Zustand, FastAPI, jQuery, sharp, ffmpeg, GTM, Netlify, Apache); quando são fato, continuam no texto do case. Os projetos em WordPress não mudam. Se `resultado` estiver vazio, a seção 06 não aparece.
 
 | # | slug | nome | tipo | categoria | papel | stack | cor | resumo |
 |---|---|---|---|---|---|---|---|---|
-| 01 | `amparo-landing` | Amparo | Landing page | Projeto próprio · TCC | UX/UI + Front-end | React 19, TypeScript, Vite, Tailwind CSS, GSAP, Lenis, three.js, React Three Fiber, Netlify | `#954B6E` | Landing do app de proteção para mulheres, com esfera de partículas em three.js e calculadora que desbloqueia o app. |
-| 02 | `amparo-app` | Amparo (app) | App | Projeto próprio · TCC | UX/UI + Full-stack | **[CONFIRMAR front-end: React Native + Expo ou web app]** · TypeScript, TanStack Query, Zustand, NestJS, Supabase (PostgreSQL), Python, FastAPI, scikit-learn, Figma | `#954B6E` | App de apoio a mulheres em situação de violência, com rede de guardiãs, SOS com localização e classificação de risco por IA. |
-| 03 | `vision2b` | Vision2B | Landing page | Evento empresarial | UX/UI + Full-stack | three.js, Node.js, React 19, TypeScript, Vite, Tailwind CSS, GSAP | [PREENCHER cor da marca] | LP de evento com modelo 3D sob demanda e formulário de lead em Netlify Function. |
-| 04 | `boi-delivery` | Boi Delivery | Landing page | Franquia | UX/UI + Front-end | HTML, CSS, JavaScript, jQuery (GTM e JSON-LD em Ferramentas) | [PREENCHER] | LP de franquia com lead pelo WhatsApp, LGPD (Consent Mode v2) e SEO para buscadores de IA. |
+| 01 | `amparo-landing` | Amparo | Landing page | Projeto próprio · TCC | UX/UI + Front-end | React, TypeScript, Vite, Tailwind CSS, GSAP, three.js | `#954B6E` | Landing do app de proteção para mulheres, com esfera de partículas em three.js e calculadora que desbloqueia o app. |
+| 02 | `amparo-app` | Amparo (app) | App | Projeto próprio · TCC | UX/UI + Full-stack | TypeScript, React Native (Expo), NestJS, Supabase (PostgreSQL), Python, scikit-learn, Figma | `#954B6E` | App de apoio a mulheres em situação de violência, com rede de guardiãs, SOS com localização e classificação de risco por IA. |
+| 03 | `vision2b` | Vision2B | Landing page | Evento empresarial | UX/UI + Full-stack | React, TypeScript, Vite, Tailwind CSS, GSAP, three.js, Node.js | [PREENCHER cor da marca] | LP de evento com modelo 3D sob demanda e formulário de lead em Netlify Function. |
+| 04 | `boi-delivery` | Boi Delivery | Landing page | Franquia | UX/UI + Front-end | HTML, CSS, JavaScript | [PREENCHER] | LP de franquia com lead pelo WhatsApp, LGPD (Consent Mode v2) e SEO para buscadores de IA. |
 | 05 | `cardio-dherma` | Cardio Dherma | Landing page | Saúde · Clínica médica | Desenvolvimento WordPress | WordPress, HTML, CSS, JavaScript, GSAP | [PREENCHER] | Site de uma clínica de família fundada por três irmãs médicas. |
 | 06 | `originare` | Originare | Institucional | Móveis planejados | Desenvolvimento WordPress | WordPress, HTML, CSS, JavaScript, GSAP | [PREENCHER] | Site de móveis planejados com portfólio de ambientes e processo em etapas. |
 | 07 | `polimetal` | Polimetal | Institucional | Indústria | Desenvolvimento WordPress | WordPress, HTML, CSS, JavaScript, GSAP | [PREENCHER] | Site institucional de uma empresa com 38 anos de projetos executados. |
@@ -268,20 +270,20 @@ Desafio: **TODO** nos quatro (não há fato no handoff para o problema de cada u
 - **Amparo landing**
   - Visão geral: Landing do Amparo, o app de proteção para mulheres do meu TCC. A página apresenta o projeto e dá acesso ao app por uma calculadora que funciona de verdade, o mesmo disfarce usado dentro dele.
   - O que eu fiz: Esfera de partículas em three.js com React Three Fiber, carregada sob demanda para não pesar a abertura. · Calculadora funcional que desbloqueia o app com o código. · Rolagem suave com Lenis e animações com GSAP. · Publicação na Netlify, em lp.amparo-sos.com.br.
-  - Ferramentas: three.js + R3F — esfera de partículas, carregada sob demanda · GSAP + Lenis — animações e rolagem suave · React 19 + Vite — base da página, em TypeScript · Tailwind CSS — estilos · Netlify — publicação
+  - Ferramentas: React — base da página · TypeScript — linguagem de todo o código da página · Vite — build e servidor de desenvolvimento · Tailwind CSS — estilos · GSAP — animações · three.js — esfera de partículas, carregada sob demanda
   - Resultado: No ar em lp.amparo-sos.com.br e apresentada no XXIII Congresso Científico da UNIRP.
 - **Amparo app**
   - Visão geral: App de apoio a mulheres em situação de violência, em desenvolvimento como TCC 2026: rede de guardiãs, SOS com localização e classificação de risco por IA.
   - O que eu fiz: Evidências com hash SHA-256 e link de download que expira em 5 minutos. · SOS com uma emergência ativa por vez; acionamentos de até 30s são tratados como engano. · Classificação de risco em baixo, médio ou alto por um modelo Random Forest (scikit-learn) servido em FastAPI.
-  - Ferramentas: NestJS — API com JWT, throttling, Helmet e bcrypt · Supabase — PostgreSQL com RLS e Storage privado · Python + FastAPI — serviço de IA que classifica o risco · scikit-learn — modelo Random Forest · Figma — telas e fluxos do app
+  - Ferramentas: TypeScript — linguagem do app e da API · React Native (Expo) — o app, também publicado como web app · NestJS — API com JWT, throttling, Helmet e bcrypt · Supabase (PostgreSQL) — banco com RLS e Storage privado · Python — serviço de IA que classifica o risco · scikit-learn — modelo Random Forest que classifica o risco em baixo, médio ou alto · Figma — telas e fluxos do app
 - **Vision2B**
   - Visão geral: Landing page do Vision2B, um evento empresarial. A página apresenta o evento com um modelo 3D e capta os interessados por um formulário de lead.
   - O que eu fiz: Modelo 3D em GLB (GLTFLoader + Meshopt) carregado sob demanda, e vídeo de intro. · Netlify Function em Node que envia o lead por e-mail (SMTP/Resend), com máscara de WhatsApp, UTMs e honeypot. · Imagens, vídeo e modelo 3D otimizados com sharp, ffmpeg e gltf-transform. · Direção de arte com IA generativa.
-  - Ferramentas: three.js — modelo 3D carregado sob demanda · Node.js — envio do lead por e-mail · sharp, ffmpeg, gltf-transform — otimização de imagens, vídeo e 3D · React 19 + Vite — base da página, em TypeScript
+  - Ferramentas: React — base da página · TypeScript — linguagem de todo o código da página · Vite — build e servidor de desenvolvimento · Tailwind CSS — estilos · GSAP — animações · three.js — modelo 3D carregado sob demanda · Node.js — função que envia o lead por e-mail
 - **Boi Delivery**
   - Visão geral: Landing page de franquia da Boi Delivery: apresenta o negócio e leva o interessado direto para o WhatsApp.
   - O que eu fiz: Site estático em HTML, CSS e jQuery, com entradas por IntersectionObserver. · Lead enviado pelo WhatsApp, com página de obrigado. · Consent Mode v2, banner de cookies (LGPD), GTM e páginas legais. · JSON-LD, sitemap, robots e llms.txt para buscadores de IA; styleguide próprio; hospedagem Apache.
-  - Ferramentas: jQuery — interações e entradas no scroll · GTM — tags e Consent Mode v2 · JSON-LD — dados estruturados para buscadores
+  - Ferramentas: HTML — site estático, com JSON-LD para buscadores · CSS — estilos, a partir de um styleguide próprio · JavaScript — interações, entradas no scroll e lead pelo WhatsApp
 - **Demais 9 projetos:** **TODO** em todas as seções (sem fatos no handoff).
 
 ### 4.4 Alt das capturas

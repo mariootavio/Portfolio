@@ -5,7 +5,6 @@
  */
 
 import capasGeradas from './cores-projetos.json'
-import { amparoApp } from './gerado/amparo-app'
 
 export type Tipo = 'Landing page' | 'Institucional' | 'App'
 
@@ -27,6 +26,33 @@ export type TrechoBento = { pagina: string; y: number; h: number; x?: number }
 /** As 5 células do bento 12×12 (DESIGN §6.7.1): A hero, B impacto, C faixa alta, D e E seções. */
 export type Bento = Record<'A' | 'B' | 'C' | 'D' | 'E', TrechoBento>
 
+/**
+ * Elemento real recortado de uma tela (rodada 38, cartão de marca da vitrine): `x`, `y`, `w`, `h`
+ * em frações da LARGURA da tela (também no eixo y); `raio` em CSS.
+ */
+export type Recorte = { tela: string; x: number; y: number; w: number; h: number; raio: string }
+/** Capa "vitrine" dos apps (rodada 38), no design system de cada app. */
+export type Vitrine = {
+  /** Nome gigante ao fundo, como a marca escreve. */
+  nome: string
+  /** Quicksand 700 (Amparo) ou o display condensado do site. */
+  fonte: 'quicksand' | 'display'
+  /** Tamanho da fonte do nome (px no quadro de 1280); a largura é sempre 92% do quadro. */
+  tamanhoNome: number
+  /** Cor escura do app (fundo). */
+  fundo: string
+  /** Cor de destaque do app: o "chão" de luz. */
+  destaque: string
+  /** Fundo do cartão de marca. */
+  cartao: string
+  /** Tela principal, no celular central. */
+  central: string
+  /** 6 cartões, da ponta esquerda à ponta direita: telas reais ou um recorte (cartão de marca). */
+  leque: (string | Recorte)[]
+  /** Logo branco, pequeno, no canto superior direito. */
+  logo?: string
+}
+
 export type Projeto = {
   slug: string
   nome: string
@@ -47,10 +73,8 @@ export type Projeto = {
   capaTelas?: [string, string, string]
   /** Capa dos sites na /projetos (rodada 32): os 5 trechos reais do bento (`scripts/gerar-capas.mjs`). */
   bento?: Bento
-  /** Capa dos apps na /projetos (rodada 32): 12 telas reais e diferentes do mosaico 3D (4 × 3). */
-  capaMosaico?: string[]
-  /** Fundo da capa dos apps (rodada 36): a cor principal, tirada do header das telas. */
-  corCapa?: string
+  /** Capa dos apps na /projetos (rodada 38): vitrine com o nome, o celular central e o leque. */
+  vitrine?: Vitrine
   /** 1 linha, também é a meta description do case e a descrição do card (rodada 28). */
   resumo: string
   visaoGeral?: string
@@ -86,17 +110,8 @@ const lista: Projeto[] = [
     tipo: 'Landing page',
     categoria: 'Projeto próprio · TCC',
     papel: 'UX/UI + Front-end',
-    stack: [
-      'React 19',
-      'TypeScript',
-      'Vite',
-      'Tailwind CSS',
-      'GSAP',
-      'Lenis',
-      'three.js',
-      'React Three Fiber',
-      'Netlify',
-    ],
+    // Rodada 38: só as tecnologias principais (sem bibliotecas, versões nem hospedagem).
+    stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'GSAP', 'three.js'],
     cor: '#954B6E',
     resumo:
       'Landing do app de proteção para mulheres, com esfera de partículas em three.js e calculadora que desbloqueia o app.',
@@ -111,11 +126,12 @@ const lista: Projeto[] = [
       'Publicação na Netlify, em lp.amparo-sos.com.br.',
     ],
     ferramentas: [
-      { nome: 'three.js + R3F', uso: 'esfera de partículas, carregada sob demanda' },
-      { nome: 'GSAP + Lenis', uso: 'animações e rolagem suave' },
-      { nome: 'React 19 + Vite', uso: 'base da página, em TypeScript' },
+      { nome: 'React', uso: 'base da página' },
+      { nome: 'TypeScript', uso: 'linguagem de todo o código da página' },
+      { nome: 'Vite', uso: 'build e servidor de desenvolvimento' },
       { nome: 'Tailwind CSS', uso: 'estilos' },
-      { nome: 'Netlify', uso: 'publicação' },
+      { nome: 'GSAP', uso: 'animações' },
+      { nome: 'three.js', uso: 'esfera de partículas, carregada sob demanda' },
     ],
     resultado:
       'No ar em lp.amparo-sos.com.br e apresentada no XXIII Congresso Científico da UNIRP.',
@@ -124,25 +140,38 @@ const lista: Projeto[] = [
   },
   {
     slug: 'amparo-app',
-    // Rodada 34: as 12 telas de `manifest.capa` das capturas do app (`npm run telas`), em 900w.
-    capaMosaico: amparoApp.capa.map((id) => `telas/${id}-900`),
-    // Ameixa do header das telas (degradê #64354E → #834362; este é o meio, o tom mais presente).
-    corCapa: '#6E3A55',
+    // Rodada 38: vitrine nos tokens do app (src/views/theme/tokens.ts do projeto do app, passados
+    // no pedido): palco #120E14, destaque vinho #B36A8C (tema escuro) e #954B6E (claro), Quicksand.
+    vitrine: {
+      nome: 'amparo',
+      fonte: 'quicksand',
+      tamanhoNome: 330,
+      fundo: '#120E14',
+      destaque: '#B36A8C',
+      cartao: '#954B6E',
+      central: 'telas/inicio-07-900',
+      leque: [
+        'telas/entrada-01-900',
+        { tela: 'telas/inicio-07-900', x: 0.28, y: 0.705, w: 0.44, h: 0.44, raio: '50%' },
+        'telas/sos-02-900',
+        'telas/rede-01-900',
+        'telas/ocorrencias-02-900',
+        'telas/mais-02-900',
+      ],
+      logo: '/assets/projetos/amparo-app/logo.png',
+    },
     destaque: 1,
     nome: 'Amparo (app)',
     tipo: 'App',
     categoria: 'Projeto próprio · TCC',
     papel: 'UX/UI + Full-stack',
-    // TODO(Mario): front-end do app a confirmar (React Native + Expo ou web app). Até lá, só o
-    // que é certo no repositório.
+    // Rodada 38: front-end confirmado (React Native com Expo); só as tecnologias principais.
     stack: [
       'TypeScript',
-      'TanStack Query',
-      'Zustand',
+      'React Native (Expo)',
       'NestJS',
       'Supabase (PostgreSQL)',
       'Python',
-      'FastAPI',
       'scikit-learn',
       'Figma',
     ],
@@ -160,13 +189,18 @@ const lista: Projeto[] = [
       'Classificação de risco em baixo, médio ou alto por um modelo Random Forest (scikit-learn) servido em FastAPI.',
     ],
     ferramentas: [
+      { nome: 'TypeScript', uso: 'linguagem do app e da API' },
+      { nome: 'React Native (Expo)', uso: 'o app, também publicado como web app' },
       { nome: 'NestJS', uso: 'API com JWT, throttling, Helmet e bcrypt' },
-      { nome: 'Supabase', uso: 'PostgreSQL com RLS e Storage privado' },
-      { nome: 'Python + FastAPI', uso: 'serviço de IA que classifica o risco' },
-      { nome: 'scikit-learn', uso: 'modelo Random Forest' },
+      { nome: 'Supabase (PostgreSQL)', uso: 'banco com RLS e Storage privado' },
+      { nome: 'Python', uso: 'serviço de IA que classifica o risco' },
+      {
+        nome: 'scikit-learn',
+        uso: 'modelo Random Forest que classifica o risco em baixo, médio ou alto',
+      },
       { nome: 'Figma', uso: 'telas e fluxos do app' },
     ],
-    // Abertura com a foto (também o fundo desfocado da capa), Início com o SOS e a rede de apoio.
+    // Abertura com a foto, Início com o SOS e a rede de apoio (leque do "Próximo projeto").
     capaTelas: ['telas/entrada-01-900', 'telas/inicio-07-900', 'telas/rede-01-900'],
     paginas: [],
   },
@@ -184,7 +218,7 @@ const lista: Projeto[] = [
     tipo: 'Landing page',
     categoria: 'Evento empresarial',
     papel: 'UX/UI + Full-stack',
-    stack: ['three.js', 'Node.js', 'React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'GSAP'],
+    stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'GSAP', 'three.js', 'Node.js'],
     cor: '#FF3300', // extraída do CTA no Figma, conferir
     resumo: 'LP de evento com modelo 3D sob demanda e formulário de lead em Netlify Function.',
     visaoGeral:
@@ -197,10 +231,13 @@ const lista: Projeto[] = [
       'Direção de arte com IA generativa.',
     ],
     ferramentas: [
+      { nome: 'React', uso: 'base da página' },
+      { nome: 'TypeScript', uso: 'linguagem de todo o código da página' },
+      { nome: 'Vite', uso: 'build e servidor de desenvolvimento' },
+      { nome: 'Tailwind CSS', uso: 'estilos' },
+      { nome: 'GSAP', uso: 'animações' },
       { nome: 'three.js', uso: 'modelo 3D carregado sob demanda' },
-      { nome: 'Node.js', uso: 'envio do lead por e-mail' },
-      { nome: 'sharp, ffmpeg, gltf-transform', uso: 'otimização de imagens, vídeo e 3D' },
-      { nome: 'React 19 + Vite', uso: 'base da página, em TypeScript' },
+      { nome: 'Node.js', uso: 'função que envia o lead por e-mail' },
     ],
     paginas: [],
   },
@@ -218,7 +255,7 @@ const lista: Projeto[] = [
     tipo: 'Landing page',
     categoria: 'Franquia',
     papel: 'UX/UI + Front-end',
-    stack: ['HTML', 'CSS', 'JavaScript', 'jQuery'],
+    stack: ['HTML', 'CSS', 'JavaScript'],
     cor: '#FDD039', // extraída do CTA no Figma, conferir
     resumo:
       'LP de franquia com lead pelo WhatsApp, LGPD (Consent Mode v2) e SEO para buscadores de IA.',
@@ -232,9 +269,9 @@ const lista: Projeto[] = [
       'JSON-LD, sitemap, robots e llms.txt para buscadores de IA; styleguide próprio; hospedagem Apache.',
     ],
     ferramentas: [
-      { nome: 'jQuery', uso: 'interações e entradas no scroll' },
-      { nome: 'GTM', uso: 'tags e Consent Mode v2' },
-      { nome: 'JSON-LD', uso: 'dados estruturados para buscadores' },
+      { nome: 'HTML', uso: 'site estático, com JSON-LD para buscadores' },
+      { nome: 'CSS', uso: 'estilos, a partir de um styleguide próprio' },
+      { nome: 'JavaScript', uso: 'interações, entradas no scroll e lead pelo WhatsApp' },
     ],
     paginas: [],
   },
@@ -389,24 +426,25 @@ const lista: Projeto[] = [
   },
   {
     slug: 'lava-jato-carlinhos',
-    capaMosaico: [
-      'telas/acesso-01',
-      'telas/home-02',
-      'telas/agendamento-01',
-      'telas/historico-01',
-      'telas/agendamento-02',
-      'telas/acesso-03',
-      'telas/home-01',
-      'telas/historico-02',
-      'telas/acesso-05',
-      'telas/agendamento-03',
-      'telas/historico-03',
-      'telas/acesso-08',
-    ],
-    // Amarelo do header das telas (home e histórico). Rodada 36: conferido contra a base
-    // preto-marrom do app (#100E0A) com o amarelo só na luz e na malha; o amarelo cheio dá mais
-    // contraste com as telas escuras.
-    corCapa: '#EFB61C',
+    // Rodada 38: vitrine nas cores do frame "Cores" do Figma (preto e amarelo #EEB61B). Não há
+    // tela "Sobre Nós" nas capturas: no lugar dela, a escolha de data e horário (agendamento-02).
+    vitrine: {
+      nome: 'LAVA JATO',
+      fonte: 'display',
+      tamanhoNome: 250,
+      fundo: '#000000',
+      destaque: '#EEB61B',
+      cartao: '#EEB61B',
+      central: 'telas/home-02',
+      leque: [
+        'telas/acesso-01',
+        { tela: 'telas/home-02', x: 0.075, y: 1.025, w: 0.845, h: 0.51, raio: '7%' },
+        'telas/agendamento-01',
+        'telas/agendamento-03',
+        'telas/historico-03',
+        'telas/agendamento-02',
+      ],
+    },
     nome: 'Lava Jato Carlinhos',
     tipo: 'App',
     categoria: 'Serviços automotivos',
@@ -438,7 +476,13 @@ const completar = (p: Projeto): Projeto & { cor: string } => {
               : undefined,
           }),
     capaTelas: p.capaTelas?.map((t) => `${pasta}/${t}`) as Projeto['capaTelas'],
-    capaMosaico: p.capaMosaico?.map((t) => `${pasta}/${t}`),
+    vitrine: p.vitrine && {
+      ...p.vitrine,
+      central: `${pasta}/${p.vitrine.central}`,
+      leque: p.vitrine.leque.map((t) =>
+        typeof t === 'string' ? `${pasta}/${t}` : { ...t, tela: `${pasta}/${t.tela}` },
+      ),
+    },
   }
 }
 
