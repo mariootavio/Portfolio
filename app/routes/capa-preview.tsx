@@ -31,7 +31,7 @@ export default function CapaPreview() {
     return (
       <div className={CAMADA} style={{ width: CAPA_W, height: CAPA_H, background: '#777' }}>
         <img
-          src={capaMao.original}
+          src={capaMao.recortada}
           alt=""
           style={{ position: 'absolute', ...CAIXA_MAO, maxWidth: 'none' }}
         />

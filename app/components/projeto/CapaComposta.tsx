@@ -1,5 +1,4 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { cardProjeto } from '~/content/copy'
 import { capaMao, type CenaApp, type Projeto, type TelaCapa } from '~/content/projetos'
 import { CAPA_H, CAPA_W, CELULAS, caixaCelula } from './capaTamanho'
 import {
@@ -17,7 +16,8 @@ import { CAIXA_MAO, CENTRO_TELA, PROPORCAO_TELA, comSobra, matrix3d } from './ma
  * CapaComposta (rodada 32): a capa do card da /projetos, montada em HTML/CSS num quadro de
  * 1280×960 e fotografada por `scripts/gerar-capas.mjs` (rota só de desenvolvimento
  * `/capa-preview/:slug`). As páginas só carregam a imagem pronta (`capa-card.webp`).
- * Nenhum texto adicionado além do nome do app; única outra exceção, o selo "Em desenvolvimento".
+ * Nenhum texto adicionado além do nome do app (o selo "Em desenvolvimento" saiu na rodada 45: fica
+ * só no topo do case, fora da capa).
  * - Sites: o quadro inteiro é o site. Bento 12×12 sem padding, gap de 6px em #0B0C0E (as linhas
  *   do gap são o único desenho), 5 células com trechos reais (`bento` em `projetos.ts`, recortados
  *   pelo script em `assets/projetos/<slug>/bento/<A–E>.webp`). Sem moldura, blur ou sombra.
@@ -130,6 +130,10 @@ function Tela({ tela, aoPronto }: { tela: TelaCapa; aoPronto: () => void }) {
 }
 
 const CHEIO: CSSProperties = { position: 'absolute', inset: 0 }
+/** Os 4 cantos da tela verde, em % da foto da mão (`clip-path`). */
+const TELA_NA_FOTO = `polygon(${capaMao.cantos
+  .map(([x, y]) => `${(x / capaMao.largura) * 100}% ${(y / capaMao.altura) * 100}%`)
+  .join(', ')})`
 
 /** Uma fileira de telas reais, parada, no deslocamento dela (`capaFileiras.ts`). */
 function Fileira({ cena, i }: { cena: CenaApp; i: number }) {
@@ -238,10 +242,12 @@ function CapaApp({ cena }: { cena: CenaApp }) {
           style={{
             ...CHEIO,
             background: tom(escuro, -0.35),
-            maskImage: `url('${capaMao.original}')`,
+            maskImage: `url('${capaMao.recortada}')`,
             maskSize: '100% 100%',
           }}
         />
+        {/* A tela é transparente na foto recortada: o polígono dela completa a silhueta. */}
+        <span style={{ ...CHEIO, background: tom(escuro, -0.35), clipPath: TELA_NA_FOTO }} />
       </span>
       <Tela tela={cena.tela} aoPronto={() => setPronto(true)} />
       <img
@@ -250,33 +256,6 @@ function CapaApp({ cena }: { cena: CenaApp }) {
         style={{ position: 'absolute', ...CAIXA_MAO, maxWidth: 'none' }}
       />
     </div>
-  )
-}
-
-function Selo() {
-  return (
-    <span
-      style={{
-        position: 'absolute',
-        top: 32,
-        left: 32,
-        zIndex: 40,
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 10,
-        height: 40,
-        padding: '0 18px 0 14px',
-        borderRadius: 999,
-        background: 'rgb(10 11 13 / 0.7)',
-        border: '1px solid rgb(255 255 255 / 0.16)',
-        color: '#fff',
-        fontSize: 17,
-        fontWeight: 600,
-      }}
-    >
-      <span style={{ width: 8, height: 8, borderRadius: 99, background: '#2b59ff' }} />
-      {cardProjeto.selo}
-    </span>
   )
 }
 
@@ -320,7 +299,6 @@ export function CapaComposta({
       ) : (
         <CapaSite slug={p.slug} espelhar={espelhar} />
       )}
-      {p.status === 'em-desenvolvimento' && <Selo />}
     </div>
   )
 }

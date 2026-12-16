@@ -233,9 +233,9 @@ function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
           decoding="async"
           className={clsx(
             'card-captura absolute inset-0 size-full object-cover',
-            // Apps (rodada 43): o card expandido é bem mais largo que 4:3; a 60% da altura o
-            // celular (que encosta no pé da capa) aparece da tela ao pé. Sites: o centro do bento.
-            p.tipo === 'App' ? 'object-[50%_60%]' : 'object-center',
+            // Apps (rodada 45): ancorada no pé, para a manga sair pela borda de baixo também no
+            // card expandido (bem mais largo que 4:3). Sites: o centro do bento.
+            p.tipo === 'App' ? 'object-bottom' : 'object-center',
           )}
         />
         {legenda}

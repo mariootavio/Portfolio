@@ -54,19 +54,19 @@ export type CenaApp = {
 export type TelaCapa = string | { tela: string; de?: number; ate?: number }
 
 // capaMao:inicio (gerado por scripts/mao-capa.mjs; não editar à mão)
-/** Mão das capas dos apps (rodada 42): imagem original, recortada (verde transparente), tamanho e
- * os 4 cantos da tela em px da imagem (cima-esq, cima-dir, baixo-dir, baixo-esq). */
+/** Mão das capas dos apps (rodadas 42 e 45): a foto recortada (verde transparente, manga
+ * prolongada para a esquerda), tamanho, 1ª linha do aparelho (`topo`) e os 4 cantos da tela em px
+ * da imagem (cima-esq, cima-dir, baixo-dir, baixo-esq). */
 export const capaMao = {
-  original: '/assets/projetos/_capas/mao-celular.png',
   recortada: '/assets/projetos/_capas/mao-celular-recortada.png',
-  largura: 1086,
+  largura: 1566,
   altura: 1448,
-  mangaY: 1227,
+  topo: 57,
   cantos: [
-    [297.3, 94.7],
-    [820.2, 75.1],
-    [805.4, 1207.1],
-    [288.8, 1201.4],
+    [777.3, 94.7],
+    [1300.2, 75.1],
+    [1285.4, 1207.1],
+    [768.8, 1201.4],
   ] as [number, number][],
 }
 // capaMao:fim
