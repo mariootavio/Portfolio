@@ -1,27 +1,32 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { cardProjeto } from '~/content/copy'
-import type { CenaApp, Projeto, TelaCapa } from '~/content/projetos'
-import { CelularesDestaque, CelularesFaixa, type JanelaTela } from './Celular3D'
+import { capaMao, type CenaApp, type Projeto, type TelaCapa } from '~/content/projetos'
 import { CAPA_H, CAPA_W, CELULAS, caixaCelula } from './capaTamanho'
+import { CAIXA_MAO, PROPORCAO_TELA, comSobra, matrix3d } from './maoCapa'
 
 /**
  * CapaComposta (rodada 32): a capa do card da /projetos, montada em HTML/CSS num quadro de
  * 1280×960 e fotografada por `scripts/gerar-capas.mjs` (rota só de desenvolvimento
- * `/capa-preview/:slug`). A página só carrega a imagem pronta (`capa-card.webp`).
+ * `/capa-preview/:slug`). As páginas só carregam a imagem pronta (`capa-card.webp`).
  * Nenhum texto adicionado além do nome do app; única outra exceção, o selo "Em desenvolvimento".
  * - Sites: o quadro inteiro é o site. Bento 12×12 sem padding, gap de 6px em #0B0C0E (as linhas
  *   do gap são o único desenho), 5 células com trechos reais (`bento` em `projetos.ts`, recortados
  *   pelo script em `assets/projetos/<slug>/bento/<A–E>.webp`). Sem moldura, blur ou sombra.
  *   Espelhado na horizontal nos cards de posição par.
- * - Apps (rodada 41; antes, o celular único da rodada 40, os cartões ligados por linhas, a vitrine
- *   em leque e o mosaico 3D), dados em `cena` e formato em `capaApp` no `projetos.ts`:
- *   - fundo em gradiente linear a 135° na família da marca (`gradiente`, com uma luz radial
- *     opcional), linhas diagonais finas (1px, branco a 5%, a cada 14px, 30°) com máscara radial e
- *     grão a 3%;
- *   - o nome do app gigante atrás de tudo, centrado na vertical, 110% da largura (cortado nas
+ * - Apps (rodada 42; antes, os celulares 3D em "faixa"/"destaque", o celular único, os cartões
+ *   ligados por linhas, a vitrine em leque e o mosaico 3D), dados em `cena` no `projetos.ts`:
+ *   - fundo em gradiente linear a 135° na família da marca, luz radial do tom mais claro atrás
+ *     do celular, linhas diagonais finas (1px, branco a 5%, a cada 14px, 30°) com máscara radial
+ *     e grão a 3%;
+ *   - o nome do app gigante atrás da mão, centrado na vertical, 110% da largura (cortado nas
  *     laterais), branco a 12% ou preto a 10%, na fonte da marca;
- *   - os celulares em three.js (`Celular3D`): "faixa" ou "destaque", em canvas transparentes.
- *   O quadro só fica pronto (`data-3d-pronto`) depois que todos os canvas desenharam as telas.
+ *   - a mão segurando o celular (`capaMao`, uma foto só para os 2 apps), com o centro da tela no
+ *     centro do quadro e o aparelho com ~82% da altura, saindo pela borda de baixo. A tela real
+ *     fica POR BAIXO da foto, levada aos 4 cantos da tela verde por homografia (`matrix3d`) com
+ *     2px de sobra; o verde da foto foi recortado por `npm run mao` (borda gradual e despill), e
+ *     a ilha, a borda e os cantos arredondados continuam sendo os da foto. Reflexo de vidro branco
+ *     a 6% na diagonal; sombra da mão no tom escuro, deslocada para baixo à direita.
+ *   O quadro só fica pronto (`data-pronto`) depois que a tela carregou e foi posicionada.
  */
 
 const RUIDO: CSSProperties = {
@@ -39,31 +44,109 @@ const FONTE_NOME: Record<CenaApp['fonte'], CSSProperties> = {
 }
 const QUICKSAND = `@font-face{font-family:'Quicksand Capa';font-weight:700;font-display:block;src:url('/assets/projetos/amparo-app/quicksand-700.woff2') format('woff2')}`
 
-const janela = (t: TelaCapa): JanelaTela =>
+/** Mistura um hex com preto (`t` < 0) ou branco (`t` > 0). */
+function tom(hex: string, t: number) {
+  const n = parseInt(hex.slice(1), 16)
+  const alvo = t > 0 ? 255 : 0
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (alvo - v) * Math.abs(t)))
+  return `rgb(${c.join(' ')})`
+}
+
+/**
+ * A foto corta a manga reta na borda esquerda, no pé: ela esmaece ali (só no canto de baixo à
+ * esquerda; a união das 2 máscaras deixa o resto da mão inteiro).
+ */
+const MANGA: CSSProperties = {
+  maskImage:
+    'linear-gradient(to right, transparent 0%, #000 18%), linear-gradient(to bottom, #000 72%, transparent 92%)',
+  maskComposite: 'add',
+}
+
+const janela = (t: TelaCapa) =>
   typeof t === 'string'
     ? { url: `${t}.webp`, de: 0, ate: 1 }
     : { url: `${t.tela}.webp`, de: t.de ?? 0, ate: t.ate ?? 1 }
 
-/** Canvas por formato: o quadro fica pronto quando todos avisarem (o "destaque" tem o fundo à parte). */
-const CANVAS_POR_FORMATO = { faixa: 1, destaque: 2 } as const
+/** Tela num retângulo de 1000 px de largura na proporção da tela da foto, levado aos cantos. */
+const TW = 1000
+const TH = TW * PROPORCAO_TELA
+const TRANSFORMA = matrix3d(TW, TH, comSobra(2))
+const RAIO_TELA = TW * 0.1
 
-/** Na "faixa", a principal entra na 2ª coluna da linha do meio. */
-const POSICAO_PRINCIPAL_FAIXA = 5
-
-function CapaApp({ cena, formato }: { cena: CenaApp; formato: 'faixa' | 'destaque' }) {
-  const [prontos, setProntos] = useState(0)
-  const aoPronto = () => setProntos((n) => n + 1)
-  const pronto = prontos >= CANVAS_POR_FORMATO[formato]
-  const comum = {
-    moldura: cena.moldura,
-    brilho: cena.brilho,
-    sombra: cena.gradiente[cena.gradiente.length - 1],
-    aoPronto,
+function Tela({ tela, aoPronto }: { tela: TelaCapa; aoPronto: () => void }) {
+  const j = janela(tela)
+  const [tam, setTam] = useState<[number, number] | null>(null)
+  useEffect(() => {
+    const img = new Image()
+    img.onload = () => setTam([img.naturalWidth, img.naturalHeight])
+    img.src = j.url
+  }, [j.url])
+  useEffect(() => {
+    if (tam) aoPronto()
+  }, [tam, aoPronto])
+  if (!tam) return null
+  const [iw, ih] = tam
+  // "Cover" dentro da janela: mais alta que a tela, corta embaixo; mais larga, corta as laterais.
+  const fh = j.ate - j.de
+  let w = TW
+  let h = (TW * ih) / iw
+  let left = 0
+  if ((fh * ih) / iw < PROPORCAO_TELA) {
+    h = TH / fh
+    w = (h * iw) / ih
+    left = -(w - TW) / 2
   }
-  const faixa = [...cena.telas]
-  faixa.splice(POSICAO_PRINCIPAL_FAIXA, 0, cena.principal)
   return (
-    <div data-3d="" data-3d-pronto={pronto || undefined} style={{ position: 'absolute', inset: 0 }}>
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: TW,
+        height: TH,
+        overflow: 'hidden',
+        // Raio dos cantos da tela da foto (~10% da largura): sem ele, o canto reto da tela real
+        // aparece por fora da curva do aparelho, onde a foto é transparente.
+        borderRadius: RAIO_TELA,
+        transformOrigin: '0 0',
+        transform: TRANSFORMA,
+        background: '#000',
+      }}
+    >
+      <img
+        src={j.url}
+        alt=""
+        style={{
+          position: 'absolute',
+          left,
+          top: -j.de * h,
+          width: w,
+          height: h,
+          maxWidth: 'none',
+        }}
+      />
+      {/* Reflexo de vidro: faixa branca a 6% na diagonal. */}
+      <span
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'linear-gradient(120deg, transparent 30%, rgb(255 255 255 / 0.06) 46%, rgb(255 255 255 / 0.06) 54%, transparent 70%)',
+        }}
+      />
+    </div>
+  )
+}
+
+function CapaApp({ cena }: { cena: CenaApp }) {
+  const [pronto, setPronto] = useState(false)
+  const escuro = cena.gradiente[cena.gradiente.length - 1]
+  return (
+    <div
+      data-aguarda=""
+      data-pronto={pronto || undefined}
+      style={{ position: 'absolute', inset: 0 }}
+    >
       {cena.fonte === 'quicksand' && <style>{QUICKSAND}</style>}
       <span
         style={{
@@ -72,16 +155,15 @@ function CapaApp({ cena, formato }: { cena: CenaApp; formato: 'faixa' | 'destaqu
           background: `linear-gradient(135deg, ${cena.gradiente.join(', ')})`,
         }}
       />
-      {cena.luz && (
-        <span
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: `radial-gradient(ellipse 45% 55% at 50% 45%, ${cena.luz}, transparent)`,
-            opacity: 0.35,
-          }}
-        />
-      )}
+      {/* Luz do tom mais claro atrás do celular: a mão "descola" do fundo. */}
+      <span
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: `radial-gradient(ellipse 38% 48% at 50% 46%, ${cena.luz}, transparent)`,
+          opacity: 0.55,
+        }}
+      />
       <span
         style={{
           position: 'absolute',
@@ -91,7 +173,7 @@ function CapaApp({ cena, formato }: { cena: CenaApp; formato: 'faixa' | 'destaqu
           maskImage: 'radial-gradient(ellipse 60% 60% at 50% 50%, #000 0%, transparent 100%)',
         }}
       />
-      {/* Nome gigante: 110% da largura, centrado na vertical, atrás do celular. */}
+      {/* Nome gigante: 110% da largura, centrado na vertical, atrás da mão. */}
       <svg width={CAPA_W} height={CAPA_H} style={{ position: 'absolute', inset: 0 }} aria-hidden>
         <text
           x={CAPA_W / 2}
@@ -106,15 +188,34 @@ function CapaApp({ cena, formato }: { cena: CenaApp; formato: 'faixa' | 'destaqu
           {cena.nome}
         </text>
       </svg>
-      {formato === 'faixa' ? (
-        <CelularesFaixa {...comum} telas={faixa.slice(0, 12).map(janela)} />
-      ) : (
-        <CelularesDestaque
-          {...comum}
-          principal={janela(cena.principal)}
-          telas={cena.telas.map(janela)}
+      {/* Sombra da mão (silhueta da foto original) no tom escuro, para baixo à direita. O blur
+          fica no elemento de fora: aplicado junto com a máscara, a borda saía dura. */}
+      <span
+        style={{
+          position: 'absolute',
+          ...CAIXA_MAO,
+          transform: 'translate(34px, 42px)',
+          filter: 'blur(26px)',
+          opacity: 0.5,
+          ...MANGA,
+        }}
+      >
+        <span
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: tom(escuro, -0.35),
+            maskImage: `url('${capaMao.original}')`,
+            maskSize: '100% 100%',
+          }}
         />
-      )}
+      </span>
+      <Tela tela={cena.tela} aoPronto={() => setPronto(true)} />
+      <img
+        src={capaMao.recortada}
+        alt=""
+        style={{ position: 'absolute', ...CAIXA_MAO, maxWidth: 'none', ...MANGA }}
+      />
       <span style={{ ...RUIDO, opacity: 0.03, zIndex: 35 }} />
     </div>
   )
@@ -183,7 +284,7 @@ export function CapaComposta({
       }}
     >
       {p.tipo === 'App' ? (
-        p.cena && <CapaApp cena={p.cena} formato={p.capaApp ?? 'destaque'} />
+        p.cena && <CapaApp cena={p.cena} />
       ) : (
         <CapaSite slug={p.slug} espelhar={espelhar} />
       )}

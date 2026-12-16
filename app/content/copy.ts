@@ -176,9 +176,9 @@ export const cardProjeto = {
   altSite: (nome: string, tipo: string, celular: boolean) =>
     `Apresentação do projeto ${nome}: ${tipo} em desktop${celular ? ' e celular' : ''}`,
   altApp: (nome: string) => `Apresentação do projeto ${nome}: telas do app ${nome}`,
-  /** Capa composta do card da /projetos (rodada 30). */
+  /** Capa composta do card da /projetos (rodada 30; apps: a mão com o celular, rodada 42). */
   altCapa: (nome: string, tipo: string, app: boolean) =>
-    `Capa do projeto ${nome}: ${app ? `telas do app ${nome} em mosaico` : `trechos reais da ${tipo === 'Landing page' ? 'landing page' : 'página'} em mosaico`}`,
+    `Capa do projeto ${nome}: ${app ? `a tela inicial do app ${nome} num celular, na mão` : `trechos reais da ${tipo === 'Landing page' ? 'landing page' : 'página'} em mosaico`}`,
   proximo: 'Próximo projeto',
 } as const
 

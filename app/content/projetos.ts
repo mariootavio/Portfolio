@@ -37,25 +37,33 @@ export type CenaApp = {
   corNome: string
   /** Gradiente linear a 135° (do canto de cima à esquerda ao de baixo à direita), na família da marca. */
   gradiente: string[]
-  /** Luz radial opcional atrás do celular (no fundo escuro). */
-  luz?: string
-  /** Metal das laterais do celular (cor escura da marca). */
-  moldura: string
-  /** Luz de contorno pela direita, que acende a quina metálica (cor clara da marca). */
-  brilho: string
-  /** Tela principal (o celular grande do "destaque"; entra no meio da "faixa"). */
-  principal: TelaCapa
-  /**
-   * 14 telas reais diferentes da principal e entre si, na ordem: "destaque" usa 7 na fileira de
-   * cima e 7 na de baixo; "faixa" usa a principal e as 11 primeiras (3 linhas × 4 colunas).
-   */
-  telas: TelaCapa[]
+  /** Luz radial atrás do celular, no tom mais claro da marca (descola a mão do fundo). */
+  luz: string
+  /** Tela real no celular da mão. */
+  tela: TelaCapa
 }
 /**
  * Tela da capa, sem extensão. `de`/`ate`: a janela vertical que aparece, em fração da altura da
  * imagem (padrão: inteira, em "cover" do topo); serve para não cortar um elemento ao meio.
  */
 export type TelaCapa = string | { tela: string; de?: number; ate?: number }
+
+// capaMao:inicio (gerado por scripts/mao-capa.mjs; não editar à mão)
+/** Mão das capas dos apps (rodada 42): imagem original, recortada (verde transparente), tamanho e
+ * os 4 cantos da tela em px da imagem (cima-esq, cima-dir, baixo-dir, baixo-esq). */
+export const capaMao = {
+  original: '/assets/projetos/_capas/mao-celular.png',
+  recortada: '/assets/projetos/_capas/mao-celular-recortada.png',
+  largura: 1086,
+  altura: 1448,
+  cantos: [
+    [297.3, 94.7],
+    [820.2, 75.1],
+    [805.4, 1207.1],
+    [288.8, 1201.4],
+  ] as [number, number][],
+}
+// capaMao:fim
 
 export type Projeto = {
   slug: string
@@ -77,13 +85,8 @@ export type Projeto = {
   capaTelas?: [string, string, string]
   /** Capa dos sites na /projetos (rodada 32): os 5 trechos reais do bento (`scripts/gerar-capas.mjs`). */
   bento?: Bento
-  /** Capa dos apps (rodada 41): celular 3D em three.js sobre o gradiente do app. */
+  /** Capa dos apps (rodada 42): a mão segurando o celular com a tela real, no fundo do app. */
   cena?: CenaApp
-  /**
-   * Formato da capa do app (rodada 41): "faixa" (grade inclinada de 12 celulares) ou "destaque"
-   * (um celular grande na frente de 2 fileiras desfocadas). Trocar = mudar aqui e `npm run capas`.
-   */
-  capaApp?: 'faixa' | 'destaque'
   /** 1 linha, também é a meta description do case e a descrição do card (rodada 28). */
   resumo: string
   visaoGeral?: string
@@ -149,38 +152,16 @@ const lista: Projeto[] = [
   },
   {
     slug: 'amparo-app',
-    // Rodada 40: capa nos tokens do app (vinho #954B6E, metal ameixa #4B2A3F, Quicksand); tela:
-    // o Início com o SOS.
+    // Rodada 42: capa nos tokens do app (gradiente vinho, Quicksand); na mão, o Início com o SOS.
     cena: {
       nome: 'amparo',
       fonte: 'quicksand',
       tamanhoNome: 390,
       corNome: 'rgb(255 255 255 / 0.12)',
       gradiente: ['#B36A8C', '#954B6E', '#4B2A3F'],
-      moldura: '#4B2A3F',
-      brilho: '#E7B3CB',
-      principal: 'telas/inicio-07-900',
-      // As 11 telas da capa do manifest (menos o Início, que é a principal) + Guia do app, Todos os
-      // registros e Aviso encerrado. Fora: as com CPF (entrada-08, mais-04), os tutoriais escuros
-      // e a câmera.
-      telas: [
-        'entrada-01',
-        'ocorrencias-02',
-        'rede-01',
-        'entrada-05',
-        'mais-02',
-        'ocorrencias-07',
-        'sos-04',
-        'sos-02',
-        'entrada-07',
-        'ocorrencias-01',
-        'entrada-03',
-        'mais-08',
-        'inicio-02',
-        'ocorrencias-09',
-      ].map((t) => `telas/${t}-900`),
+      luz: '#C98AA8',
+      tela: 'telas/inicio-07-900',
     },
-    capaApp: 'destaque',
     destaque: 1,
     nome: 'Amparo (app)',
     tipo: 'App',
@@ -447,37 +428,18 @@ const lista: Projeto[] = [
   },
   {
     slug: 'lava-jato-carlinhos',
-    // Rodada 40: capa nas cores do frame "Cores" do Figma (amarelo #EEB61B, metal preto). A Home
-    // aparece até antes do menu de baixo (que, inteiro, não cabe na proporção do celular).
+    // Rodada 42: capa nas cores do frame "Cores" do Figma (gradiente amarelo); na mão, a Home.
     cena: {
       nome: 'LAVA JATO',
       fonte: 'display',
       tamanhoNome: 350,
       corNome: 'rgb(0 0 0 / 0.1)',
       gradiente: ['#F5C842', '#EEB61B', '#9A6A00'],
-      moldura: '#141414',
-      brilho: '#FFE38A',
-      // As capturas (780×1864) são mais altas que a tela do celular: a janela evita cortar o
-      // menu de baixo (Home e Histórico mostram até logo acima dele) e os botões do acesso.
-      principal: { tela: 'telas/home-02', ate: 0.905 },
-      telas: [
-        { tela: 'telas/acesso-01', de: 0.045 },
-        'telas/agendamento-02',
-        { tela: 'telas/acesso-02', de: 0.03 },
-        { tela: 'telas/historico-03', ate: 0.905 },
-        { tela: 'telas/acesso-08', de: 0.03 },
-        'telas/agendamento-03',
-        { tela: 'telas/acesso-05', de: 0.03 },
-        'telas/agendamento-01',
-        'telas/acesso-03',
-        { tela: 'telas/home-01', ate: 0.905 },
-        { tela: 'telas/acesso-07', de: 0.04 },
-        { tela: 'telas/historico-02', ate: 0.905 },
-        { tela: 'telas/acesso-04', de: 0.04 },
-        'telas/acesso-09',
-      ],
+      luz: '#FFE38A',
+      // A captura (780×1864) é mais alta que a tela do celular da foto: a janela mostra até antes
+      // do menu de baixo ("Olá", Meus Agendamentos e Nossos Serviços inteiros).
+      tela: { tela: 'telas/home-02', ate: 0.9 },
     },
-    capaApp: 'faixa',
     nome: 'Lava Jato Carlinhos',
     tipo: 'App',
     categoria: 'Serviços automotivos',
@@ -511,11 +473,7 @@ const completar = (p: Projeto): Projeto & { cor: string } => {
               : undefined,
           }),
     capaTelas: p.capaTelas?.map((t) => `${pasta}/${t}`) as Projeto['capaTelas'],
-    cena: p.cena && {
-      ...p.cena,
-      principal: comPasta(p.cena.principal),
-      telas: p.cena.telas.map(comPasta),
-    },
+    cena: p.cena && { ...p.cena, tela: comPasta(p.cena.tela) },
   }
 }
 

@@ -20,6 +20,7 @@
     "icons": "node scripts/build-icons.mjs",
     "campo": "node scripts/build-campo.mjs",
     "capas": "node scripts/gerar-capas.mjs",
+    "mao": "node scripts/mao-capa.mjs",
     "camadas": "node scripts/build-camadas.mjs",
     "heros": "node scripts/build-heros.mjs"
   },

@@ -1,8 +1,9 @@
 import { useParams, useSearchParams } from 'react-router'
 import { CapaComposta } from '~/components/projeto/CapaComposta'
 import { CAPA_H, CAPA_W } from '~/components/projeto/capaTamanho'
+import { CAIXA_MAO, CANTOS_QUADRO } from '~/components/projeto/maoCapa'
 import { paginaProjetos } from '~/content/copy'
-import { getProjeto, projetos, ROTULO_TIPO, type Projeto } from '~/content/projetos'
+import { capaMao, getProjeto, projetos, ROTULO_TIPO, type Projeto } from '~/content/projetos'
 import { seo } from '~/lib/seo'
 
 /**
@@ -10,7 +11,8 @@ import { seo } from '~/lib/seo'
  * pelo `scripts/gerar-capas.mjs` (`CAPA_PREVIEW=1`, ver `routes.ts`); fora do sitemap, noindex,
  * não pré-renderizada. Mostra a CapaComposta em 1280×960 no canto da tela, por cima de tudo.
  * `?og=1`: o quadro 1200×630 do og:image (nome e tipo à esquerda, a capa à direita). `projetos`
- * no lugar do slug: o og da /projetos (título e 3 capas).
+ * no lugar do slug: o og da /projetos (título e 3 capas). `mao`: conferência dos 4 cantos da tela
+ * verde que o `npm run mao` achou (rodada 42): a foto original com os cantos e o quadrilátero.
  */
 export const meta = () => seo({ title: 'Capa (prévia)', noindex: true })
 
@@ -23,6 +25,28 @@ export default function CapaPreview() {
   const { slug } = useParams()
   const [params] = useSearchParams()
   const og = params.get('og') === '1'
+
+  if (slug === 'mao') {
+    const pontos = CANTOS_QUADRO.map((p) => p.join(',')).join(' ')
+    return (
+      <div className={CAMADA} style={{ width: CAPA_W, height: CAPA_H, background: '#777' }}>
+        <img
+          src={capaMao.original}
+          alt=""
+          style={{ position: 'absolute', ...CAIXA_MAO, maxWidth: 'none' }}
+        />
+        <svg width={CAPA_W} height={CAPA_H} className="absolute inset-0">
+          <polygon points={pontos} fill="none" stroke="#f0f" strokeWidth={1} />
+          {CANTOS_QUADRO.map(([x, y], i) => (
+            <circle key={i} cx={x} cy={y} r={5} fill="none" stroke="#f0f" strokeWidth={2} />
+          ))}
+        </svg>
+        <p className="font-mono absolute top-4 left-4 bg-preto/80 px-2 text-sm">
+          {JSON.stringify(capaMao.cantos)}
+        </p>
+      </div>
+    )
+  }
 
   if (slug === 'projetos') {
     const tres = projetos.slice(0, 3)

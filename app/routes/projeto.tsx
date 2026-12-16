@@ -7,7 +7,6 @@ import { PhoneJourney } from '~/components/projeto/PhoneJourney'
 import { animarCards } from '~/components/projeto/animarCards'
 import { CardProjeto } from '~/components/projeto/CardProjeto'
 import { SiteViewer } from '~/components/projeto/SiteViewer'
-import { TelaExplodida } from '~/components/projeto/TelaExplodida'
 import { VideoPrototipo } from '~/components/projeto/VideoPrototipo'
 import { Button } from '~/components/ui/Button'
 import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
@@ -15,7 +14,13 @@ import { SectionLabel } from '~/components/ui/SectionLabel'
 import { ThemeSection } from '~/components/ui/ThemeSection'
 import { jornada, manifestApp, manifestSite } from '~/content/capturas'
 import { cardProjeto, caseRotulos, seoTextos } from '~/content/copy'
-import { getProjeto, numeroProjeto, proximoProjeto, type Projeto } from '~/content/projetos'
+import {
+  getProjeto,
+  numeroProjeto,
+  proximoProjeto,
+  ROTULO_TIPO,
+  type Projeto,
+} from '~/content/projetos'
 import { initAppear } from '~/lib/appear'
 import { MSG, SITE_URL, wa } from '~/lib/config'
 import { gsap, useGSAP } from '~/lib/gsap'
@@ -198,7 +203,8 @@ export default function Projeto({ params }: Route.ComponentProps) {
   return (
     <main id="conteudo" ref={raiz}>
       {/* Hero do case: título, resumo e metadados. Sites: sem imagem (a captura fica na
-          visualização). Apps: a TelaExplodida abaixo dos botões (08/12). */}
+          visualização). Apps: abaixo dos botões, a mesma capa dos cards (a mão com a tela real,
+          rodada 42; antes, a TelaExplodida). */}
       <ThemeSection tema="escuro" containerClassName="pt-32 md:pt-36 pb-12 md:pb-16">
         <nav aria-label="Breadcrumb" className="label text-texto-2">
           <ol className="flex flex-wrap gap-2">
@@ -262,13 +268,16 @@ export default function Projeto({ params }: Route.ComponentProps) {
         </div>
 
         {p.tipo === 'App' && (
-          <div
-            data-theme="escuro"
-            className="fundo-pontos mt-14 grid aspect-4/5 place-items-center overflow-clip rounded-media sm:aspect-[2/1]"
-            style={{ backgroundColor: p.cor ?? undefined }}
-          >
-            <TelaExplodida projeto={p} className="w-[46%] sm:w-[17%]" />
-          </div>
+          <img
+            src={`/projetos/${p.slug}/capa-card-640.webp`}
+            srcSet={`/projetos/${p.slug}/capa-card-640.webp 640w, /projetos/${p.slug}/capa-card.webp 1280w`}
+            sizes="(min-width: 1024px) 960px, 100vw"
+            width={1280}
+            height={960}
+            alt={cardProjeto.altCapa(p.nome, ROTULO_TIPO[p.tipo], true)}
+            decoding="async"
+            className="mt-14 block aspect-4/3 w-full max-w-[960px] rounded-media object-cover"
+          />
         )}
       </ThemeSection>
 
