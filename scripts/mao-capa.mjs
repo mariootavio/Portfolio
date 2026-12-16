@@ -7,7 +7,8 @@
  * 2. gera `mao-celular-recortada.png`: o verde vira transparente (a borda com transparência
  *    gradual) e a franja que sobra perde o verde (despill: G limitado ao maior entre R e B). A tela
  *    real entra por baixo, e a ilha, a borda e os cantos do aparelho continuam sendo os da foto;
- * 3. grava `capaMao` (imagens, tamanho e cantos) no bloco marcado do `app/content/projetos.ts`.
+ * 3. grava `capaMao` (imagens, tamanho, cantos e `mangaY`, onde a foto corta a manga na borda
+ *    esquerda) no bloco marcado do `app/content/projetos.ts`.
  * No fim, conta os pixels ainda verdes (tem que dar 0).
  */
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -104,6 +105,10 @@ const cruza = (lat, hor) => {
   return [+(lat.a * y + lat.b).toFixed(1), +y.toFixed(1)]
 }
 const cantos = [cruza(esq, topo), cruza(dir, topo), cruza(dir, pe), cruza(esq, pe)]
+// Onde a foto corta a manga: primeiro pixel opaco da borda esquerda (rodada 43). A capa põe esse
+// corte abaixo do quadro, para a manga sair pela borda de baixo.
+let mangaY = 0
+while (mangaY < H && data[px(0, mangaY) + 3] < 128) mangaY++
 
 // 2. Recorte do verde com borda gradual e despill, só na caixa da tela (+24px: pega o reflexo
 //    verde na borda de fora do aparelho).
@@ -141,6 +146,7 @@ const bloco = [
   "  recortada: '/assets/projetos/_capas/mao-celular-recortada.png',",
   `  largura: ${W},`,
   `  altura: ${H},`,
+  `  mangaY: ${mangaY},`,
   `  cantos: ${JSON.stringify(cantos)} as [number, number][],`,
   '}',
   '// capaMao:fim',
@@ -149,7 +155,9 @@ const re = /\/\/ capaMao:inicio[\s\S]*?\/\/ capaMao:fim/
 if (!re.test(ts)) throw new Error('projetos.ts sem o bloco // capaMao:inicio … // capaMao:fim')
 writeFileSync(arquivo, ts.replace(re, bloco))
 
-console.log(`mão: ${W}×${H}, verde em x ${x0}–${x1}, y ${y0}–${y1}`)
+console.log(
+  `mão: ${W}×${H}, verde em x ${x0}–${x1}, y ${y0}–${y1}, manga cortada a partir de y ${mangaY}`,
+)
 console.log('mão: cantos', JSON.stringify(cantos))
 console.log(`mão: pixels ainda verdes depois do recorte: ${restantes}`)
 if (restantes) process.exitCode = 1

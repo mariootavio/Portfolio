@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { Link } from 'react-router'
+import { CapaAppViva } from '~/components/projeto/CapaAppViva'
 import { Button } from '~/components/ui/Button'
 import { SectionLabel } from '~/components/ui/SectionLabel'
 import { projetosHome as t } from '~/content/copy'
@@ -222,22 +223,33 @@ function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
     >
       {/* Capa 4:3 empilhado; no desktop, a altura da linha (a capa em "cover" centrado). */}
       <span className="capa-pontos relative block aspect-4/3 overflow-clip bg-preto lg:aspect-auto lg:min-h-0 lg:flex-1">
-        <img
-          src={`${capa}-640.webp`}
-          srcSet={`${capa}-640.webp 640w, ${capa}.webp 1280w`}
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          alt=""
-          width={1280}
-          height={960}
-          loading={indice === 0 ? 'eager' : 'lazy'}
-          decoding="async"
-          className={clsx(
-            'card-captura absolute inset-0 size-full object-cover',
-            // Apps: o card expandido é bem mais largo que 4:3; a 35% da altura o alto do celular
-            // (ilha, saudação) fica à vista. Sites: o centro do bento.
-            p.tipo === 'App' ? 'object-[50%_35%]' : 'object-center',
-          )}
-        />
+        {p.cena ? (
+          // Apps (rodada 43): a capa viva; no card esticado (bem mais largo que 4:3) o quadro desce
+          // a 60% para o celular aparecer da ilha até quase o pé.
+          <CapaAppViva
+            projeto={p}
+            posicao={[50, 60]}
+            prioridade={indice === 0}
+            className="card-captura"
+          />
+        ) : (
+          <img
+            src={`${capa}-640.webp`}
+            srcSet={`${capa}-640.webp 640w, ${capa}.webp 1280w`}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            alt=""
+            width={1280}
+            height={960}
+            loading={indice === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+            className={clsx(
+              'card-captura absolute inset-0 size-full object-cover',
+              // Apps: o card expandido é bem mais largo que 4:3; a 35% da altura o alto do celular
+              // (ilha, saudação) fica à vista. Sites: o centro do bento.
+              p.tipo === 'App' ? 'object-[50%_35%]' : 'object-center',
+            )}
+          />
+        )}
         {legenda}
       </span>
     </Link>

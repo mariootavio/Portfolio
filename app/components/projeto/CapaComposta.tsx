@@ -2,6 +2,17 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { cardProjeto } from '~/content/copy'
 import { capaMao, type CenaApp, type Projeto, type TelaCapa } from '~/content/projetos'
 import { CAPA_H, CAPA_W, CELULAS, caixaCelula } from './capaTamanho'
+import { CapaAppViva } from './CapaAppViva'
+import {
+  CARTAO_GAP,
+  CARTAO_H,
+  CARTAO_RAIO,
+  TIRA_H,
+  TIRA_PAD,
+  cartaoW,
+  passo,
+  tiraW,
+} from './capaFileiras'
 import { CAIXA_MAO, PROPORCAO_TELA, comSobra, matrix3d } from './maoCapa'
 
 /**
@@ -50,16 +61,6 @@ function tom(hex: string, t: number) {
   const alvo = t > 0 ? 255 : 0
   const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (alvo - v) * Math.abs(t)))
   return `rgb(${c.join(' ')})`
-}
-
-/**
- * A foto corta a manga reta na borda esquerda, no pé: ela esmaece ali (só no canto de baixo à
- * esquerda; a união das 2 máscaras deixa o resto da mão inteiro).
- */
-const MANGA: CSSProperties = {
-  maskImage:
-    'linear-gradient(to right, transparent 0%, #000 18%), linear-gradient(to bottom, #000 72%, transparent 92%)',
-  maskComposite: 'add',
 }
 
 const janela = (t: TelaCapa) =>
@@ -138,30 +139,24 @@ function Tela({ tela, aoPronto }: { tela: TelaCapa; aoPronto: () => void }) {
   )
 }
 
-function CapaApp({ cena }: { cena: CenaApp }) {
-  const [pronto, setPronto] = useState(false)
-  const escuro = cena.gradiente[cena.gradiente.length - 1]
+/** Quadro de 1280×960 das camadas fotografadas (fundo e mão). */
+const QUADRO: CSSProperties = {
+  position: 'relative',
+  width: CAPA_W,
+  height: CAPA_H,
+  overflow: 'hidden',
+}
+
+/** Camada 1 da capa viva: gradiente da marca, linhas diagonais, grão e o nome gigante. */
+export function CamadaFundo({ cena }: { cena: CenaApp }) {
   return (
-    <div
-      data-aguarda=""
-      data-pronto={pronto || undefined}
-      style={{ position: 'absolute', inset: 0 }}
-    >
+    <div style={QUADRO}>
       {cena.fonte === 'quicksand' && <style>{QUICKSAND}</style>}
       <span
         style={{
           position: 'absolute',
           inset: 0,
           background: `linear-gradient(135deg, ${cena.gradiente.join(', ')})`,
-        }}
-      />
-      {/* Luz do tom mais claro atrás do celular: a mão "descola" do fundo. */}
-      <span
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: `radial-gradient(ellipse 38% 48% at 50% 46%, ${cena.luz}, transparent)`,
-          opacity: 0.55,
         }}
       />
       <span
@@ -173,7 +168,8 @@ function CapaApp({ cena }: { cena: CenaApp }) {
           maskImage: 'radial-gradient(ellipse 60% 60% at 50% 50%, #000 0%, transparent 100%)',
         }}
       />
-      {/* Nome gigante: 110% da largura, centrado na vertical, atrás da mão. */}
+      <span style={{ ...RUIDO, opacity: 0.03 }} />
+      {/* Nome gigante: 110% da largura, centrado na vertical. */}
       <svg width={CAPA_W} height={CAPA_H} style={{ position: 'absolute', inset: 0 }} aria-hidden>
         <text
           x={CAPA_W / 2}
@@ -188,16 +184,62 @@ function CapaApp({ cena }: { cena: CenaApp }) {
           {cena.nome}
         </text>
       </svg>
-      {/* Sombra da mão (silhueta da foto original) no tom escuro, para baixo à direita. O blur
-          fica no elemento de fora: aplicado junto com a máscara, a borda saía dura. */}
+    </div>
+  )
+}
+
+/** Camada 2: a tira de uma fileira (as telas lado a lado, fundo transparente). */
+export function CamadaFileira({ cena, i }: { cena: CenaApp; i: number }) {
+  const telas = cena.fileiras[i]
+  const w = cartaoW(cena.proporcaoFileiras)
+  return (
+    <div
+      style={{
+        position: 'relative',
+        width: tiraW(cena.proporcaoFileiras, telas.length),
+        height: TIRA_H,
+      }}
+    >
+      {telas.map((t, k) => (
+        <img
+          key={t}
+          src={`${t}.webp`}
+          alt=""
+          style={{
+            position: 'absolute',
+            left: k * passo(cena.proporcaoFileiras) + CARTAO_GAP / 2,
+            top: TIRA_PAD,
+            width: w,
+            height: CARTAO_H,
+            objectFit: 'cover',
+            objectPosition: 'top',
+            borderRadius: CARTAO_RAIO,
+            boxShadow: '0 10px 22px rgb(0 0 0 / 0.28)',
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Camada 4: a sombra da mão (só atrás dela), a tela de abertura em perspectiva, a mão (100%
+ * nítida e opaca; o corte da manga fica abaixo do quadro) e o selo. Fundo transparente.
+ */
+export function CamadaMao({ projeto: p }: { projeto: Projeto }) {
+  const cena = p.cena!
+  const [pronto, setPronto] = useState(false)
+  const escuro = cena.gradiente[cena.gradiente.length - 1]
+  return (
+    <div data-aguarda="" data-pronto={pronto || undefined} style={QUADRO}>
+      {/* Sombra: a silhueta da foto no tom escuro, para baixo à direita (por trás da mão). */}
       <span
         style={{
           position: 'absolute',
           ...CAIXA_MAO,
-          transform: 'translate(34px, 42px)',
-          filter: 'blur(26px)',
-          opacity: 0.5,
-          ...MANGA,
+          transform: 'translate(30px, 36px)',
+          filter: 'blur(24px)',
+          opacity: 0.45,
         }}
       >
         <span
@@ -214,9 +256,9 @@ function CapaApp({ cena }: { cena: CenaApp }) {
       <img
         src={capaMao.recortada}
         alt=""
-        style={{ position: 'absolute', ...CAIXA_MAO, maxWidth: 'none', ...MANGA }}
+        style={{ position: 'absolute', ...CAIXA_MAO, maxWidth: 'none' }}
       />
-      <span style={{ ...RUIDO, opacity: 0.03, zIndex: 35 }} />
+      {p.status === 'em-desenvolvimento' && <Selo />}
     </div>
   )
 }
@@ -284,11 +326,11 @@ export function CapaComposta({
       }}
     >
       {p.tipo === 'App' ? (
-        p.cena && <CapaApp cena={p.cena} />
+        p.cena && <CapaAppViva projeto={p} parado />
       ) : (
         <CapaSite slug={p.slug} espelhar={espelhar} />
       )}
-      {p.status === 'em-desenvolvimento' && <Selo />}
+      {p.tipo !== 'App' && p.status === 'em-desenvolvimento' && <Selo />}
     </div>
   )
 }

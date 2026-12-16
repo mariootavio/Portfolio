@@ -37,10 +37,15 @@ export type CenaApp = {
   corNome: string
   /** Gradiente linear a 135° (do canto de cima à esquerda ao de baixo à direita), na família da marca. */
   gradiente: string[]
-  /** Luz radial atrás do celular, no tom mais claro da marca (descola a mão do fundo). */
-  luz: string
-  /** Tela real no celular da mão. */
+  /** Tela real no celular da mão: a de abertura do app (não se repete nas fileiras). */
   tela: TelaCapa
+  /**
+   * As 3 fileiras de telas reais atrás da mão (rodada 43), de cima para baixo, sem extensão, na
+   * versão pequena; 10 telas diferentes em cada fileira (podem se repetir entre fileiras).
+   */
+  fileiras: [string[], string[], string[]]
+  /** Proporção das telas das fileiras (altura ÷ largura), para os cartões não cortarem a tela. */
+  proporcaoFileiras: number
 }
 /**
  * Tela da capa, sem extensão. `de`/`ate`: a janela vertical que aparece, em fração da altura da
@@ -56,6 +61,7 @@ export const capaMao = {
   recortada: '/assets/projetos/_capas/mao-celular-recortada.png',
   largura: 1086,
   altura: 1448,
+  mangaY: 1227,
   cantos: [
     [297.3, 94.7],
     [820.2, 75.1],
@@ -152,15 +158,27 @@ const lista: Projeto[] = [
   },
   {
     slug: 'amparo-app',
-    // Rodada 42: capa nos tokens do app (gradiente vinho, Quicksand); na mão, o Início com o SOS.
+    // Rodada 43: capa nos tokens do app (gradiente vinho, Quicksand); na mão, a 1ª tela do
+    // carrossel de abertura. Fileiras: telas do manifest, fora as com CPF (entrada-08, mais-04,
+    // mais-05), os tutoriais escuros, a câmera e a de abertura; nenhuma com o modo disfarce.
     cena: {
       nome: 'amparo',
       fonte: 'quicksand',
       tamanhoNome: 390,
       corNome: 'rgb(255 255 255 / 0.12)',
       gradiente: ['#B36A8C', '#954B6E', '#4B2A3F'],
-      luz: '#C98AA8',
-      tela: 'telas/inicio-07-900',
+      tela: 'telas/entrada-01-900',
+      fileiras: (
+        [
+          // prettier-ignore
+          ['entrada-02', 'ocorrencias-02', 'rede-01', 'entrada-05', 'mais-03', 'ocorrencias-07', 'sos-02', 'entrada-13', 'mais-08', 'ocorrencias-04'],
+          // prettier-ignore
+          ['entrada-03', 'inicio-07', 'ocorrencias-01', 'entrada-09', 'rede-02', 'mais-02', 'sos-04', 'entrada-06', 'ocorrencias-08', 'entrada-15'],
+          // prettier-ignore
+          ['entrada-04', 'ocorrencias-09', 'entrada-14', 'entrada-07', 'rede-03', 'ocorrencias-03', 'entrada-11', 'sos-01', 'mais-07', 'entrada-12'],
+        ] as const
+      ).map((f) => f.map((t) => `telas/${t}-450`)) as CenaApp['fileiras'],
+      proporcaoFileiras: 1951 / 900,
     },
     destaque: 1,
     nome: 'Amparo (app)',
@@ -428,17 +446,28 @@ const lista: Projeto[] = [
   },
   {
     slug: 'lava-jato-carlinhos',
-    // Rodada 42: capa nas cores do frame "Cores" do Figma (gradiente amarelo); na mão, a Home.
+    // Rodada 43: capa nas cores do frame "Cores" do Figma (gradiente amarelo); na mão, a "Tela
+    // inicial" (frame 1:2, acesso-01). Fileiras: as outras 17 telas do Figma usadas no case.
     cena: {
       nome: 'LAVA JATO',
       fonte: 'display',
       tamanhoNome: 350,
       corNome: 'rgb(0 0 0 / 0.1)',
       gradiente: ['#F5C842', '#EEB61B', '#9A6A00'],
-      luz: '#FFE38A',
-      // A captura (780×1864) é mais alta que a tela do celular da foto: a janela mostra até antes
-      // do menu de baixo ("Olá", Meus Agendamentos e Nossos Serviços inteiros).
-      tela: { tela: 'telas/home-02', ate: 0.9 },
+      // A captura (780×1864) é mais alta que a tela do celular da foto: a janela vai de 3% a 98%
+      // da altura (logo e os 2 botões inteiros; corta 2,6% de cada lateral, onde não há nada).
+      tela: { tela: 'telas/acesso-01', de: 0.03, ate: 0.98 },
+      fileiras: (
+        [
+          // prettier-ignore
+          ['home-02', 'acesso-02', 'agendamento-01', 'historico-02', 'acesso-05', 'agendamento-03', 'acesso-09', 'historico-04', 'acesso-04', 'home-01'],
+          // prettier-ignore
+          ['acesso-06', 'historico-01', 'agendamento-02', 'acesso-08', 'home-01', 'acesso-03', 'historico-03', 'agendamento-03', 'acesso-07', 'home-02'],
+          // prettier-ignore
+          ['acesso-04', 'agendamento-02', 'home-02', 'historico-04', 'acesso-05', 'historico-01', 'acesso-06', 'agendamento-01', 'acesso-08', 'historico-03'],
+        ] as const
+      ).map((f) => f.map((t) => `telas/${t}-390`)) as CenaApp['fileiras'],
+      proporcaoFileiras: 1864 / 780,
     },
     nome: 'Lava Jato Carlinhos',
     tipo: 'App',
@@ -473,7 +502,11 @@ const completar = (p: Projeto): Projeto & { cor: string } => {
               : undefined,
           }),
     capaTelas: p.capaTelas?.map((t) => `${pasta}/${t}`) as Projeto['capaTelas'],
-    cena: p.cena && { ...p.cena, tela: comPasta(p.cena.tela) },
+    cena: p.cena && {
+      ...p.cena,
+      tela: comPasta(p.cena.tela),
+      fileiras: p.cena.fileiras.map((f) => f.map((t) => `${pasta}/${t}`)) as CenaApp['fileiras'],
+    },
   }
 }
 

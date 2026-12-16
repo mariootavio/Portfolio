@@ -4,6 +4,7 @@ import { useId } from 'react'
 import { Link } from 'react-router'
 import { cardProjeto as t } from '~/content/copy'
 import { ROTULO_TIPO, type Projeto } from '~/content/projetos'
+import { CapaAppViva } from './CapaAppViva'
 import { CapaApresentacao, type PrioridadeCapa, type VarianteCapa } from './CapaApresentacao'
 
 type Props = {
@@ -59,17 +60,25 @@ export function CardProjeto({
         ) : (
           <div className="card-moldura card-moldura--capa">
             <div data-capa={p.slug} className="card-capa">
-              <img
-                src={`${base}-640.webp`}
-                srcSet={`${base}-640.webp 640w, ${base}.webp 1280w`}
-                sizes={SIZES_CAPA}
-                alt={t.altCapa(p.nome, ROTULO_TIPO[p.tipo], p.tipo === 'App')}
-                width={1280}
-                height={960}
-                loading={prioridade ? 'eager' : 'lazy'}
-                fetchPriority={prioridade === 'alta' ? 'high' : undefined}
-                decoding="async"
-              />
+              {p.cena ? (
+                <CapaAppViva
+                  projeto={p}
+                  prioridade={!!prioridade}
+                  rotulo={t.altCapa(p.nome, ROTULO_TIPO[p.tipo], true)}
+                />
+              ) : (
+                <img
+                  src={`${base}-640.webp`}
+                  srcSet={`${base}-640.webp 640w, ${base}.webp 1280w`}
+                  sizes={SIZES_CAPA}
+                  alt={t.altCapa(p.nome, ROTULO_TIPO[p.tipo], p.tipo === 'App')}
+                  width={1280}
+                  height={960}
+                  loading={prioridade ? 'eager' : 'lazy'}
+                  fetchPriority={prioridade === 'alta' ? 'high' : undefined}
+                  decoding="async"
+                />
+              )}
               <span aria-hidden className="card-capa-pilula">
                 {t.verProjeto} ↗
               </span>

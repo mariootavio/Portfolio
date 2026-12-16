@@ -2,8 +2,8 @@ import { capaMao } from '~/content/projetos'
 import { CAPA_H, CAPA_W } from './capaTamanho'
 
 /**
- * Geometria da capa dos apps com a mão (rodada 42), usada pela CapaComposta e pela prévia de
- * conferência dos cantos (`/capa-preview/mao`). Tudo em px do quadro de 1280×960.
+ * Geometria da capa dos apps com a mão (rodadas 42 e 43), usada pela CapaComposta e pela prévia
+ * de conferência dos cantos (`/capa-preview/mao`). Tudo em px do quadro de 1280×960.
  */
 
 type Ponto = [number, number]
@@ -13,14 +13,19 @@ const dist = (a: Ponto, b: Ponto) => Math.hypot(a[0] - b[0], a[1] - b[1])
 /** Proporção da tela da foto (altura ÷ largura, média dos lados opostos). */
 export const PROPORCAO_TELA = (dist(c0, c3) + dist(c1, c2)) / (dist(c0, c1) + dist(c3, c2))
 
-/** O aparelho com ~82% da altura do quadro: a tela (sem a borda preta, ~3,5% maior) com 79%. */
-const ALTURA_TELA = CAPA_H * 0.79
+/** O aparelho com ~84% da altura do quadro (a tela, sem a borda preta, é ~4% menor). */
+const ALTURA_TELA = (CAPA_H * 0.84) / 1.04
 export const ESCALA_MAO = ALTURA_TELA / ((dist(c0, c3) + dist(c1, c2)) / 2)
 const centro: Ponto = [(c0[0] + c1[0] + c2[0] + c3[0]) / 4, (c0[1] + c1[1] + c2[1] + c3[1]) / 4]
-/** Caixa da imagem da mão no quadro: o centro da tela no centro do quadro. */
+/**
+ * Caixa da imagem da mão no quadro: a tela centrada na horizontal e, na vertical, o corte da
+ * manga (`mangaY`, onde a foto termina na borda esquerda) 4px abaixo do quadro. Assim a manga
+ * sai pela borda de baixo e o pé do aparelho fica rente a ela (os dois estão na mesma altura na
+ * foto).
+ */
 export const CAIXA_MAO = {
   left: CAPA_W / 2 - centro[0] * ESCALA_MAO,
-  top: CAPA_H / 2 - centro[1] * ESCALA_MAO,
+  top: CAPA_H + 4 - capaMao.mangaY * ESCALA_MAO,
   width: capaMao.largura * ESCALA_MAO,
   height: capaMao.altura * ESCALA_MAO,
 }
@@ -30,11 +35,12 @@ const noQuadro = (p: Ponto): Ponto => [
 ]
 /** Os 4 cantos da tela no quadro. */
 export const CANTOS_QUADRO = capaMao.cantos.map(noQuadro)
+/** Centro da tela no quadro. */
+export const CENTRO_TELA = noQuadro(centro)
 
 /** Os cantos afastados `sobra` px do centro da tela (a tela real passa por baixo da borda). */
 export function comSobra(sobra: number): Ponto[] {
-  const cx = CAPA_W / 2
-  const cy = CAPA_H / 2
+  const [cx, cy] = CENTRO_TELA
   return CANTOS_QUADRO.map(([x, y]) => {
     const d = Math.hypot(x - cx, y - cy)
     return [x + ((x - cx) / d) * sobra, y + ((y - cy) / d) * sobra]
