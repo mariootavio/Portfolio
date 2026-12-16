@@ -22,8 +22,8 @@ import { CAIXA_MAO, CENTRO_TELA, PROPORCAO_TELA, comSobra, matrix3d } from './ma
  *   do gap são o único desenho), 5 células com trechos reais (`bento` em `projetos.ts`, recortados
  *   pelo script em `assets/projetos/<slug>/bento/<A–E>.webp`). Sem moldura, blur ou sombra.
  *   Espelhado na horizontal nos cards de posição par.
- * - Apps (rodada 44; fileiras paradas desde a 44, mão nítida e tela de abertura desde a 43, a mão
- *   desde a 42; antes, os celulares 3D, os cartões ligados por linhas, a vitrine em leque e o
+ * - Apps (rodada 47: foto nova da mão ocupando o quadro e fileiras desfocadas; fileiras paradas
+ *   desde a 44, tela de abertura desde a 43, a mão desde a 42; antes, os celulares 3D, os cartões ligados por linhas, a vitrine em leque e o
  *   mosaico 3D), dados em `cena` no `projetos.ts`: ver `CapaApp` abaixo. A tela real fica POR
  *   BAIXO da foto da mão (`capaMao`, verde recortado por `npm run mao`), levada aos 4 cantos da
  *   tela verde por homografia (`matrix3d`) com 2px de sobra; a ilha, a borda e os cantos são os
@@ -137,7 +137,7 @@ const TELA_NA_FOTO = `polygon(${capaMao.cantos
 
 /** Uma fileira de telas reais, parada, no deslocamento dela (`capaFileiras.ts`). */
 function Fileira({ cena, i }: { cena: CenaApp; i: number }) {
-  const { centro, escala } = FILEIRAS[i]
+  const { centro, escala, desfoque } = FILEIRAS[i]
   const telas = cena.fileiras[i]
   const x0 = inicioFileira(i, cena.proporcaoFileiras, telas.length)
   return (
@@ -150,6 +150,7 @@ function Fileira({ cena, i }: { cena: CenaApp; i: number }) {
         height: CARTAO_H,
         scale: escala,
         transformOrigin: '50% 50%',
+        filter: `blur(${desfoque}px)`,
       }}
     >
       {telas.map((t, k) => (
@@ -176,10 +177,11 @@ function Fileira({ cena, i }: { cena: CenaApp; i: number }) {
 }
 
 /**
- * Capa dos apps (rodadas 42 a 44). Camadas, de trás para a frente: gradiente da marca, linhas e
- * grão → nome gigante → 3 fileiras paradas de telas reais (giradas −8°, a 88%) → vinheta radial
- * atrás do celular → sombra da mão (só atrás dela), tela de abertura em perspectiva e a mão (100%
- * nítida e opaca; o corte da manga fica abaixo do quadro).
+ * Capa dos apps (rodadas 42 a 47). Camadas, de trás para a frente: gradiente da marca, linhas e
+ * grão → nome gigante → 3 fileiras paradas de telas reais (giradas −8°, a 88%, desfocadas 5/3/5px)
+ * → vinheta radial atrás do celular → sombra da mão (só atrás dela), tela de abertura em
+ * perspectiva e a mão (100% nítida e opaca; a foto ocupa o quadro e o braço entra pela borda de
+ * baixo).
  */
 function CapaApp({ cena }: { cena: CenaApp }) {
   const [pronto, setPronto] = useState(false)

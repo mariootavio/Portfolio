@@ -22,8 +22,7 @@ const LINHAS = Array.from({ length: Math.ceil(destaques.length / POR_LINHA) }, (
  * - Card (rodada 46, `capaHome` no `projetos.ts`): fundo #14161A e a moldura de navegador simples
  *   (3 pontos) igual para todos, ocupando o card inteiro. Sites: a captura do hero (`hero-600/1200`,
  *   avif e webp, `object-top`), como antes da rodada 41; o bento fica só na /projetos e nos og.
- *   Apps: a capa da /projetos (mão com o celular e telas reais no fundo), ancorada no pé para a
- *   manga sair pela borda de baixo. Lazy menos no 1º card. (Rodadas 41–45: a `capa-card.webp` em
+ *   Apps: a capa da /projetos (mão com o celular e telas reais no fundo), a 25% da altura. Lazy menos no 1º card. (Rodadas 41–45: a `capa-card.webp` em
  *   todos, sem moldura; antes da 41, a TelaExplodida nos apps.)
  *   Rodada 17: em repouso, só a captura. No ativo (hover/foco), nome, tipo e até 3 tags entram
  *   alinhados à esquerda sobre o pé da captura, com um fade curto (#14161A → transparente, ~30%):
@@ -253,8 +252,8 @@ function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
                 />
               </picture>
             ) : (
-              // App (rodada 45): a capa da /projetos ancorada no pé (a manga sai pela borda de
-              // baixo também no card expandido, bem mais largo que 4:3).
+              // App (rodada 47): a capa da /projetos a 25% da altura: no card expandido (bem mais
+              // largo que 4:3) o topo do celular cabe e o braço segue saindo pela borda de baixo.
               <img
                 src={`${capa.base}-640.webp`}
                 srcSet={`${capa.base}-640.webp 640w, ${capa.base}.webp 1280w`}
@@ -264,7 +263,7 @@ function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
                 height={960}
                 loading={carregar}
                 decoding="async"
-                className="card-captura absolute inset-0 size-full object-cover object-bottom"
+                className="card-captura absolute inset-0 size-full object-cover object-[50%_25%]"
               />
             )}
             {legenda}

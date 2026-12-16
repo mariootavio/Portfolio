@@ -2,7 +2,7 @@ import { capaMao } from '~/content/projetos'
 import { CAPA_H, CAPA_W } from './capaTamanho'
 
 /**
- * Geometria da capa dos apps com a mão (rodadas 42, 43 e 45), usada pela CapaComposta e pela prévia
+ * Geometria da capa dos apps com a mão (rodadas 42 e 47), usada pela CapaComposta e pela prévia
  * de conferência dos cantos (`/capa-preview/mao`). Tudo em px do quadro de 1280×960.
  */
 
@@ -13,22 +13,13 @@ const dist = (a: Ponto, b: Ponto) => Math.hypot(a[0] - b[0], a[1] - b[1])
 /** Proporção da tela da foto (altura ÷ largura, média dos lados opostos). */
 export const PROPORCAO_TELA = (dist(c0, c3) + dist(c1, c2)) / (dist(c0, c1) + dist(c3, c2))
 
-/** Topo do aparelho a 7% da borda de cima, com o pé da foto no pé do quadro (rodada 45). */
-const TOPO_APARELHO = 0.07
-export const ESCALA_MAO = (CAPA_H * (1 - TOPO_APARELHO)) / (capaMao.altura - capaMao.topo)
-const centro: Ponto = [(c0[0] + c1[0] + c2[0] + c3[0]) / 4, (c0[1] + c1[1] + c2[1] + c3[1]) / 4]
 /**
- * Caixa da imagem da mão no quadro: a tela centrada na horizontal e o pé da foto no pé do quadro
- * (`bottom: 0`): o pulso e a manga aparecem e saem pela borda de baixo. O punho, que a foto corta
- * na borda esquerda, foi prolongado pelo `npm run mao` até passar da borda esquerda do quadro
- * (`left` fica negativo).
+ * A foto (4:3, rodada 47) ocupa o quadro inteiro, com a base na borda de baixo: o braço entra
+ * pela borda e o celular já vem centralizado na foto. Sem ajuste de posição, escala ou rotação.
  */
-export const CAIXA_MAO = {
-  left: CAPA_W / 2 - centro[0] * ESCALA_MAO,
-  top: CAPA_H - capaMao.altura * ESCALA_MAO,
-  width: capaMao.largura * ESCALA_MAO,
-  height: capaMao.altura * ESCALA_MAO,
-}
+export const ESCALA_MAO = CAPA_W / capaMao.largura
+export const CAIXA_MAO = { left: 0, top: 0, width: CAPA_W, height: CAPA_H }
+const centro: Ponto = [(c0[0] + c1[0] + c2[0] + c3[0]) / 4, (c0[1] + c1[1] + c2[1] + c3[1]) / 4]
 const noQuadro = (p: Ponto): Ponto => [
   CAIXA_MAO.left + p[0] * ESCALA_MAO,
   CAIXA_MAO.top + p[1] * ESCALA_MAO,

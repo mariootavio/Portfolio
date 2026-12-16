@@ -54,19 +54,17 @@ export type CenaApp = {
 export type TelaCapa = string | { tela: string; de?: number; ate?: number }
 
 // capaMao:inicio (gerado por scripts/mao-capa.mjs; não editar à mão)
-/** Mão das capas dos apps (rodadas 42 e 45): a foto recortada (verde transparente, manga
- * prolongada para a esquerda), tamanho, 1ª linha do aparelho (`topo`) e os 4 cantos da tela em px
- * da imagem (cima-esq, cima-dir, baixo-dir, baixo-esq). */
+/** Mão das capas dos apps (rodadas 42 e 47): a foto recortada (verde transparente), tamanho e os
+ * 4 cantos da tela em px da imagem (cima-esq, cima-dir, baixo-dir, baixo-esq). */
 export const capaMao = {
   recortada: '/assets/projetos/_capas/mao-celular-recortada.png',
-  largura: 1566,
-  altura: 1448,
-  topo: 57,
+  largura: 1600,
+  altura: 1200,
   cantos: [
-    [777.3, 94.7],
-    [1300.2, 75.1],
-    [1285.4, 1207.1],
-    [768.8, 1201.4],
+    [644, 127],
+    [956.1, 108.8],
+    [955.8, 859],
+    [644, 848.1],
   ] as [number, number][],
 }
 // capaMao:fim
@@ -462,9 +460,9 @@ const lista: Projeto[] = [
       tamanhoNome: 350,
       corNome: 'rgb(0 0 0 / 0.1)',
       gradiente: ['#F5C842', '#EEB61B', '#9A6A00'],
-      // A captura (780×1864) é mais alta que a tela do celular da foto: a janela vai de 3% a 98%
-      // da altura (logo e os 2 botões inteiros; corta 2,6% de cada lateral, onde não há nada).
-      tela: { tela: 'telas/acesso-01', de: 0.03, ate: 0.98 },
+      // A captura (780×1864, 2,39) quase na proporção da tela da foto da rodada 47 (2,35): inteira,
+      // corta só ~1,7% embaixo (os 2 botões ficam inteiros).
+      tela: 'telas/acesso-01',
       fileiras: (
         [
           // prettier-ignore

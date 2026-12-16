@@ -6,7 +6,8 @@ import { CAPA_H, CAPA_W } from './capaTamanho'
  * - Cartão retrato com o print real: 330px de altura, largura na proporção das telas do app (sem
  *   cortar a tela), raio 16, sombra suave; 26px entre cartões.
  * - 3 fileiras paradas, a de cima e a de baixo a 90% (profundidade), centros a 130, 480 e 830;
- *   todas giradas −8° em torno do centro do quadro.
+ *   todas giradas −8° em torno do centro do quadro. Desfoque (rodada 47): 3px na do meio e 5px nas
+ *   de cima e de baixo, fora de foco atrás do celular, ainda reconhecíveis como telas.
  * - Cada fileira tem as suas 10 telas, que cobrem toda a parte visível dela; a sobra é usada como
  *   deslocamento horizontal diferente por fileira (`DESLOCAMENTO`), para as telas não formarem
  *   colunas alinhadas.
@@ -16,9 +17,9 @@ export const CARTAO_GAP = 26
 export const CARTAO_RAIO = 16
 export const GIRO_FILEIRAS = -8
 export const FILEIRAS = [
-  { centro: 130, escala: 0.9 },
-  { centro: 480, escala: 1 },
-  { centro: 830, escala: 0.9 },
+  { centro: 130, escala: 0.9, desfoque: 5 },
+  { centro: 480, escala: 1, desfoque: 3 },
+  { centro: 830, escala: 0.9, desfoque: 5 },
 ] as const
 /** Fração da sobra usada para deslocar cada fileira para a esquerda (0 a 1). */
 const DESLOCAMENTO = [0.2, 0.85, 0.5] as const

@@ -1,23 +1,19 @@
 /**
- * Mão das capas dos apps (rodada 42). `npm run mao`. Lê `assets/projetos/_capas/mao-celular.png`
- * (PNG transparente com a tela do celular em verde #00FF00) e:
+ * Mão das capas dos apps (rodadas 42 e 47). `npm run mao`. Lê `assets/projetos/_capas/mao-celular.png`
+ * (foto 4:3 com fundo transparente, o braço entrando pela borda de baixo e a tela do celular em
+ * verde #00FF00; a foto ocupa a capa inteira) e:
  * 1. acha a área verde pelos pixels (verde = G bem acima de R e B, com tolerância para a sombra e
  *    o antialias), ajusta uma reta a cada borda (só o trecho reto, longe dos cantos arredondados) e
  *    cruza as retas: os 4 cantos da tela, em px da imagem;
  * 2. gera `mao-celular-recortada.png`: o verde vira transparente (a borda com transparência
  *    gradual) e a franja que sobra perde o verde (despill: G limitado ao maior entre R e B). A tela
- *    real entra por baixo, e a ilha, a borda e os cantos do aparelho continuam sendo os da foto;
- *    Rodada 45: o fundo da foto já é transparente; por segurança, a borda de fora perde os pixels
- *    claros (quase brancos) que encostam no transparente (halo branco), e a contagem sai no log;
- * 3. prolonga o punho para a esquerda (rodada 45): a foto corta o punho reto na borda esquerda
- *    (de `y` 1227 até o pé). Com a foto alinhada ao pé da capa e o celular no centro, esse corte
- *    cairia dentro da capa; então o punho continua para a esquerda (`PROLONGA` px, o bastante para
- *    passar da borda esquerda da capa) com a própria malha: as colunas da borda da foto repetidas
- *    num período em que a malha emenda (o de maior correlação com a coluna 0), cada uma descida
- *    para a borda de cima do punho ficar reta na altura do corte;
- * 4. grava `capaMao` (imagem recortada, tamanho, cantos e `topo`, a 1ª linha do aparelho) no
- *    bloco marcado do `app/content/projetos.ts`, em px da imagem prolongada.
- * No fim, conta os pixels ainda verdes e os claros na borda (os dois têm que dar 0).
+ *    real entra por baixo, e a ilha, a borda e os cantos do aparelho continuam sendo os da foto.
+ *    Fundo: se a foto vier com fundo branco opaco, o branco ligado às bordas vira transparente
+ *    (threshold) com 1px de transição; e, em qualquer caso, os pixels quase brancos da borda de fora
+ *    saem (halo branco). As contagens saem no log;
+ * 3. grava `capaMao` (imagem recortada, tamanho e cantos) no bloco marcado do
+ *    `app/content/projetos.ts`.
+ * No fim, conta os pixels ainda verdes (tem que dar 0).
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -113,14 +109,6 @@ const cruza = (lat, hor) => {
   return [+(lat.a * y + lat.b).toFixed(1), +y.toFixed(1)]
 }
 const cantos = [cruza(esq, topo), cruza(dir, topo), cruza(dir, pe), cruza(esq, pe)]
-// Onde a foto corta o punho: 1º pixel opaco da borda esquerda.
-let mangaY = 0
-while (mangaY < H && data[px(0, mangaY) + 3] < 128) mangaY++
-// Topo do aparelho: a 1ª linha com pixel opaco.
-let topoAparelho = 0
-while (topoAparelho < H && ![...Array(W).keys()].some((x) => data[px(x, topoAparelho) + 3] >= 128))
-  topoAparelho++
-
 // 2. Recorte do verde com borda gradual e despill, só na caixa da tela (+24px: pega o reflexo
 //    verde na borda de fora do aparelho).
 const out = Buffer.from(data)
@@ -141,8 +129,42 @@ for (let y = Math.max(0, y0 - M); y <= Math.min(H - 1, y1 + M); y++)
 for (let i = 0; i < out.length; i += 4)
   if (out[i + 3] > 8 && out[i + 1] - Math.max(out[i], out[i + 2]) > 30) restantes++
 
-// Halo branco: pixel claro (os 3 canais acima de 200) na borda de fora (vizinho transparente) sai; a borda antialiased da foto já faz a transição de 1px.
-const transparente = (x, y) => x < 0 || y < 0 || x >= W || y >= H || out[px(x, y) + 3] < 8
+// Fundo branco (só se a foto vier sem transparência): o branco ligado às bordas vira transparente
+// e os vizinhos de dentro ficam com metade da opacidade (1px de transição).
+const branco = (i) => out[i + 3] > 200 && Math.min(out[i], out[i + 1], out[i + 2]) > 235
+let fundoBranco = 0
+if (branco(px(0, 0)) && branco(px(W - 1, 0))) {
+  const visto = new Uint8Array(W * H)
+  const fila = []
+  for (let x = 0; x < W; x++) fila.push([x, 0], [x, H - 1])
+  for (let y = 0; y < H; y++) fila.push([0, y], [W - 1, y])
+  while (fila.length) {
+    const [x, y] = fila.pop()
+    if (x < 0 || y < 0 || x >= W || y >= H || visto[y * W + x]) continue
+    visto[y * W + x] = 1
+    if (!branco(px(x, y))) continue
+    out[px(x, y) + 3] = 0
+    fundoBranco++
+    fila.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1])
+  }
+  for (let y = 1; y < H - 1; y++)
+    for (let x = 1; x < W - 1; x++) {
+      const i = px(x, y)
+      if (out[i + 3] < 8) continue
+      if (
+        [px(x - 1, y), px(x + 1, y), px(x, y - 1), px(x, y + 1)].some(
+          (j) => out[j + 3] === 0 && visto[j / 4],
+        )
+      )
+        out[i + 3] = Math.round(out[i + 3] / 2)
+    }
+}
+
+// Halo branco: pixel claro (os 3 canais acima de 200) na borda de fora (vizinho transparente)
+// sai; a borda antialiased da foto já faz a transição de 1px.
+// Só o fundo da foto conta (não a tela recortada, onde a borda clara do aparelho é legítima).
+const transparente = (x, y) =>
+  x < 0 || y < 0 || x >= W || y >= H || (data[px(x, y) + 3] < 8 && out[px(x, y) + 3] < 8)
 let halo = 0
 for (let y = 0; y < H; y++)
   for (let x = 0; x < W; x++) {
@@ -160,59 +182,9 @@ for (let y = 0; y < H; y++)
     out[i + 3] = 0
     halo++
   }
-
-// 3. Punho prolongado para a esquerda com a própria malha.
-const PROLONGA = 480
-const P = PROLONGA
-const WP = W + P
-/** Malha do punho: cinza (pouca saturação), escura e opaca. */
-const cinza = (x, y) => {
-  const i = px(x, y)
-  const mx = Math.max(data[i], data[i + 1], data[i + 2])
-  return data[i + 3] > 200 && mx - Math.min(data[i], data[i + 1], data[i + 2]) < 24 && mx < 175
-}
-/** Borda de cima do punho na coluna x: sobe do pé enquanto for malha (tolera 2 linhas soltas). */
-const bordaPunho = (x) => {
-  let y = H - 1
-  let falhas = 0
-  while (y > 0 && falhas < 3) {
-    falhas = cinza(x, y - 1) ? 0 : falhas + 1
-    y--
-  }
-  return y + falhas
-}
-const borda = Array.from({ length: 200 }, (_, x) => bordaPunho(x))
-const altura = H - mangaY
-const lum = (x, d) => {
-  const i = px(x, Math.min(H - 1, borda[x] + d))
-  return data[i] + data[i + 1] + data[i + 2]
-}
-// Período: a coluna (90–170) que mais se parece com a coluna 0, na mesma distância da borda.
-let periodo = 90
-let melhor = -Infinity
-for (let t = 90; t <= 170; t++) {
-  let soma = 0
-  for (let d = 2; d < altura - 2; d++) soma -= Math.abs(lum(0, d) - lum(t, d))
-  if (soma > melhor) [melhor, periodo] = [soma, t]
-}
-const ext = Buffer.alloc(WP * H * 4)
-for (let y = 0; y < H; y++) {
-  out.copy(ext, (y * WP + P) * 4, y * W * 4, (y + 1) * W * 4)
-  const d = y - mangaY
-  if (d < 0) continue
-  for (let x = -P; x < 0; x++) {
-    const xs = ((x % periodo) + periodo) % periodo
-    // Da borda do punho ao pé da foto, na mesma altura do corte (encolhe se a coluna for mais curta).
-    const ys = Math.round(borda[xs] + (d * (H - 1 - borda[xs])) / (H - 1 - mangaY))
-    const o = (y * WP + P + x) * 4
-    out.copy(ext, o, px(xs, ys), px(xs, ys) + 4)
-    if (d === 0) ext[o + 3] = 128 // 1px de transição na borda de cima
-  }
-}
-await sharp(ext, { raw: { width: WP, height: H, channels: 4 } })
+await sharp(out, { raw: { width: W, height: H, channels: 4 } })
   .png({ compressionLevel: 9 })
   .toFile(SAIDA)
-const cantosP = cantos.map(([x, y]) => [+(x + P).toFixed(1), y])
 
 // 3. Bloco no projetos.ts.
 const arquivo = path.join(RAIZ, 'app/content/projetos.ts')
@@ -220,15 +192,13 @@ const ts = readFileSync(arquivo, 'utf8')
 const nl = ts.includes('\r\n') ? '\r\n' : '\n'
 const bloco = [
   '// capaMao:inicio (gerado por scripts/mao-capa.mjs; não editar à mão)',
-  '/** Mão das capas dos apps (rodadas 42 e 45): a foto recortada (verde transparente, manga',
-  ' * prolongada para a esquerda), tamanho, 1ª linha do aparelho (`topo`) e os 4 cantos da tela em px',
-  ' * da imagem (cima-esq, cima-dir, baixo-dir, baixo-esq). */',
+  '/** Mão das capas dos apps (rodadas 42 e 47): a foto recortada (verde transparente), tamanho e os',
+  ' * 4 cantos da tela em px da imagem (cima-esq, cima-dir, baixo-dir, baixo-esq). */',
   'export const capaMao = {',
   "  recortada: '/assets/projetos/_capas/mao-celular-recortada.png',",
-  `  largura: ${WP},`,
+  `  largura: ${W},`,
   `  altura: ${H},`,
-  `  topo: ${topoAparelho},`,
-  `  cantos: ${JSON.stringify(cantosP)} as [number, number][],`,
+  `  cantos: ${JSON.stringify(cantos)} as [number, number][],`,
   '}',
   '// capaMao:fim',
 ].join(nl)
@@ -236,14 +206,9 @@ const re = /\/\/ capaMao:inicio[\s\S]*?\/\/ capaMao:fim/
 if (!re.test(ts)) throw new Error('projetos.ts sem o bloco // capaMao:inicio … // capaMao:fim')
 writeFileSync(arquivo, ts.replace(re, bloco))
 
+console.log(`mão: ${W}×${H}, verde em x ${x0}–${x1}, y ${y0}–${y1}`)
+console.log('mão: cantos', JSON.stringify(cantos))
 console.log(
-  `mão: ${W}×${H}, verde em x ${x0}–${x1}, y ${y0}–${y1}, manga cortada a partir de y ${mangaY}`,
-)
-console.log(
-  `mão: punho prolongado ${P}px para a esquerda (a partir de y ${mangaY}, malha com período ${periodo}px), topo do aparelho em y ${topoAparelho}`,
-)
-console.log('mão: cantos (imagem prolongada)', JSON.stringify(cantosP))
-console.log(
-  `mão: pixels ainda verdes depois do recorte: ${restantes}; claros removidos da borda: ${halo}`,
+  `mão: pixels ainda verdes: ${restantes}; fundo branco removido: ${fundoBranco}; halo claro removido: ${halo}`,
 )
 if (restantes) process.exitCode = 1
