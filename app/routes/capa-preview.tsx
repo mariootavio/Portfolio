@@ -2,17 +2,20 @@ import { useParams, useSearchParams } from 'react-router'
 import { CapaComposta } from '~/components/projeto/CapaComposta'
 import { CAPA_H, CAPA_W } from '~/components/projeto/capaTamanho'
 import { paginaProjetos } from '~/content/copy'
-import { getProjeto, projetos, ROTULO_TIPO } from '~/content/projetos'
+import { getProjeto, projetos, ROTULO_TIPO, type Projeto } from '~/content/projetos'
 import { seo } from '~/lib/seo'
 
 /**
- * Rota interna `/capa-preview/:slug` (rodadas 30 e 31): só existe no servidor de desenvolvimento aberto
+ * Rota interna `/capa-preview/:slug` (rodadas 30 a 32): só existe no servidor de desenvolvimento aberto
  * pelo `scripts/gerar-capas.mjs` (`CAPA_PREVIEW=1`, ver `routes.ts`); fora do sitemap, noindex,
  * não pré-renderizada. Mostra a CapaComposta em 1280×960 no canto da tela, por cima de tudo.
  * `?og=1`: o quadro 1200×630 do og:image (nome e tipo à esquerda, a capa à direita). `projetos`
  * no lugar do slug: o og da /projetos (título e 3 capas).
  */
 export const meta = () => seo({ title: 'Capa (prévia)', noindex: true })
+
+/** Cards de posição par (2º, 4º…) têm o bento espelhado. */
+const espelhar = (p: Projeto) => projetos.findIndex((x) => x.slug === p.slug) % 2 === 1
 
 const CAMADA = 'fixed top-0 left-0 z-[2147483647] overflow-hidden bg-preto text-branco'
 
@@ -52,7 +55,7 @@ export default function CapaPreview() {
             }}
           >
             <div style={{ transform: 'scale(0.36)', transformOrigin: 'top left' }}>
-              <CapaComposta projeto={p} />
+              <CapaComposta projeto={p} espelhar={espelhar(p)} />
             </div>
           </div>
         ))}
@@ -82,7 +85,7 @@ export default function CapaPreview() {
           style={{ right: 56, top: 99, width: CAPA_W * 0.45, height: CAPA_H * 0.45 }}
         >
           <div style={{ transform: 'scale(0.45)', transformOrigin: 'top left' }}>
-            <CapaComposta projeto={p} />
+            <CapaComposta projeto={p} espelhar={espelhar(p)} />
           </div>
         </div>
       </div>
@@ -91,7 +94,7 @@ export default function CapaPreview() {
 
   return (
     <div data-capa-pronta className={CAMADA} style={{ width: CAPA_W, height: CAPA_H }}>
-      <CapaComposta projeto={p} />
+      <CapaComposta projeto={p} espelhar={espelhar(p)} />
     </div>
   )
 }

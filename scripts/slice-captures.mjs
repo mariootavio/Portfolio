@@ -4,9 +4,11 @@
  * Lê os originais exportados do Figma em assets/projetos/<slug>/original/
  * e gera em public/images/projetos/<slug>/:
  *
- * Sites (original/home.png, 1920 de largura):
- *   desktop/home-NN.{avif,webp}        fatias de 2000px de altura, 1440 de largura
- *   desktop/home-NN-1920.{avif,webp}   mesmas fatias em 1920 (maior largura do original)
+ * Sites (original/home.png e, se houver, uma PNG por página: sobre-nos, servicos, galeria,
+ * exportacao, contato; todas com 1920 de largura):
+ *   desktop/<pagina>-NN.{avif,webp}        fatias de 2000px de altura, 1440 de largura
+ *   desktop/<pagina>-NN-1920.{avif,webp}   mesmas fatias em 1920 (maior largura do original)
+ *   (as abas do SiteViewer seguem a ordem de PAGINAS; a capa e a roda saem da home)
  *   capa.{avif,webp}                   1800×1200, recorte do topo
  *   roda.{avif,webp} / roda-300.*      3:4 (600×800 e 300×400), recorte do topo
  *
@@ -164,33 +166,27 @@ async function topo(arquivo, w, h, base) {
   await salvar(sharp(arquivo, LIMITE).resize(w, h, { fit: 'cover', position: 'top' }), base)
 }
 
+/** Ordem das abas do SiteViewer (rodada 32); outra PNG em original/ entra no fim. */
+const PAGINAS = ['home', 'sobre-nos', 'servicos', 'galeria', 'exportacao', 'contato']
+
 async function site(slug) {
-  const original = join(SRC, slug, 'original', 'home.png')
+  const pasta = join(SRC, slug, 'original')
+  const original = join(pasta, 'home.png')
   const destino = join(OUT, slug)
   const desktop = join(destino, 'desktop')
   await rm(desktop, { recursive: true, force: true })
   await mkdir(desktop, { recursive: true })
 
-  const meta = await sharp(original, LIMITE).metadata()
-  const alturaBase = Math.round((meta.height * BASE) / meta.width)
-  const total = Math.ceil(alturaBase / FATIA)
+  const pngs = (await readdir(pasta)).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4))
+  const ordem = [
+    ...PAGINAS.filter((p) => pngs.includes(p)),
+    ...pngs.filter((p) => !PAGINAS.includes(p)).sort(),
+  ]
   const fatias = []
-
-  for (const largura of LARGURAS) {
-    const escala = largura / BASE
-    const buf = await sharp(original, LIMITE).resize({ width: largura }).png().toBuffer()
-    const alturaTotal = (await sharp(buf, LIMITE).metadata()).height
-    for (let i = 0; i < total; i++) {
-      const top = Math.round(i * FATIA * escala)
-      const fim = i === total - 1 ? alturaTotal : Math.round((i + 1) * FATIA * escala)
-      const nome = `home-${pad(i + 1)}`
-      const sufixo = largura === BASE ? '' : `-${largura}`
-      await salvar(
-        sharp(buf, LIMITE).extract({ left: 0, top, width: largura, height: fim - top }),
-        join(desktop, nome + sufixo),
-      )
-      if (largura === BASE) fatias.push({ nome, altura: fim - top })
-    }
+  let alturaBase = 0
+  for (const pagina of ordem) {
+    const altura = await fatiarPagina(join(pasta, `${pagina}.png`), pagina, desktop, fatias)
+    if (pagina === 'home') alturaBase = altura
   }
 
   await topo(original, 1800, 1200, join(destino, 'capa'))
@@ -216,6 +212,31 @@ async function site(slug) {
       { arquivo: 'roda-300', largura: 300, altura: 400 },
     ],
   }
+}
+
+/** Fatias de uma página (`<pagina>-NN` em 1440 e 1920); devolve a altura total em 1440. */
+async function fatiarPagina(original, pagina, desktop, fatias) {
+  const meta = await sharp(original, LIMITE).metadata()
+  const alturaBase = Math.round((meta.height * BASE) / meta.width)
+  const total = Math.ceil(alturaBase / FATIA)
+
+  for (const largura of LARGURAS) {
+    const escala = largura / BASE
+    const buf = await sharp(original, LIMITE).resize({ width: largura }).png().toBuffer()
+    const alturaTotal = (await sharp(buf, LIMITE).metadata()).height
+    for (let i = 0; i < total; i++) {
+      const top = Math.round(i * FATIA * escala)
+      const fim = i === total - 1 ? alturaTotal : Math.round((i + 1) * FATIA * escala)
+      const nome = `${pagina}-${pad(i + 1)}`
+      const sufixo = largura === BASE ? '' : `-${largura}`
+      await salvar(
+        sharp(buf, LIMITE).extract({ left: 0, top, width: largura, height: fim - top }),
+        join(desktop, nome + sufixo),
+      )
+      if (largura === BASE) fatias.push({ nome, altura: fim - top })
+    }
+  }
+  return alturaBase
 }
 
 /** Recorta uma tela (de um frame com várias lado a lado, se houver `indice`). */
@@ -325,7 +346,9 @@ async function conferir(slug, manifest) {
     }
   }
   const faltando = [...citados].filter((a) => !existentes.has(a))
-  const sobrando = [...existentes].filter((a) => !citados.has(a))
+  // Gerados por outros scripts na mesma pasta (`preparar-capas`: capa-desktop/mobile; `heros`: hero-*).
+  const deOutros = /^(capa-desktop|capa-mobile|hero-)/
+  const sobrando = [...existentes].filter((a) => !citados.has(a) && !deOutros.test(a))
   if (faltando.length || sobrando.length) {
     throw new Error(
       `${slug}: faltando ${faltando.join(', ') || '-'} · sobrando ${sobrando.join(', ') || '-'}`,

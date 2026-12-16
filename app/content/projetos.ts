@@ -17,8 +17,14 @@ export const ROTULO_TIPO: Record<Tipo, string> = {
 
 export type Ferramenta = { nome: string; uso: string }
 
-/** Trecho da captura longa (px da original `assets/projetos/<slug>/original/home.png`, 1920 de largura). */
-export type Recorte = { y: number; h: number }
+/**
+ * Trecho de uma captura para a capa bento (rodada 32): página (`assets/projetos/<slug>/original/
+ * <pagina>.png`, 1920 de largura), topo `y` e altura `h` em px da original; `x` (0–1) é o centro
+ * horizontal do corte quando o trecho é mais largo que a célula (padrão 0.5).
+ */
+export type TrechoBento = { pagina: string; y: number; h: number; x?: number }
+/** As 5 células do bento 12×12 (DESIGN §6.7.1): A hero, B impacto, C faixa alta, D e E seções. */
+export type Bento = Record<'A' | 'B' | 'C' | 'D' | 'E', TrechoBento>
 
 export type Projeto = {
   slug: string
@@ -38,13 +44,10 @@ export type Projeto = {
   capa?: { desktop: string; mobile?: string }
   /** As 3 telas do leque dos apps: abertura/home, ação principal, confirmação (sem extensão). */
   capaTelas?: [string, string, string]
-  /**
-   * Capa do card da /projetos (rodada 31, `scripts/gerar-capas.mjs`): seção interna real do site
-   * mostrada no card flutuante de apoio (cortada em `assets/projetos/<slug>/recortes/apoio.webp`).
-   */
-  recorte?: Recorte
-  /** Apps: as 5 telas reais da fila de celulares da capa (a do meio é a principal e o fundo). */
-  capaFila?: string[]
+  /** Capa dos sites na /projetos (rodada 32): os 5 trechos reais do bento (`scripts/gerar-capas.mjs`). */
+  bento?: Bento
+  /** Capa dos apps na /projetos (rodada 32): 12 telas reais e diferentes do mosaico 3D (4 × 3). */
+  capaMosaico?: string[]
   /** 1 linha, também é a meta description do case e a descrição do card (rodada 28). */
   resumo: string
   visaoGeral?: string
@@ -68,7 +71,13 @@ const WP_PAPEL = 'Desenvolvimento WordPress'
 const lista: Projeto[] = [
   {
     slug: 'amparo-landing',
-    recorte: { y: 3620, h: 900 },
+    bento: {
+      A: { pagina: 'home', y: 0, h: 1257 },
+      B: { pagina: 'home', y: 2384, h: 1216 },
+      C: { pagina: 'home', y: 8560, h: 2900 },
+      D: { pagina: 'home', y: 11540, h: 1620 },
+      E: { pagina: 'home', y: 14150, h: 1000 },
+    },
     destaque: 2,
     nome: 'Amparo',
     tipo: 'Landing page',
@@ -112,13 +121,20 @@ const lista: Projeto[] = [
   },
   {
     slug: 'amparo-app',
-    // Só fluxos prontos: cadastro, abertura, SOS (meio), rede de apoio e modo disfarce.
-    capaFila: [
-      'telas/cadastro-01',
+    // Só telas prontas do Figma (acesso, cadastro, SOS, modo disfarce, rede de apoio).
+    capaMosaico: [
       'telas/acesso-01',
+      'telas/cadastro-01',
       'telas/home-01',
+      'telas/acesso-03',
+      'telas/cadastro-02',
       'telas/rede-de-apoio-01',
+      'telas/cadastro-04',
+      'telas/acesso-02',
       'telas/modo-disfarce-01',
+      'telas/cadastro-06',
+      'telas/acesso-05',
+      'telas/cadastro-07',
     ],
     destaque: 1,
     nome: 'Amparo (app)',
@@ -164,7 +180,13 @@ const lista: Projeto[] = [
   },
   {
     slug: 'vision2b',
-    recorte: { y: 1480, h: 1000 },
+    bento: {
+      A: { pagina: 'home', y: 0, h: 1257 },
+      B: { pagina: 'home', y: 1330, h: 1216, x: 0.6 },
+      C: { pagina: 'home', y: 4180, h: 2780 },
+      D: { pagina: 'home', y: 8840, h: 1500 },
+      E: { pagina: 'home', y: 14250, h: 1100 },
+    },
     destaque: 3,
     nome: 'Vision2B',
     tipo: 'Landing page',
@@ -192,7 +214,13 @@ const lista: Projeto[] = [
   },
   {
     slug: 'boi-delivery',
-    recorte: { y: 1050, h: 900 },
+    bento: {
+      A: { pagina: 'home', y: 0, h: 1090 },
+      B: { pagina: 'home', y: 8000, h: 960, x: 0.42 },
+      C: { pagina: 'home', y: 1990, h: 2900 },
+      D: { pagina: 'home', y: 5960, h: 1900 },
+      E: { pagina: 'home', y: 8880, h: 1300 },
+    },
     destaque: 4,
     nome: 'Boi Delivery',
     tipo: 'Landing page',
@@ -220,7 +248,13 @@ const lista: Projeto[] = [
   },
   {
     slug: 'cardio-dherma',
-    recorte: { y: 2260, h: 840 },
+    bento: {
+      A: { pagina: 'home', y: 0, h: 1200 },
+      B: { pagina: 'home', y: 1530, h: 720, x: 0.36 },
+      C: { pagina: 'home', y: 4150, h: 2850 },
+      D: { pagina: 'home', y: 3120, h: 1000 },
+      E: { pagina: 'home', y: 2240, h: 760, x: 0.3 },
+    },
     nome: 'Cardio Dherma',
     tipo: 'Landing page',
     categoria: 'Saúde · Clínica médica',
@@ -232,7 +266,13 @@ const lista: Projeto[] = [
   },
   {
     slug: 'originare',
-    recorte: { y: 1440, h: 1180 },
+    bento: {
+      A: { pagina: 'home', y: 0, h: 1045 },
+      B: { pagina: 'home', y: 2950, h: 760, x: 0.42 },
+      C: { pagina: 'home', y: 5860, h: 2900 },
+      D: { pagina: 'home', y: 1430, h: 1300 },
+      E: { pagina: 'home', y: 4470, h: 1000, x: 0.45 },
+    },
     destaque: 6,
     nome: 'Originare',
     tipo: 'Institucional',
@@ -245,7 +285,13 @@ const lista: Projeto[] = [
   },
   {
     slug: 'polimetal',
-    recorte: { y: 1480, h: 1000 },
+    bento: {
+      A: { pagina: 'home', y: 0, h: 1257 },
+      B: { pagina: 'home', y: 5440, h: 760, x: 0.55 },
+      C: { pagina: 'home', y: 1500, h: 2900 },
+      D: { pagina: 'home', y: 4640, h: 1000, x: 0.43 },
+      E: { pagina: 'home', y: 6180, h: 1000, x: 0.42 },
+    },
     destaque: 5,
     nome: 'Polimetal',
     tipo: 'Institucional',
@@ -258,7 +304,13 @@ const lista: Projeto[] = [
   },
   {
     slug: 'maestralle',
-    recorte: { y: 1700, h: 1000 },
+    bento: {
+      A: { pagina: 'home', y: 0, h: 640, x: 0.4 },
+      B: { pagina: 'home', y: 4070, h: 700 },
+      C: { pagina: 'home', y: 1700, h: 2300 },
+      D: { pagina: 'home', y: 4840, h: 760 },
+      E: { pagina: 'home', y: 820, h: 900, x: 0.4 },
+    },
     nome: 'Maestralle',
     tipo: 'Institucional',
     categoria: 'Design de interiores',
@@ -270,7 +322,13 @@ const lista: Projeto[] = [
   },
   {
     slug: 'mportes',
-    recorte: { y: 1480, h: 900 },
+    bento: {
+      A: { pagina: 'home', y: 0, h: 650, x: 0.38 },
+      B: { pagina: 'home', y: 1480, h: 760, x: 0.3 },
+      C: { pagina: 'home', y: 2330, h: 1734, x: 0.45 },
+      D: { pagina: 'home', y: 650, h: 900, x: 0.42 },
+      E: { pagina: 'home', y: 1760, h: 560, x: 0.82 },
+    },
     nome: 'Mportes',
     tipo: 'Landing page',
     categoria: 'Imobiliária',
@@ -282,7 +340,13 @@ const lista: Projeto[] = [
   },
   {
     slug: 'allentare',
-    recorte: { y: 820, h: 800 },
+    bento: {
+      A: { pagina: 'home', y: 0, h: 640 },
+      B: { pagina: 'home', y: 830, h: 900, x: 0.45 },
+      C: { pagina: 'home', y: 1640, h: 1300 },
+      D: { pagina: 'home', y: 2880, h: 800, x: 0.38 },
+      E: { pagina: 'home', y: 3480, h: 470 },
+    },
     nome: 'Allentare',
     tipo: 'Landing page',
     categoria: 'Varejo · Colchões',
@@ -295,7 +359,13 @@ const lista: Projeto[] = [
   },
   {
     slug: 'dih-studio',
-    recorte: { y: 1250, h: 760 },
+    bento: {
+      A: { pagina: 'home', y: 0, h: 1257 },
+      B: { pagina: 'home', y: 1300, h: 700 },
+      C: { pagina: 'home', y: 2040, h: 1960 },
+      D: { pagina: 'home', y: 4720, h: 1050 },
+      E: { pagina: 'home', y: 4000, h: 650, x: 0.3 },
+    },
     nome: 'DIH Studio',
     tipo: 'Landing page',
     categoria: 'Produtora musical',
@@ -307,7 +377,13 @@ const lista: Projeto[] = [
   },
   {
     slug: 'play-arte',
-    recorte: { y: 650, h: 800 },
+    bento: {
+      A: { pagina: 'home', y: 0, h: 620, x: 0.38 },
+      B: { pagina: 'home', y: 650, h: 780 },
+      C: { pagina: 'home', y: 2240, h: 1180 },
+      D: { pagina: 'home', y: 3440, h: 560, x: 0.3 },
+      E: { pagina: 'home', y: 1480, h: 760, x: 0.35 },
+    },
     nome: 'Play Arte',
     tipo: 'Landing page',
     categoria: 'Brindes personalizados',
@@ -319,12 +395,19 @@ const lista: Projeto[] = [
   },
   {
     slug: 'lava-jato-carlinhos',
-    capaFila: [
+    capaMosaico: [
       'telas/acesso-01',
-      'telas/agendamento-01',
       'telas/home-02',
-      'telas/agendamento-03',
+      'telas/agendamento-01',
+      'telas/historico-01',
+      'telas/agendamento-02',
+      'telas/acesso-03',
+      'telas/home-01',
       'telas/historico-02',
+      'telas/acesso-05',
+      'telas/agendamento-03',
+      'telas/historico-03',
+      'telas/acesso-08',
     ],
     nome: 'Lava Jato Carlinhos',
     tipo: 'App',
@@ -357,7 +440,7 @@ const completar = (p: Projeto): Projeto & { cor: string } => {
               : undefined,
           }),
     capaTelas: p.capaTelas?.map((t) => `${pasta}/${t}`) as Projeto['capaTelas'],
-    capaFila: p.capaFila?.map((t) => `${pasta}/${t}`),
+    capaMosaico: p.capaMosaico?.map((t) => `${pasta}/${t}`),
   }
 }
 

@@ -1,9 +1,10 @@
 /**
- * Capas dos cards da /projetos e og:image (rodadas 30 e 31). `npm run capas`. Não roda no build (nem na
+ * Capas dos cards da /projetos e og:image (rodadas 30 a 32). `npm run capas`. Não roda no build (nem na
  * Netlify): as imagens ficam versionadas.
  * 1. Prepara as imagens de base (`preparar-capas.mjs`: capa-desktop, telas de 390px, ruído).
- * 2. Recorta, da captura longa (`assets/projetos/<slug>/original/home.png`), a seção do card de
- *    apoio (`recorte` em `projetos.ts`) em `assets/projetos/<slug>/recortes/apoio.webp`.
+ * 2. Sites: recorta as 5 células do bento (`bento` em `projetos.ts`) das capturas originais
+ *    (`assets/projetos/<slug>/original/<pagina>.png`), em "cover" na proporção da célula e em 2x
+ *    do tamanho dela: `assets/projetos/<slug>/bento/<A–E>.webp`.
  * 3. Abre o servidor de desenvolvimento com a rota interna `/capa-preview/:slug` (`CAPA_PREVIEW=1`)
  *    e fotografa cada capa (1280×960) com o Chrome instalado (playwright-core):
  *    `public/projetos/<slug>/capa-card.webp` (qualidade 82) e `capa-card-640.webp`.
@@ -33,23 +34,40 @@ const vite = await createServer({
   appType: 'custom',
 })
 const { projetos } = await vite.ssrLoadModule('/app/content/projetos.ts')
+const { CELULAS, caixaCelula } = await vite.ssrLoadModule('/app/components/projeto/capaTamanho.ts')
 await vite.close()
 const alvos = projetos.filter((p) => !so.length || so.includes(p.slug))
 
-// 2. Recorte do card de apoio (sites).
+// 2. Células do bento (sites), em 2x da célula.
 for (const p of alvos) {
-  if (!p.recorte) continue
-  const original = path.join(RAIZ, `assets/projetos/${p.slug}/original/home.png`)
-  const pasta = path.join(RAIZ, `assets/projetos/${p.slug}/recortes`)
-  await rm(pasta, { recursive: true, force: true }) // tira os recortes antigos do mosaico
+  if (!p.bento) continue
+  await rm(path.join(RAIZ, `assets/projetos/${p.slug}/recortes`), { recursive: true, force: true })
+  const pasta = path.join(RAIZ, `assets/projetos/${p.slug}/bento`)
+  await rm(pasta, { recursive: true, force: true })
   await mkdir(pasta, { recursive: true })
-  const { width, height } = await sharp(original).metadata()
-  const h = Math.min(p.recorte.h, height - p.recorte.y)
-  await sharp(original)
-    .extract({ left: 0, top: p.recorte.y, width, height: h })
-    .resize(1000)
-    .webp({ quality: 86 })
-    .toFile(path.join(pasta, 'apoio.webp'))
+  for (const k of CELULAS) {
+    const r = p.bento[k]
+    const original = path.join(RAIZ, `assets/projetos/${p.slug}/original/${r.pagina}.png`)
+    const { width: OW, height: OH } = await sharp(original, { limitInputPixels: false }).metadata()
+    const { width: w, height: h } = caixaCelula(k)
+    const alvo = w / h
+    const altura = Math.min(r.h, OH - r.y)
+    // Mais largo que a célula: corta as laterais em volta de `x`; senão, a largura toda do topo.
+    const ex =
+      OW / altura > alvo
+        ? (() => {
+            const ew = Math.round(altura * alvo)
+            const cx = (r.x ?? 0.5) * OW
+            const left = Math.max(0, Math.min(OW - ew, Math.round(cx - ew / 2)))
+            return { left, top: r.y, width: ew, height: altura }
+          })()
+        : { left: 0, top: r.y, width: OW, height: Math.round(OW / alvo) }
+    await sharp(original, { limitInputPixels: false })
+      .extract(ex)
+      .resize(w * 2, h * 2)
+      .webp({ quality: 86 })
+      .toFile(path.join(pasta, `${k}.webp`))
+  }
 }
 
 // 3 e 4. Servidor de desenvolvimento com a rota de prévia.

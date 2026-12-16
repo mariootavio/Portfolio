@@ -178,7 +178,7 @@ export const cardProjeto = {
   altApp: (nome: string) => `Apresentação do projeto ${nome}: telas do app ${nome}`,
   /** Capa composta do card da /projetos (rodada 30). */
   altCapa: (nome: string, tipo: string, app: boolean) =>
-    `Capa do projeto ${nome}: ${app ? `cinco telas do app ${nome}` : `${tipo} em desktop e uma seção interna`}`,
+    `Capa do projeto ${nome}: ${app ? `telas do app ${nome} em mosaico` : `trechos reais da ${tipo === 'Landing page' ? 'landing page' : 'página'} em mosaico`}`,
   proximo: 'Próximo projeto',
 } as const
 

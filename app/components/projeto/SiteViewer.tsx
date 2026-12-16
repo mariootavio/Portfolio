@@ -17,7 +17,15 @@ type Props = {
 type Modo = 'desktop' | 'mobile'
 
 /** Nomes das páginas nas abas (o nome vem do arquivo: `desktop/sobre-01` → "Sobre"). */
-const NOME_PAGINA: Record<string, string> = { home: 'Home', sobre: 'Sobre', contato: 'Contato' }
+const NOME_PAGINA: Record<string, string> = {
+  home: 'Home',
+  sobre: 'Sobre',
+  'sobre-nos': 'Sobre Nós',
+  servicos: 'Serviços',
+  galeria: 'Galeria',
+  exportacao: 'Exportação',
+  contato: 'Contato',
+}
 const nomePagina = (id: string) => NOME_PAGINA[id] ?? id.charAt(0).toUpperCase() + id.slice(1)
 
 /** `desktop/home-01` → modo `desktop`, página `home`. */
@@ -124,8 +132,7 @@ export function SiteViewer({ slug, nome, manifest, alt }: Props) {
     requestAnimationFrame(() => ScrollTrigger.refresh())
   }
 
-  const segmento =
-    'inline-flex h-8 items-center rounded-md px-2.5 text-xs transition-colors'
+  const segmento = 'inline-flex h-8 items-center rounded-md px-2.5 text-xs transition-colors'
 
   return (
     <div

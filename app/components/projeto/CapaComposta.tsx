@@ -1,115 +1,35 @@
 import type { CSSProperties } from 'react'
 import { cardProjeto } from '~/content/copy'
 import type { Projeto } from '~/content/projetos'
-import { CAPA_H, CAPA_W } from './capaTamanho'
+import { CAPA_H, CAPA_W, CELULAS, caixaCelula } from './capaTamanho'
 
 /**
- * CapaComposta (rodada 31): o padrão único de capa do card da /projetos, montado em HTML/CSS num
- * quadro de 1280×960 e fotografado por `scripts/gerar-capas.mjs` (rota só de desenvolvimento
+ * CapaComposta (rodada 32): a capa do card da /projetos, montada em HTML/CSS num quadro de
+ * 1280×960 e fotografada por `scripts/gerar-capas.mjs` (rota só de desenvolvimento
  * `/capa-preview/:slug`). A página só carrega a imagem pronta (`capa-card.webp`).
- * Nenhum texto, logo, nome ou pílula de tipo: só imagens do próprio projeto. Única exceção: o selo
- * "Em desenvolvimento" do Amparo app.
- * - Sites: fundo = a 1ª dobra do próprio site, ampliada, com blur de 40px, preto a 55% e grão a
- *   4%; navegador (74%, 4% à esquerda do centro, top 10%, sangrando pelo pé) com a captura longa;
- *   celular (21%, right 6%, top 30%) com a capa mobile; card de apoio (30%, left 4%, bottom 8%) com
- *   uma seção interna real (`recorte` em `projetos.ts`). Sem capa mobile, o card de apoio vai para
- *   o lugar do celular.
- * - Apps: fundo = a tela principal, com o mesmo tratamento; 5 celulares iguais (22%) em fila, o do
- *   meio reto e 6% mais alto, os outros descendo 4% por degrau, os das pontas cortados.
+ * Nenhum texto adicionado; única exceção, o selo "Em desenvolvimento" do Amparo app.
+ * - Sites: o quadro inteiro é o site. Bento 12×12 sem padding, gap de 6px em #0B0C0E (as linhas
+ *   do gap são o único desenho), 5 células com trechos reais (`bento` em `projetos.ts`, recortados
+ *   pelo script em `assets/projetos/<slug>/bento/<A–E>.webp`). Sem moldura, blur ou sombra.
+ *   Espelhado na horizontal nos cards de posição par.
+ * - Apps: mosaico de 12 celulares (4 colunas × 3, `capaMosaico`) deitado em perspectiva 3D e
+ *   ampliado até sangrar pelos 4 lados; colunas pares 12% mais altas.
  */
 
-const SOMBRA = '0 40px 80px rgb(0 0 0 / 0.55)'
-
-const RUIDO: CSSProperties = {
-  position: 'absolute',
-  inset: 0,
-  opacity: 0.04,
-  backgroundImage: "url('/images/ruido.png')",
-  backgroundSize: '128px 128px',
-  pointerEvents: 'none',
-}
-
-/** Fundo desfocado: a imagem cobre o quadro (com sobra para o blur não clarear as bordas). */
-function Fundo({ src }: { src: string }) {
-  return (
-    <>
-      <img
-        src={src}
-        alt=""
-        style={{
-          position: 'absolute',
-          top: -120,
-          left: -120,
-          width: CAPA_W + 240,
-          height: CAPA_H + 240,
-          objectFit: 'cover',
-          objectPosition: 'top',
-          filter: 'blur(40px)',
-        }}
-      />
-      <span style={{ position: 'absolute', inset: 0, background: 'rgb(0 0 0 / 0.55)' }} />
-      <span style={RUIDO} />
-    </>
-  )
-}
-
-/** Captura desktop longa a partir do topo: as duas primeiras fatias de 1440×2000. */
-function CapturaLonga({ slug }: { slug: string }) {
-  const base = `/images/projetos/${slug}/desktop`
-  return (
-    <span style={{ display: 'block', background: '#0a0b0d' }}>
-      {['home-01', 'home-02'].map((f) => (
-        <img
-          key={f}
-          src={`${base}/${f}.webp`}
-          alt=""
-          width={1440}
-          height={2000}
-          style={{ display: 'block', width: '100%', height: 'auto' }}
-        />
-      ))}
-    </span>
-  )
-}
-
-/** Navegador: barra de 28px #1A1D23 só com os 3 pontos, sem URL. */
-function Navegador({ slug, style }: { slug: string; style: CSSProperties }) {
+/** Celular com moldura CSS (raio 32, borda 7px #0B0C0E, ilha) e sombra suave. */
+function Celular({ src }: { src: string }) {
   return (
     <span
       style={{
-        position: 'absolute',
-        overflow: 'hidden',
-        borderRadius: '14px 14px 0 0',
-        background: '#1a1d23',
-        boxShadow: SOMBRA,
-        ...style,
-      }}
-    >
-      <span
-        style={{ display: 'flex', alignItems: 'center', gap: 8, height: 28, padding: '0 14px' }}
-      >
-        {[0, 1, 2].map((i) => (
-          <i key={i} style={{ width: 9, height: 9, borderRadius: 99, background: '#3a3f48' }} />
-        ))}
-      </span>
-      <CapturaLonga slug={slug} />
-    </span>
-  )
-}
-
-/** Celular com moldura CSS (raio 32, borda 7px #0B0C0E, ilha). */
-function Celular({ src, style }: { src: string; style: CSSProperties }) {
-  return (
-    <span
-      style={{
-        position: 'absolute',
+        position: 'relative',
+        display: 'block',
+        width: CELULAR_W,
         aspectRatio: '390 / 844',
         overflow: 'hidden',
         border: '7px solid #0b0c0e',
         borderRadius: 32,
         background: '#0b0c0e',
-        boxShadow: `0 0 0 1px rgb(255 255 255 / 0.1), ${SOMBRA}`,
-        ...style,
+        boxShadow: '0 0 0 1px rgb(255 255 255 / 0.08), 0 30px 60px rgb(0 0 0 / 0.45)',
       }}
     >
       <img
@@ -139,25 +59,6 @@ function Celular({ src, style }: { src: string; style: CSSProperties }) {
   )
 }
 
-/** Card de apoio: a seção interna recortada da captura (`recortes/apoio.webp`), à frente. */
-function Apoio({ slug, style }: { slug: string; style: CSSProperties }) {
-  return (
-    <img
-      src={`/assets/projetos/${slug}/recortes/apoio.webp`}
-      alt=""
-      style={{
-        position: 'absolute',
-        display: 'block',
-        height: 'auto',
-        borderRadius: 12,
-        boxShadow: `0 0 0 1px rgb(255 255 255 / 0.1), ${SOMBRA}`,
-        zIndex: 3,
-        ...style,
-      }}
-    />
-  )
-}
-
 function Selo() {
   return (
     <span
@@ -172,7 +73,7 @@ function Selo() {
         height: 40,
         padding: '0 18px 0 14px',
         borderRadius: 999,
-        background: 'rgb(10 11 13 / 0.6)',
+        background: 'rgb(10 11 13 / 0.7)',
         border: '1px solid rgb(255 255 255 / 0.16)',
         color: '#fff',
         fontSize: 17,
@@ -185,50 +86,17 @@ function Selo() {
   )
 }
 
-function CapaSite({ p }: { p: Projeto }) {
-  const mobile = p.capa?.mobile
+function CapaSite({ slug, espelhar }: { slug: string; espelhar: boolean }) {
   return (
     <>
-      <Fundo src={`${p.capa!.desktop}.webp`} />
-      <Navegador slug={p.slug} style={{ left: '9%', width: '74%', top: '10%', bottom: -40 }} />
-      {mobile && (
-        <Celular src={mobile} style={{ right: '6%', top: '30%', width: '21%', zIndex: 2 }} />
-      )}
-      {p.recorte && (
-        <Apoio
-          slug={p.slug}
-          style={
-            mobile
-              ? { left: '4%', bottom: '8%', width: '30%' }
-              : { right: '6%', top: '30%', width: '30%' }
-          }
-        />
-      )}
-    </>
-  )
-}
-
-/** Topo de cada celular da fila (% do quadro): centro 6% acima dos vizinhos, depois degraus de 4%. */
-const topoFila = (d: number) => (d === 0 ? 14 : 14 + 6 + (Math.abs(d) - 1) * 4)
-
-function CapaApp({ p }: { p: Projeto }) {
-  const telas = p.capaFila ?? []
-  const meio = Math.floor(telas.length / 2)
-  return (
-    <>
-      <Fundo src={`${telas[meio]}.webp`} />
-      {telas.map((src, i) => {
-        const d = i - meio
+      {CELULAS.map((k) => {
+        const c = caixaCelula(k, espelhar)
         return (
-          <Celular
-            key={src}
-            src={src}
-            style={{
-              width: '22%',
-              left: `${39 + d * 24}%`,
-              top: `${topoFila(d)}%`,
-              zIndex: 3 - Math.abs(d),
-            }}
+          <img
+            key={k}
+            src={`/assets/projetos/${slug}/bento/${k}.webp`}
+            alt=""
+            style={{ position: 'absolute', display: 'block', ...c }}
           />
         )
       })}
@@ -236,7 +104,55 @@ function CapaApp({ p }: { p: Projeto }) {
   )
 }
 
-export function CapaComposta({ projeto: p }: { projeto: Projeto }) {
+const CELULAR_W = 230
+const GAP_MOSAICO = 28
+const COLUNAS = 4
+
+const MOSAICO: CSSProperties = {
+  position: 'absolute',
+  left: '50%',
+  top: '50%',
+  display: 'flex',
+  gap: GAP_MOSAICO,
+  transform:
+    'translate(-50%, -50%) perspective(2400px) rotateX(24deg) rotateY(-6deg) rotateZ(-16deg) scale(1.1)',
+  transformStyle: 'preserve-3d',
+}
+
+function CapaApp({ telas }: { telas: string[] }) {
+  const porColuna = Math.ceil(telas.length / COLUNAS)
+  const colunas = Array.from({ length: COLUNAS }, (_, i) =>
+    telas.slice(i * porColuna, (i + 1) * porColuna),
+  )
+  return (
+    <div style={MOSAICO}>
+      {colunas.map((col, i) => (
+        <div
+          key={i}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: GAP_MOSAICO,
+            // Colunas pares (2ª e 4ª) 12% mais altas.
+            transform: `translateY(${i % 2 ? -6 : 6}%)`,
+          }}
+        >
+          {col.map((src) => (
+            <Celular key={src} src={src} />
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function CapaComposta({
+  projeto: p,
+  espelhar = false,
+}: {
+  projeto: Projeto
+  espelhar?: boolean
+}) {
   return (
     <div
       style={{
@@ -247,7 +163,11 @@ export function CapaComposta({ projeto: p }: { projeto: Projeto }) {
         background: '#0b0c0e',
       }}
     >
-      {p.tipo === 'App' ? <CapaApp p={p} /> : <CapaSite p={p} />}
+      {p.tipo === 'App' ? (
+        <CapaApp telas={p.capaMosaico ?? []} />
+      ) : (
+        <CapaSite slug={p.slug} espelhar={espelhar} />
+      )}
       {p.status === 'em-desenvolvimento' && <Selo />}
     </div>
   )
