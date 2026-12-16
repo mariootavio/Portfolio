@@ -131,11 +131,14 @@ function Celular({
   carregar: 'eager' | 'lazy'
   prioridade?: 'high'
 }) {
+  // Telas novas (rodada 34) terminam em `-900` e têm a `-450`; as antigas, `.webp` (780) e `-390`.
+  const nova = src.endsWith('-900')
+  const meia = nova ? `${src.slice(0, -4)}-450` : `${src}-390`
   return (
     <>
       <img
-        src={`${src}-390.webp`}
-        srcSet={`${src}-390.webp 390w, ${src}.webp 780w`}
+        src={`${meia}.webp`}
+        srcSet={`${meia}.webp ${nova ? 450 : 390}w, ${src}.webp ${nova ? 900 : 780}w`}
         sizes={sizes}
         alt={alt}
         width={390}

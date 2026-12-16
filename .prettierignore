@@ -9,3 +9,6 @@ mockup
 
 # Gerado por npm run slices / npm run images
 public/images
+
+# Gerado por scripts/telas-app.mjs (npm run telas)
+app/content/gerado/

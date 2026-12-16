@@ -12,6 +12,7 @@ const nn = (i: number) => String(i + 1).padStart(2, '0')
  * passam à esquerda; a tela troca (crossfade + y 24px) quando a etapa cruza o meio da tela e o
  * progresso vertical em mono, à direita, acompanha. Cada etapa recebe foco (Tab), e o foco também
  * troca a tela. Mobile e movimento reduzido: sem pin, cada etapa com a própria tela.
+ * Rodada 34: etapas com `titulo` + `texto` (Amparo app) mostram o título e o texto da etapa.
  */
 export function PhoneJourney({ slug, etapas }: { slug: string; etapas: Etapa[] }) {
   const raiz = useRef<HTMLDivElement>(null)
@@ -61,11 +62,12 @@ export function PhoneJourney({ slug, etapas }: { slug: string; etapas: Etapa[] }
             <p className="label text-texto-2">
               {nn(i)} · {e.fluxo}
             </p>
-            <p className="h3">{e.legenda}</p>
+            <p className="h3">{e.titulo ?? e.legenda}</p>
+            {e.texto && <p className="body max-w-[36ch] text-texto-2">{e.texto}</p>}
             {/* Mobile / reduzido: a tela aparece junto da etapa. */}
             <div className="mt-6 lg:hidden">
               <PhoneFrame className="mx-auto w-[min(260px,70vw)]">
-                <TelaImg slug={slug} tela={e} alt={e.legenda} />
+                <TelaImg slug={slug} tela={e} alt={e.titulo ?? e.legenda} sizes="260px" />
               </PhoneFrame>
             </div>
           </li>
@@ -84,7 +86,7 @@ export function PhoneJourney({ slug, etapas }: { slug: string; etapas: Etapa[] }
                   i === ativa ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0',
                 )}
               >
-                <TelaImg slug={slug} tela={e} eager={i < 2} />
+                <TelaImg slug={slug} tela={e} eager={i < 2} sizes="280px" />
               </div>
             ))}
           </PhoneFrame>
@@ -108,7 +110,7 @@ export function PhoneJourney({ slug, etapas }: { slug: string; etapas: Etapa[] }
                   i <= ativa ? 'bg-azul' : 'bg-linha',
                 )}
               />
-              {nn(i)} {e.fluxo.toLowerCase()}
+              {nn(i)} {(e.titulo ?? e.fluxo).toLowerCase()}
             </li>
           ))}
         </ol>

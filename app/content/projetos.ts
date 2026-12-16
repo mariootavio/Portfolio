@@ -5,6 +5,7 @@
  */
 
 import capasGeradas from './cores-projetos.json'
+import { amparoApp } from './gerado/amparo-app'
 
 export type Tipo = 'Landing page' | 'Institucional' | 'App'
 
@@ -121,21 +122,8 @@ const lista: Projeto[] = [
   },
   {
     slug: 'amparo-app',
-    // Só telas prontas do Figma (acesso, cadastro, SOS, modo disfarce, rede de apoio).
-    capaMosaico: [
-      'telas/acesso-01',
-      'telas/cadastro-01',
-      'telas/home-01',
-      'telas/acesso-03',
-      'telas/cadastro-02',
-      'telas/rede-de-apoio-01',
-      'telas/cadastro-04',
-      'telas/acesso-02',
-      'telas/modo-disfarce-01',
-      'telas/cadastro-06',
-      'telas/acesso-05',
-      'telas/cadastro-07',
-    ],
+    // Rodada 34: as 12 telas de `manifest.capa` das capturas do app (`npm run telas`), em 900w.
+    capaMosaico: amparoApp.capa.map((id) => `telas/${id}-900`),
     destaque: 1,
     nome: 'Amparo (app)',
     tipo: 'App',
@@ -156,13 +144,13 @@ const lista: Projeto[] = [
     ],
     cor: '#954B6E',
     resumo:
-      'App de apoio a mulheres em situação de violência, com modo disfarce de calculadora, rede de guardiãs, SOS com localização e classificação de risco por IA.',
+      'App de apoio a mulheres em situação de violência, com rede de guardiãs, SOS com localização e classificação de risco por IA.',
     status: 'em-desenvolvimento',
+    // Rodada 34: o modo disfarce não aparece em lugar nenhum do portfólio (só trechos tirados).
     visaoGeral:
-      'App de apoio a mulheres em situação de violência, em desenvolvimento como TCC 2026: modo disfarce de calculadora, rede de guardiãs, SOS com localização e classificação de risco por IA.',
+      'App de apoio a mulheres em situação de violência, em desenvolvimento como TCC 2026: rede de guardiãs, SOS com localização e classificação de risco por IA.',
     // TODO(Mario): desafio
     oQueFiz: [
-      'Login disfarçado por uma calculadora funcional (código de 4 dígitos + "="); com o disfarce ligado, o ícone do app vira "Calc".',
       'Evidências com hash SHA-256 e link de download que expira em 5 minutos.',
       'SOS com uma emergência ativa por vez; acionamentos de até 30s são tratados como engano.',
       'Classificação de risco em baixo, médio ou alto por um modelo Random Forest (scikit-learn) servido em FastAPI.',
@@ -174,8 +162,8 @@ const lista: Projeto[] = [
       { nome: 'scikit-learn', uso: 'modelo Random Forest' },
       { nome: 'Figma', uso: 'telas e fluxos do app' },
     ],
-    // TODO(Mario): não há tela de confirmação finalizada; a 3ª do leque é a rede de guardiãs.
-    capaTelas: ['telas/acesso-01', 'telas/home-01', 'telas/rede-de-apoio-01'],
+    // Abertura com a foto (também o fundo desfocado da capa), Início com o SOS e a rede de apoio.
+    capaTelas: ['telas/entrada-01-900', 'telas/inicio-07-900', 'telas/rede-01-900'],
     paginas: [],
   },
   {

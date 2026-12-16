@@ -252,8 +252,17 @@ Só no rodapé: duas cópias da faixa, `xPercent` 0 → -50. Ver §7.
 ### 6.12 `PhoneJourney` (case de app)
 Celular sticky no centro (moldura própria em CSS, sem mockup de marca), à esquerda o texto curto de cada etapa, à direita a barra de progresso vertical com os passos em mono (`01 abrir`, `02 cadastro`…). As telas trocam por crossfade + y 24px quando a etapa cruza o meio da tela. Mobile: celular no topo, texto embaixo, sem pin (lista em sequência).
 
+- **Amparo app (rodada 34):** as etapas vêm da `jornada` do manifest das capturas, com título (h3) e texto curto embaixo; o progresso lista os títulos.
+
 ### 6.13 `FlowGallery` + `Lightbox`
 Telas agrupadas por fluxo (título mono do fluxo + grade de celulares de 4 colunas, 2 no mobile). Clique abre `Lightbox` (`<dialog>`, setas, Esc, contador `03/12`, foco preso, swipe no mobile).
+- **Amparo app (rodada 34):** fluxos na ordem do manifest (Primeiros passos, Início e guia, Pedido de ajuda, Ocorrências, Rede de apoio, Conta e conteúdo), cada um com a linha de descrição. Grade com o título curto da tela; o lightbox mostra título + legenda e, nas telas que rolam, a versão `-inteira`, rolando dentro do celular. Telas em WebP 450w/900w por `srcset` (`TelaImg` com `tamanhos`).
+
+### 6.13.1 Vídeo do protótipo (rodada 34)
+Depois das telas, rótulo "Vídeo do protótipo" e a gravação real do app (SOS: segurar o botão → alerta enviado) na mesma `PhoneFrame` da jornada (280px). Mudo, em loop, `preload="none"` + poster, toca só com 50% dele na tela e pausa ao sair; controles nativos para pausar. Movimento reduzido: não toca sozinho. WebM (VP9) + MP4 (H.264), sem os 2s iniciais de carregamento.
+
+### 6.13.2 Modo disfarce
+O modo disfarce do Amparo app **não aparece em lugar nenhum do app no portfólio**: nem tela, nem texto, nem capa. Telas que o citam ficam fora do manifest.
 
 ### 6.14 `DitherField` (three.js)
 O único 3D do site. Plano em tela cheia com shader que desenha uma grade de pontos (dithering ordenado Bayer 4×4) a partir de um ruído simplex 2D lento; pontos `azul` e `azul-claro` sobre transparente; o mouse "acende" um raio de 180px (pontos crescem e ficam `branco`). Usado **no fundo do hero inteiro** (opacidade 0.55, sumindo para baixo, atrás do nome e da roda) e atrás do CTA final. Uma instância por vez fica ativa (a outra pausa fora da tela).

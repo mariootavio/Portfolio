@@ -11,6 +11,9 @@ const nn = (i: number) => String(i).padStart(2, '0')
  * FlowGallery + Lightbox (DESIGN §6.13): telas agrupadas por fluxo (título mono + grade de
  * celulares, 4 colunas / 2 no mobile). Clicar abre o `<dialog>` com setas, Esc, contador `03/16`,
  * swipe no toque e foco preso; ao fechar, o foco volta para a tela clicada.
+ * Rodada 34: com `titulo`, a grade mostra o título curto e o lightbox o título + a legenda; com
+ * `descricao`, o fluxo ganha uma linha de contexto; com `inteira`, o lightbox mostra a tela
+ * inteira, rolando dentro do celular.
  */
 export function FlowGallery({ slug, fluxos }: { slug: string; fluxos: Fluxo[] }) {
   const todas = useMemo(
@@ -58,6 +61,7 @@ export function FlowGallery({ slug, fluxos }: { slug: string; fluxos: Fluxo[] })
             <h3 className="label text-texto-2">
               {f.nome} <span className="text-texto-2">· {nn(f.telas.length)}</span>
             </h3>
+            {f.descricao && <p className="mt-2 max-w-[60ch] small text-texto-2">{f.descricao}</p>}
             <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-4">
               {f.telas.map((t: Tela, j) => {
                 const i = inicio[k] + j
@@ -69,10 +73,15 @@ export function FlowGallery({ slug, fluxos }: { slug: string; fluxos: Fluxo[] })
                       className="group block w-full text-left"
                     >
                       <PhoneFrame className="rounded-[28px] border-[6px] transition-transform duration-500 ease-out-expo group-hover:-translate-y-1">
-                        <TelaImg slug={slug} tela={t} alt="" />
+                        <TelaImg
+                          slug={slug}
+                          tela={t}
+                          alt=""
+                          sizes="(min-width: 1024px) 300px, (min-width: 640px) 30vw, 45vw"
+                        />
                       </PhoneFrame>
                       <span className="mt-3 block small text-texto-2 group-hover:text-texto">
-                        {t.legenda}
+                        {t.titulo ?? t.legenda}
                       </span>
                     </button>
                   </li>
@@ -89,7 +98,7 @@ export function FlowGallery({ slug, fluxos }: { slug: string; fluxos: Fluxo[] })
       <dialog
         ref={dialogo}
         data-theme="escuro"
-        aria-label={tela ? `${tela.fluxo}: ${tela.legenda}` : undefined}
+        aria-label={tela ? `${tela.fluxo}: ${tela.titulo ?? tela.legenda}` : undefined}
         onClose={() => {
           getLenis()?.start()
           origem.current?.focus({ preventScroll: true })
@@ -133,7 +142,28 @@ export function FlowGallery({ slug, fluxos }: { slug: string; fluxos: Fluxo[] })
                 <ChevronLeft aria-hidden className="size-5" />
               </button>
               <PhoneFrame className="h-full max-h-[min(78dvh,760px)] w-auto">
-                <TelaImg slug={slug} tela={tela} alt={tela.legenda} eager />
+                {tela.inteira ? (
+                  // Tela que rola: a versão inteira rola dentro do celular (roda do mouse, toque,
+                  // e setas/PageDown com o foco nela).
+                  <div
+                    key={tela.inteira.arquivo}
+                    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+                    tabIndex={0}
+                    data-lenis-prevent
+                    className="sem-barra absolute inset-0 overflow-y-auto overscroll-contain"
+                  >
+                    <img
+                      src={`/images/projetos/${slug}/${tela.inteira.arquivo}.webp`}
+                      alt={tela.legenda}
+                      width={tela.inteira.largura}
+                      height={tela.inteira.altura}
+                      decoding="async"
+                      className="block h-auto w-full"
+                    />
+                  </div>
+                ) : (
+                  <TelaImg slug={slug} tela={tela} alt={tela.legenda} eager sizes="360px" />
+                )}
               </PhoneFrame>
               <button
                 type="button"
@@ -144,7 +174,10 @@ export function FlowGallery({ slug, fluxos }: { slug: string; fluxos: Fluxo[] })
                 <ChevronRight aria-hidden className="size-5" />
               </button>
             </div>
-            <p className="small text-texto-2">{tela.legenda}</p>
+            <div className="max-w-[560px] text-center">
+              {tela.titulo && <p className="small text-texto">{tela.titulo}</p>}
+              <p className="small text-texto-2">{tela.legenda}</p>
+            </div>
           </div>
         )}
       </dialog>

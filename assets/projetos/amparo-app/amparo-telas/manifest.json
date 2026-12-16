@@ -1,0 +1,323 @@
+{
+  "app": "Amparo",
+  "telaBase": {
+    "largura": 393,
+    "altura": 852
+  },
+  "jornada": [
+    {
+      "arquivo": "entrada/01-abertura-foto-1.png",
+      "titulo": "Abrir o app",
+      "texto": "Ela é recebida com a mensagem de que não está sozinha."
+    },
+    {
+      "arquivo": "entrada/07-cadastro-1-dados-preenchidos.png",
+      "titulo": "Cadastro",
+      "texto": "Em poucas etapas, ela cria a conta e indica pessoas de confiança."
+    },
+    {
+      "arquivo": "inicio/07-inicio.png",
+      "titulo": "Início",
+      "texto": "O botão SOS fica no centro da tela, sempre à mão."
+    },
+    {
+      "arquivo": "sos/01-segurando-sos.png",
+      "titulo": "SOS",
+      "texto": "Basta segurar o botão por 2 segundos para pedir ajuda."
+    },
+    {
+      "arquivo": "sos/02-alerta-enviado.png",
+      "titulo": "Alerta enviado",
+      "texto": "As guardiãs são avisadas com o ponto onde ela estava, e ela vê quem confirmou."
+    },
+    {
+      "arquivo": "rede/01-rede.png",
+      "titulo": "Rede de apoio",
+      "texto": "Ela acompanha quem faz parte da sua rede e quem já aceitou o convite."
+    }
+  ],
+  "fluxos": [
+    {
+      "id": "entrada",
+      "titulo": "Primeiros passos",
+      "descricao": "Boas-vindas, login, cadastro em etapas e recuperação de senha.",
+      "telas": [
+        {
+          "arquivo": "entrada/01-abertura-foto-1.png",
+          "titulo": "Boas-vindas (1 de 4)",
+          "legenda": "Primeira tela do app, com fotos que passam sozinhas e os botões para criar conta ou entrar."
+        },
+        {
+          "arquivo": "entrada/02-abertura-foto-2.png",
+          "titulo": "Boas-vindas (2 de 4)",
+          "legenda": "Primeira tela do app, com fotos que passam sozinhas e os botões para criar conta ou entrar."
+        },
+        {
+          "arquivo": "entrada/03-abertura-foto-3.png",
+          "titulo": "Boas-vindas (3 de 4)",
+          "legenda": "Primeira tela do app, com fotos que passam sozinhas e os botões para criar conta ou entrar."
+        },
+        {
+          "arquivo": "entrada/04-abertura-foto-4.png",
+          "titulo": "Boas-vindas (4 de 4)",
+          "legenda": "Primeira tela do app, com fotos que passam sozinhas e os botões para criar conta ou entrar."
+        },
+        {
+          "arquivo": "entrada/05-login.png",
+          "titulo": "Entrar",
+          "legenda": "Login com e-mail e senha ou com a conta Google."
+        },
+        {
+          "arquivo": "entrada/06-cadastro-1-dados.png",
+          "titulo": "Cadastro: seus dados",
+          "legenda": "Primeira etapa do cadastro, com a opção de cadastrar com o Google."
+        },
+        {
+          "arquivo": "entrada/07-cadastro-1-dados-preenchidos.png",
+          "titulo": "Cadastro: dados preenchidos",
+          "legenda": "A primeira etapa preenchida, pronta para continuar."
+        },
+        {
+          "arquivo": "entrada/08-cadastro-2-cpf.png",
+          "titulo": "Cadastro: CPF",
+          "legenda": "O CPF é conferido na hora."
+        },
+        {
+          "arquivo": "entrada/09-cadastro-3-email.png",
+          "titulo": "Cadastro: e-mail",
+          "legenda": "O e-mail que ela vai usar para entrar."
+        },
+        {
+          "arquivo": "entrada/10-cadastro-4-senha.png",
+          "titulo": "Cadastro: senha",
+          "legenda": "A senha começa escondida e as regras aparecem logo abaixo."
+        },
+        {
+          "arquivo": "entrada/11-cadastro-5-localizacao.png",
+          "titulo": "Cadastro: localização",
+          "legenda": "Explica que a localização só é usada quando ela aciona o SOS."
+        },
+        {
+          "arquivo": "entrada/12-cadastro-6-camera.png",
+          "titulo": "Cadastro: câmera e microfone",
+          "legenda": "Permissão para registrar provas direto no app."
+        },
+        {
+          "arquivo": "entrada/13-cadastro-8-guardias.png",
+          "titulo": "Cadastro: guardiãs",
+          "legenda": "Última etapa: as pessoas de confiança que serão avisadas."
+        },
+        {
+          "arquivo": "entrada/14-cadastro-8-guardias-preenchida.png",
+          "titulo": "Cadastro: guardiã adicionada",
+          "legenda": "O e-mail é obrigatório e o telefone é opcional."
+        },
+        {
+          "arquivo": "entrada/15-recuperar-senha.png",
+          "titulo": "Recuperar senha",
+          "legenda": "Pedido do código para criar uma senha nova."
+        },
+        {
+          "arquivo": "entrada/16-recuperar-senha-codigo.png",
+          "titulo": "Recuperar senha: novo código",
+          "legenda": "Ela digita o código recebido e cria a senha nova."
+        }
+      ]
+    },
+    {
+      "id": "inicio",
+      "titulo": "Início e guia",
+      "descricao": "A tela inicial com o botão SOS em destaque e o guia que apresenta o app na primeira entrada.",
+      "telas": [
+        {
+          "arquivo": "inicio/01-guia-1-boas-vindas.png",
+          "titulo": "Guia: Bem-vinda ao Amparo",
+          "legenda": "O guia \"Como usar\" abre sozinho na primeira entrada."
+        },
+        {
+          "arquivo": "inicio/02-guia-2-sos.png",
+          "titulo": "Guia: Botão SOS",
+          "legenda": "Mostra o botão SOS: segurar 2 segundos ou tocar 3 vezes."
+        },
+        {
+          "arquivo": "inicio/03-guia-3-menu.png",
+          "titulo": "Guia: Menu de navegação",
+          "legenda": "Apresenta as abas do menu inferior."
+        },
+        {
+          "arquivo": "inicio/04-guia-5-conta.png",
+          "titulo": "Guia: Conta e configurações",
+          "legenda": "Onde ficam a conta e as configurações."
+        },
+        {
+          "arquivo": "inicio/05-guia-6-rever.png",
+          "titulo": "Guia: Precisa rever?",
+          "legenda": "Como abrir o guia de novo quando quiser."
+        },
+        {
+          "arquivo": "inicio/06-guia-7-pronto.png",
+          "titulo": "Guia: Tudo pronto",
+          "legenda": "Fim do guia, com o lembrete de ligar 190 em risco imediato."
+        },
+        {
+          "arquivo": "inicio/07-inicio.png",
+          "titulo": "Início",
+          "legenda": "Tela inicial com o botão SOS grande no centro, a leitura de risco e as ações rápidas."
+        }
+      ]
+    },
+    {
+      "id": "sos",
+      "titulo": "Pedido de ajuda",
+      "descricao": "Do toque no SOS ao alerta enviado às guardiãs, com o ponto no mapa e o cancelamento.",
+      "telas": [
+        {
+          "arquivo": "sos/01-segurando-sos.png",
+          "titulo": "Segurando o SOS",
+          "legenda": "Ela segura o botão por 2 segundos para pedir ajuda."
+        },
+        {
+          "arquivo": "sos/02-alerta-enviado.png",
+          "titulo": "Alerta enviado",
+          "legenda": "Confirmação do pedido de ajuda, quem foi avisada e o mapa do ponto enviado."
+        },
+        {
+          "arquivo": "sos/03-alerta-cancelado-inicio.png",
+          "titulo": "Alerta cancelado",
+          "legenda": "Ao cancelar, ela volta ao Início e as guardiãs recebem o aviso de que o pedido foi encerrado."
+        },
+        {
+          "arquivo": "sos/04-aviso-encerrado.png",
+          "titulo": "Aviso encerrado",
+          "legenda": "O pedido de ajuda encerrado, com quem foi avisada e o ponto enviado."
+        }
+      ]
+    },
+    {
+      "id": "ocorrencias",
+      "titulo": "Ocorrências",
+      "descricao": "Registrar o que aconteceu, anexar provas e consultar tudo num cofre que só ela abre.",
+      "telas": [
+        {
+          "arquivo": "ocorrencias/01-ocorrencias.png",
+          "titulo": "Ocorrências",
+          "legenda": "O cofre com os registros, a contagem e o botão para registrar uma nova."
+        },
+        {
+          "arquivo": "ocorrencias/02-nova-tipos.png",
+          "titulo": "Nova ocorrência",
+          "legenda": "Ela escolhe os tipos de violência, a data e escreve do seu jeito."
+        },
+        {
+          "arquivo": "ocorrencias/03-nova-preenchida.png",
+          "titulo": "Nova ocorrência preenchida",
+          "legenda": "Tipos marcados, data e relato antes de salvar."
+        },
+        {
+          "arquivo": "ocorrencias/04-nova-anexar.png",
+          "titulo": "Anexar prova",
+          "legenda": "Foto, vídeo, áudio, galeria ou PDF: tudo vai para o cofre."
+        },
+        {
+          "arquivo": "ocorrencias/05-camera.png",
+          "titulo": "Câmera",
+          "legenda": "Câmera do app para fotografar uma prova direto no cofre (imagem de câmera simulada)."
+        },
+        {
+          "arquivo": "ocorrencias/06-audio.png",
+          "titulo": "Gravar áudio",
+          "legenda": "Gravação de áudio para guardar como prova."
+        },
+        {
+          "arquivo": "ocorrencias/07-todas.png",
+          "titulo": "Todos os registros",
+          "legenda": "A lista completa, da mais recente para a mais antiga, com filtro por data."
+        },
+        {
+          "arquivo": "ocorrencias/08-detalhe.png",
+          "titulo": "Resumo da ocorrência",
+          "legenda": "Detalhes de um registro com a prova anexada."
+        },
+        {
+          "arquivo": "ocorrencias/09-evidencia.png",
+          "titulo": "Prova verificada",
+          "legenda": "A prova é aberta e conferida para mostrar que não foi alterada (imagem ilustrativa)."
+        }
+      ]
+    },
+    {
+      "id": "rede",
+      "titulo": "Rede de apoio",
+      "descricao": "As guardiãs que recebem os pedidos de ajuda: convite, confirmação e cadastro.",
+      "telas": [
+        {
+          "arquivo": "rede/01-rede.png",
+          "titulo": "Rede de apoio",
+          "legenda": "As guardiãs dela: quem já confirmou o convite e quem ainda não."
+        },
+        {
+          "arquivo": "rede/02-guardia-adicionar.png",
+          "titulo": "Adicionar guardiã",
+          "legenda": "Nome, e-mail e telefone opcional. Ela recebe um convite."
+        },
+        {
+          "arquivo": "rede/03-guardia-cadastrada.png",
+          "titulo": "Guardiã cadastrada",
+          "legenda": "Os dados de uma guardiã que já confirmou o convite."
+        }
+      ]
+    },
+    {
+      "id": "mais",
+      "titulo": "Conta e conteúdo",
+      "descricao": "Dados da conta, direitos explicados em linguagem simples, segurança e o guia do app.",
+      "telas": [
+        {
+          "arquivo": "mais/02-conteudo.png",
+          "titulo": "Central de Conteúdo e Direitos",
+          "legenda": "Direitos e caminhos explicados em linguagem simples."
+        },
+        {
+          "arquivo": "mais/03-artigo.png",
+          "titulo": "Artigo: Lei Maria da Penha",
+          "legenda": "Um artigo da central explica a lei e os tipos de violência que ela reconhece."
+        },
+        {
+          "arquivo": "mais/04-conta.png",
+          "titulo": "Minha Conta",
+          "legenda": "Dados da conta, senha e aparência do app."
+        },
+        {
+          "arquivo": "mais/05-conta-com-foto.png",
+          "titulo": "Minha Conta com foto",
+          "legenda": "A foto de perfil (opcional) aparece na conta e no topo do app (imagem ilustrativa)."
+        },
+        {
+          "arquivo": "mais/07-senha.png",
+          "titulo": "Trocar senha",
+          "legenda": "Troca de senha com a senha atual e a nova."
+        },
+        {
+          "arquivo": "mais/08-guia.png",
+          "titulo": "Guia do app",
+          "legenda": "O guia pode ser refeito a qualquer momento."
+        }
+      ]
+    }
+  ],
+  "capa": [
+    "entrada/01-abertura-foto-1.png",
+    "entrada/03-abertura-foto-3.png",
+    "entrada/05-login.png",
+    "entrada/07-cadastro-1-dados-preenchidos.png",
+    "inicio/07-inicio.png",
+    "inicio/02-guia-2-sos.png",
+    "ocorrencias/01-ocorrencias.png",
+    "ocorrencias/02-nova-tipos.png",
+    "ocorrencias/09-evidencia.png",
+    "rede/01-rede.png",
+    "mais/02-conteudo.png",
+    "sos/02-alerta-enviado.png"
+  ],
+  "video": "video/sos.webm"
+}

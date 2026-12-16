@@ -1,3 +1,5 @@
+import { amparoApp, TAMANHOS_TELA } from './gerado/amparo-app'
+
 /**
  * Manifests das capturas (gerados pelo `npm run slices` em `public/images/projetos/<slug>/`),
  * lidos no build: o SiteViewer sabe largura/altura de cada fatia antes de carregar (sem CLS) e o
@@ -24,8 +26,28 @@ for (const m of Object.values(arquivos)) if (m.tipo === 'site') porSlug.set(m.sl
 
 export const manifestSite = (slug: string) => porSlug.get(slug)
 
-export type Tela = { arquivo: string; largura: number; altura: number; legenda: string }
-export type Fluxo = { id: string; nome: string; telas: Tela[] }
+/**
+ * Tela de app. Antigas (Figma, `npm run slices`): `arquivo` + `.avif/.webp` (780w) e `-390.webp`.
+ * Novas (capturas do app, `npm run telas`, rodada 34): `tamanhos` diz as larguras geradas
+ * (`arquivo` + `-450.webp` / `-900.webp`) e `inteira` é a tela inteira (só no lightbox).
+ */
+export type Tela = {
+  arquivo: string
+  largura: number
+  altura: number
+  legenda: string
+  titulo?: string
+  tamanhos?: readonly number[]
+  inteira?: { arquivo: string; largura: number; altura: number }
+}
+export type Fluxo = { id: string; nome: string; descricao?: string; telas: Tela[] }
+export type VideoApp = {
+  webm: string
+  mp4: string
+  poster: string
+  largura: number
+  altura: number
+}
 export type ManifestApp = {
   slug: string
   tipo: 'app'
@@ -33,11 +55,24 @@ export type ManifestApp = {
   larguraTela: number
   densidade: number
   fluxos: Fluxo[]
+  video?: VideoApp
 }
 
 const apps = new Map<string, ManifestApp>()
 for (const m of Object.values(arquivos) as unknown as (ManifestSite | ManifestApp)[])
   if (m.tipo === 'app') apps.set(m.slug, m)
+
+/** Amparo app (rodada 34): módulo gerado pelo `npm run telas`, fora do public. */
+const comTamanhos = <T extends object>(t: T) => ({ ...t, tamanhos: TAMANHOS_TELA })
+apps.set('amparo-app', {
+  slug: 'amparo-app',
+  tipo: 'app',
+  formatos: ['webp'],
+  larguraTela: amparoApp.telaBase.largura,
+  densidade: 2,
+  fluxos: amparoApp.fluxos.map((f) => ({ ...f, telas: f.telas.map(comTamanhos) })),
+  video: amparoApp.video,
+})
 
 export const manifestApp = (slug: string) => apps.get(slug)
 
@@ -46,15 +81,6 @@ export const manifestApp = (slug: string) => apps.get(slug)
  * etapa é a legenda da própria tela (vem do Figma, nada inventado).
  */
 const JORNADAS: Record<string, string[]> = {
-  'amparo-app': [
-    'telas/acesso-01',
-    'telas/acesso-05',
-    'telas/cadastro-01',
-    'telas/cadastro-06',
-    'telas/home-01',
-    'telas/rede-de-apoio-01',
-    'telas/modo-disfarce-01',
-  ],
   'lava-jato-carlinhos': [
     'telas/acesso-01',
     'telas/acesso-02',
@@ -66,9 +92,11 @@ const JORNADAS: Record<string, string[]> = {
   ],
 }
 
-export type Etapa = Tela & { fluxo: string }
+export type Etapa = Tela & { fluxo: string; texto?: string }
 
 export function jornada(m: ManifestApp): Etapa[] {
+  // Amparo app: a jornada vem do manifest das capturas (título + texto de cada etapa).
+  if (m.slug === 'amparo-app') return amparoApp.jornada.map(comTamanhos)
   const todas = new Map(
     m.fluxos.flatMap((f) => f.telas.map((t) => [t.arquivo, { ...t, fluxo: f.nome }])),
   )

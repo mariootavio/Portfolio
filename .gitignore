@@ -25,3 +25,17 @@ Thumbs.db
 
 # Análise do kit (não vai para o repositório, ver LEIA-ME)
 00-ANALISE.md
+
+# Capturas do Amparo app (rodada 34): ferramentas e relatório locais da captura (citam o Modo
+# Disfarce, que não vai para lugar nenhum) e telas descartadas
+# (histórico do SOS com o botão por cima do menu; telas que citam o Modo Disfarce).
+assets/projetos/amparo-app/amparo-telas/logs/
+assets/projetos/amparo-app/amparo-telas/recursos/
+assets/projetos/amparo-app/amparo-telas/*.mjs
+assets/projetos/amparo-app/amparo-telas/*.md
+assets/projetos/amparo-app/amparo-telas/package*.json
+assets/projetos/amparo-app/amparo-telas/registro.json
+assets/projetos/amparo-app/amparo-telas/sos/05-historico-sos.png
+assets/projetos/amparo-app/amparo-telas/mais/01-mais.png
+assets/projetos/amparo-app/amparo-telas/mais/01-mais-inteira.png
+assets/projetos/amparo-app/amparo-telas/mais/06-seguranca.png

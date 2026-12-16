@@ -12,7 +12,8 @@
  *   capa.{avif,webp}                   1800×1200, recorte do topo
  *   roda.{avif,webp} / roda-300.*      3:4 (600×800 e 300×400), recorte do topo
  *
- * Apps (config APPS abaixo, exportados do Figma em 2x):
+ * Apps (config APPS abaixo, exportados do Figma em 2x; o Amparo app tem pipeline próprio desde a
+ * rodada 34: `npm run telas`, scripts/telas-app.mjs):
  *   telas/<fluxo>-NN.{avif,webp}       390 de largura em 2x (780px)
  *   roda.{avif,webp} / roda-300.*      tela inicial dentro de um celular simples
  *
@@ -22,6 +23,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import sharp from 'sharp'
+import { celular } from './lib/celular.mjs'
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
 const SRC = join(ROOT, 'assets', 'projetos')
@@ -38,69 +40,11 @@ const BASE = 1440
 const FATIA = 2000
 const LARGURAS = [1440, 1920]
 
-/** Cor de fundo da roda dos apps (--color-preto do DESIGN). */
-const PRETO = '#0a0b0d'
-
 /**
  * Apps: telas exportadas em 2x. `indice` recorta uma tela de um frame com
  * várias telas lado a lado (402px de largura, 32px de espaço → passo 434).
  */
 const APPS = {
-  'amparo-app': {
-    passo: 434 * 2,
-    largura: 402 * 2,
-    inicial: { fonte: 'abertura.png', indice: 0 },
-    fluxos: [
-      {
-        id: 'acesso',
-        nome: 'Acesso',
-        telas: [
-          { fonte: 'abertura.png', indice: 0, legenda: 'Abertura · Você não está sozinha' },
-          { fonte: 'abertura.png', indice: 1, legenda: 'Abertura · Guarde o que importa' },
-          { fonte: 'abertura.png', indice: 2, legenda: 'Abertura · Uma rede com você' },
-          { fonte: 'abertura.png', indice: 3, legenda: 'Abertura · Sua história, suas escolhas' },
-          { fonte: 'login.png', indice: 0, legenda: 'Login' },
-          { fonte: 'login.png', indice: 2, legenda: 'Login · erro de validação' },
-        ],
-      },
-      {
-        id: 'cadastro',
-        nome: 'Cadastro',
-        telas: [
-          // Os frames "Cadastro Telefone" e "Cadastro Pessoais" estão com os nomes trocados
-          // no Figma: a ordem segue a etapa mostrada na própria tela.
-          { fonte: 'cadastro-telefone.png', indice: 0, legenda: 'Etapa 1 · Dados pessoais' },
-          { fonte: 'cadastro-pessoais.png', indice: 0, legenda: 'Etapa 2 · CPF' },
-          { fonte: 'cadastro-email.png', indice: 0, legenda: 'Etapa 3 · E-mail' },
-          { fonte: 'cadastro-senha.png', indice: 0, legenda: 'Etapa 4 · Senha' },
-          {
-            fonte: 'cadastro-senha.png',
-            indice: 2,
-            legenda: 'Etapa 4 · Senha fora dos requisitos',
-          },
-          { fonte: 'permissoes.png', indice: 0, legenda: 'Etapa 5 · Permissão de localização' },
-          { fonte: 'permissoes.png', indice: 1, legenda: 'Etapa 6 · Notificações e câmera' },
-        ],
-      },
-      {
-        id: 'home',
-        nome: 'Home',
-        telas: [{ fonte: 'home.png', indice: 0, legenda: 'Home · botão SOS' }],
-      },
-      {
-        id: 'rede-de-apoio',
-        nome: 'Rede de apoio',
-        telas: [{ fonte: 'rede-apoio.png', indice: 0, legenda: 'Etapa 8 · Cadastro das guardiãs' }],
-      },
-      {
-        id: 'modo-disfarce',
-        nome: 'Modo disfarce',
-        telas: [
-          { fonte: 'modo-disfarce.png', indice: 0, legenda: 'Etapa 7 · Ativar o modo disfarce' },
-        ],
-      },
-    ],
-  },
   'lava-jato-carlinhos': {
     inicial: { fonte: 'tela-inicial.png' },
     fluxos: [
@@ -253,41 +197,6 @@ async function tela(slug, cfg, { fonte, indice }) {
     .toBuffer()
 }
 
-/** Celular simples: moldura escura, cantos arredondados, tela recortada. */
-async function celular(telaBuf, w, h) {
-  const escala = w / 600
-  const meta = await sharp(telaBuf).metadata()
-  const telaH = Math.round(700 * escala)
-  const telaW = Math.round((telaH * meta.width) / meta.height)
-  const borda = Math.round(12 * escala)
-  const corpoW = telaW + borda * 2
-  const corpoH = telaH + borda * 2
-  const raioCorpo = Math.round(52 * escala)
-  const raioTela = Math.round(40 * escala)
-  const x = Math.round((w - corpoW) / 2)
-  const y = Math.round((h - corpoH) / 2)
-
-  const mascara = Buffer.from(
-    `<svg width="${telaW}" height="${telaH}"><rect width="${telaW}" height="${telaH}" rx="${raioTela}" fill="#fff"/></svg>`,
-  )
-  const telaRecortada = await sharp(telaBuf)
-    .resize(telaW, telaH, { fit: 'cover', position: 'top' })
-    .composite([{ input: mascara, blend: 'dest-in' }])
-    .png()
-    .toBuffer()
-
-  const corpo = Buffer.from(
-    `<svg width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
-      <rect x="${x}" y="${y}" width="${corpoW}" height="${corpoH}" rx="${raioCorpo}" fill="#16181c" stroke="#2c2f36" stroke-width="${Math.max(1, Math.round(2 * escala))}"/>
-    </svg>`,
-  )
-
-  return sharp({ create: { width: w, height: h, channels: 3, background: PRETO } }).composite([
-    { input: corpo, left: 0, top: 0 },
-    { input: telaRecortada, left: x + borda, top: y + borda },
-  ])
-}
-
 async function app(slug, cfg) {
   const destino = join(OUT, slug)
   const pastaTelas = join(destino, 'telas')
@@ -375,6 +284,10 @@ const slugs = (await readdir(SRC, { withFileTypes: true }))
 for (const slug of slugs) {
   const t0 = Date.now()
   let manifest
+  if (slug === 'amparo-app') {
+    console.log('· amparo-app: telas pelo npm run telas (scripts/telas-app.mjs)')
+    continue
+  }
   if (APPS[slug]) manifest = await app(slug, APPS[slug])
   else if (existsSync(join(SRC, slug, 'original', 'home.png'))) manifest = await site(slug)
   else {

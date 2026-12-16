@@ -115,7 +115,8 @@ for (const slug of (await readdir(BASE)).sort()) {
   const telas = path.join(dir, 'telas')
   if (existsSync(telas)) {
     for (const f of await readdir(telas)) {
-      if (!f.endsWith('.webp') || f.endsWith('-390.webp')) continue
+      // As telas novas (`npm run telas`, rodada 34) já vêm em -450/-900.
+      if (!f.endsWith('.webp') || /-(390|450|900)\.webp$/.test(f)) continue
       await gerar(path.join(telas, f.replace('.webp', '-390.webp')), (arq) =>
         sharp(path.join(telas, f)).resize(390).webp({ quality: 78 }).toFile(arq),
       )

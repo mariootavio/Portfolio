@@ -8,6 +8,7 @@ import { animarCards } from '~/components/projeto/animarCards'
 import { CardProjeto } from '~/components/projeto/CardProjeto'
 import { SiteViewer } from '~/components/projeto/SiteViewer'
 import { TelaExplodida } from '~/components/projeto/TelaExplodida'
+import { VideoPrototipo } from '~/components/projeto/VideoPrototipo'
 import { Button } from '~/components/ui/Button'
 import { IconeWhatsApp } from '~/components/ui/IconeWhatsApp'
 import { SectionLabel } from '~/components/ui/SectionLabel'
@@ -149,6 +150,14 @@ export default function Projeto({ params }: Route.ComponentProps) {
               <h3 className="label text-texto-2">{r.app.telas}</h3>
               <div className="mt-8">
                 <FlowGallery slug={p.slug} fluxos={app.fluxos} />
+              </div>
+            </div>
+          )}
+          {app?.video && (
+            <div id="video" className="mt-24 scroll-mt-[150px]">
+              <h3 className="label text-texto-2">{r.app.video}</h3>
+              <div className="mt-8">
+                <VideoPrototipo video={app.video} rotulo={`${r.app.video} · ${p.nome}`} />
               </div>
             </div>
           )}
