@@ -49,6 +49,8 @@ export type Projeto = {
   bento?: Bento
   /** Capa dos apps na /projetos (rodada 32): 12 telas reais e diferentes do mosaico 3D (4 × 3). */
   capaMosaico?: string[]
+  /** Fundo da capa dos apps (rodada 36): a cor principal, tirada do header das telas. */
+  corCapa?: string
   /** 1 linha, também é a meta description do case e a descrição do card (rodada 28). */
   resumo: string
   visaoGeral?: string
@@ -124,6 +126,8 @@ const lista: Projeto[] = [
     slug: 'amparo-app',
     // Rodada 34: as 12 telas de `manifest.capa` das capturas do app (`npm run telas`), em 900w.
     capaMosaico: amparoApp.capa.map((id) => `telas/${id}-900`),
+    // Ameixa do header das telas (degradê #64354E → #834362; este é o meio, o tom mais presente).
+    corCapa: '#6E3A55',
     destaque: 1,
     nome: 'Amparo (app)',
     tipo: 'App',
@@ -399,6 +403,10 @@ const lista: Projeto[] = [
       'telas/historico-03',
       'telas/acesso-08',
     ],
+    // Amarelo do header das telas (home e histórico). Rodada 36: conferido contra a base
+    // preto-marrom do app (#100E0A) com o amarelo só na luz e na malha; o amarelo cheio dá mais
+    // contraste com as telas escuras.
+    corCapa: '#EFB61C',
     nome: 'Lava Jato Carlinhos',
     tipo: 'App',
     categoria: 'Serviços automotivos',

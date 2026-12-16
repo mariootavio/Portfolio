@@ -1126,22 +1126,30 @@ html[data-boot] header [data-logo] {
 /* Hero da /projetos: único lugar com textura, o campo de pontos estático (7%) que some até o fim
    do hero. Nada de pontos atrás dos cards. */
 /* Rodada 33: a máscara do campo de pontos é uma elipse centrada no título (hero centralizado). */
+/* Hero da /projetos (rodada 36): o campo (CampoPontos) some no pé do hero para emendar com a
+   grade; um brilho azul único a 8% atrás do título. */
 .projetos-campo {
-  opacity: 0.07;
-  background-image: radial-gradient(circle, #fff 0.75px, transparent 1.05px);
-  background-size: 13px 13px;
-  -webkit-mask-image: radial-gradient(ellipse 60% 75% at 50% 50%, #000 30%, transparent 100%);
-  mask-image: radial-gradient(ellipse 60% 75% at 50% 50%, #000 30%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
 }
-/* Big numbers da /projetos (rodada 33): display condensado, branco, sem "+". */
+.projetos-brilho {
+  left: 50%;
+  top: clamp(150px, 16vw, 260px);
+  width: min(1100px, 120vw);
+  height: 640px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgb(43 89 255 / 0.08), transparent);
+}
+/* Big numbers da /projetos (rodada 33; rodada 36 com menos destaque): display condensado, 600,
+   branco a 90%, sem "+". */
 .numero-projetos {
   font-family: var(--font-display);
-  font-size: clamp(72px, 9vw, 140px);
-  line-height: 0.85;
-  font-weight: 800;
+  font-size: clamp(40px, 4.2vw, 64px);
+  line-height: 0.9;
+  font-weight: 600;
   font-stretch: 62%;
   font-variant-numeric: tabular-nums;
-  color: var(--color-branco);
+  color: rgb(255 255 255 / 0.9);
 }
 
 .sem-barra {

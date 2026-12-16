@@ -3,6 +3,7 @@ import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from
 import { useSearchParams } from 'react-router'
 import { abrirCard, animarCards, fecharCard } from '~/components/projeto/animarCards'
 import { CardProjeto } from '~/components/projeto/CardProjeto'
+import { CampoPontos } from '~/components/ui/CampoPontos'
 import { SectionLabel } from '~/components/ui/SectionLabel'
 import { paginaProjetos as t, seoTextos, sobre } from '~/content/copy'
 import { projetos } from '~/content/projetos'
@@ -68,9 +69,12 @@ const NUMEROS = [
 
 /**
  * Página `/projetos` (rodada 28; rodada 33: hero centralizado, big numbers, filtros no fluxo).
- * Fundo preto liso: a única textura é o campo de pontos estático do hero, com a máscara centrada no
- * título. Hero centralizado com a pílula "Portfólio", o H1 (letras sobem com SplitText) e o
- * subtítulo. Big numbers calculados (contam de 0 uma vez ao entrar; o valor final está no HTML).
+ * Rodada 36: o fundo do hero (título, subtítulo e big numbers) é o `CampoPontos`: campo de pontos
+ * azuis que reage ao cursor e os símbolos de navegador e celular, num canvas só; um brilho azul a 8%
+ * atrás do título; o campo some no pé do hero, antes dos filtros e da grade.
+ * Hero centralizado com a pílula "Portfólio", o H1 (letras sobem com SplitText) e o
+ * subtítulo. Big numbers calculados, menores (rodada 36: até 64px, numa linha de até 880px); contam
+ * de 0 uma vez ao entrar (0,9s); o valor final está no HTML.
  * Filtros em pílulas (`aria-pressed`) centralizados, com o tipo na URL (`?tipo=apps`,
  * `history.replaceState`); o HTML pré-renderizado é "Todos", com os 13 cards. Troca de filtro com
  * GSAP Flip. Fim: o CTA azul com a mensagem da página.
@@ -165,17 +169,17 @@ export default function Projetos() {
             n,
             {
               v: Number(el.dataset.conta),
-              duration: 1.2,
+              duration: 0.9,
               ease: 'power2.out',
               snap: { v: 1 },
               onUpdate: () => {
                 el.textContent = String(n.v)
               },
             },
-            i * 0.12,
+            i * 0.1,
           )
         })
-        tn.from(rotulos, { y: 12, opacity: 0, duration: 0.8, ease: 'power2.out', stagger: 0.12 }, 0)
+        tn.from(rotulos, { y: 8, opacity: 0, duration: 0.6, ease: 'power2.out', stagger: 0.1 }, 0)
         return () => {
           split.revert()
           valores.forEach((el) => (el.textContent = el.dataset.conta!))
@@ -198,9 +202,13 @@ export default function Projetos() {
         data-tema="escuro"
         className="relative overflow-clip bg-fundo text-texto"
       >
-        {/* Hero: o campo de pontos (estático, 7%) fica só aqui e some até o fim dele. */}
+        {/* Hero (rodada 36): campo de pontos + símbolos num canvas, brilho atrás do título. */}
         <div className="relative">
-          <div aria-hidden className="projetos-campo pointer-events-none absolute inset-0" />
+          <CampoPontos
+            titulo={titulo}
+            className="projetos-campo pointer-events-none absolute inset-0 block size-full"
+          />
+          <div aria-hidden className="projetos-brilho pointer-events-none absolute" />
           <div className="relative container-site pt-36 text-center md:pt-44">
             <SectionLabel rotulo={t.rotulo} />
             <h1 ref={titulo} className="mt-4 display-xl lg:mt-6">
@@ -212,27 +220,27 @@ export default function Projetos() {
             <p data-hero-sub className="mx-auto mt-8 lead max-w-160! text-balance text-nevoa">
               {t.intro}
             </p>
+            {/* Big numbers (rodada 33; rodada 36 menores): sem linhas nem bordas, numa linha de
+                até 880px; 2×2 abaixo de 768px. 48px acima e 64px abaixo (40/48 no mobile). */}
+            <dl
+              ref={numeros}
+              className="mx-auto grid max-w-[880px] grid-cols-2 gap-x-6 gap-y-8 pt-10 pb-12 md:grid-cols-4 md:pt-12 md:pb-16"
+            >
+              {NUMEROS.map((n) => (
+                <div key={n.rotulo} className="flex flex-col-reverse items-center">
+                  <dt data-conta-rotulo className="mt-1.5 text-sm text-nevoa">
+                    {n.rotulo}
+                  </dt>
+                  <dd data-conta={n.valor} className="numero-projetos">
+                    {n.valor}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
 
         <div className="container-site pb-[clamp(72px,8vw,128px)]">
-          {/* Big numbers (rodada 33): sem linhas nem bordas; 2×2 abaixo de 768px. */}
-          <dl
-            ref={numeros}
-            className="grid grid-cols-2 gap-x-6 gap-y-12 py-16 text-center md:grid-cols-4 md:py-24"
-          >
-            {NUMEROS.map((n) => (
-              <div key={n.rotulo} className="flex flex-col-reverse items-center">
-                <dt data-conta-rotulo className="mt-3 text-base text-nevoa">
-                  {n.rotulo}
-                </dt>
-                <dd data-conta={n.valor} className="numero-projetos">
-                  {n.valor}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
           <div
             // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
             role="group"

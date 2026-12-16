@@ -13,9 +13,10 @@ import { CAPA_H, CAPA_W, CELULAS, caixaCelula } from './capaTamanho'
  *   pelo script em `assets/projetos/<slug>/bento/<A–E>.webp`). Sem moldura, blur ou sombra.
  *   Espelhado na horizontal nos cards de posição par.
  * - Apps: mosaico de 12 celulares (4 colunas × 3, `capaMosaico`) deitado em perspectiva 3D e
- *   ampliado até sangrar pelos 4 lados; colunas pares 12% mais altas. Fundo com a cor do próprio
- *   app (rodada 33): a tela principal (`capaTelas[0]`) cobrindo o quadro, blur 40px, preto a 45%
- *   e grão a 4%.
+ *   ampliado até sangrar pelos 4 lados; colunas pares 12% mais altas. Rodada 36: fundo de
+ *   "estúdio" na cor da marca (`corCapa`, tirada do header das telas; antes, a tela desfocada):
+ *   luz radial 18% mais clara no canto superior esquerdo, vinheta 35% mais escura, malha de pontos
+ *   brancos a 7% e grão a 4%. Uma cor só; os celulares pousam com sombra no tom da vinheta.
  */
 
 const RUIDO: CSSProperties = {
@@ -27,24 +28,49 @@ const RUIDO: CSSProperties = {
   pointerEvents: 'none',
 }
 
-/** Fundo desfocado: a tela cobre o quadro, com sobra para o blur não clarear as bordas. */
-function Fundo({ src }: { src: string }) {
+/** Mistura um hex com branco (`t` > 0) ou preto (`t` < 0): variações de luz da mesma cor. */
+function tom(hex: string, t: number) {
+  const n = parseInt(hex.slice(1), 16)
+  const alvo = t > 0 ? 255 : 0
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (alvo - v) * Math.abs(t)))
+  return `rgb(${c.join(' ')}`
+}
+
+/** Centro da luz (canto superior esquerdo, atrás do mosaico). */
+const LUZ = '18% 14%'
+/** Malha: no card (~640px de largura) o quadro de 1280 aparece pela metade, então 26px aqui são
+ *  os 13px da grade de pontos do site. */
+const MALHA = 26
+
+/** Fundo de estúdio (rodada 36), todo na cor da marca. */
+function Estudio({ cor }: { cor: string }) {
   return (
     <>
-      <img
-        src={`${src}.webp`}
-        alt=""
+      <span style={{ position: 'absolute', inset: 0, background: cor }} />
+      <span
         style={{
           position: 'absolute',
-          top: -120,
-          left: -120,
-          width: CAPA_W + 240,
-          height: CAPA_H + 240,
-          objectFit: 'cover',
-          filter: 'blur(40px)',
+          inset: 0,
+          background: `radial-gradient(circle at ${LUZ}, ${tom(cor, 0.18)}) 0%, transparent 62%)`,
         }}
       />
-      <span style={{ position: 'absolute', inset: 0, background: 'rgb(0 0 0 / 0.45)' }} />
+      <span
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: `radial-gradient(ellipse 75% 75% at 50% 50%, transparent 45%, ${tom(cor, -0.35)}) 100%)`,
+        }}
+      />
+      <span
+        style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage:
+            'radial-gradient(circle, rgb(255 255 255 / 0.07) 1.5px, transparent 2.1px)',
+          backgroundSize: `${MALHA}px ${MALHA}px`,
+          maskImage: `radial-gradient(circle at ${LUZ}, #000 0%, rgb(0 0 0 / 0.35) 75%)`,
+        }}
+      />
       <span style={RUIDO} />
     </>
   )
@@ -63,7 +89,7 @@ function Celular({ src }: { src: string }) {
         border: '7px solid #0b0c0e',
         borderRadius: 32,
         background: '#0b0c0e',
-        boxShadow: '0 0 0 1px rgb(255 255 255 / 0.08), 0 30px 60px rgb(0 0 0 / 0.45)',
+        boxShadow: '0 0 0 1px rgb(255 255 255 / 0.08), 0 40px 80px var(--sombra-capa)',
       }}
     >
       <img
@@ -195,11 +221,15 @@ export function CapaComposta({
         height: CAPA_H,
         overflow: 'hidden',
         background: '#0b0c0e',
+        // Sombra dos celulares no tom da vinheta a 60% (não preto puro).
+        ['--sombra-capa' as string]: p.corCapa
+          ? `${tom(p.corCapa, -0.35)} / 0.6)`
+          : 'rgb(0 0 0 / 0.45)',
       }}
     >
       {p.tipo === 'App' ? (
         <>
-          {p.capaTelas && <Fundo src={p.capaTelas[0]} />}
+          {p.corCapa && <Estudio cor={p.corCapa} />}
           <CapaApp telas={p.capaMosaico ?? []} />
         </>
       ) : (
