@@ -70,8 +70,8 @@ const NUMEROS = [
 /**
  * Página `/projetos` (rodada 28; rodada 33: hero centralizado, big numbers, filtros no fluxo).
  * Rodada 36: o fundo do hero (título, subtítulo e big numbers) é o `CampoPontos`: campo de pontos
- * azuis que reage ao cursor e os símbolos de navegador e celular, num canvas só; um brilho azul a 8%
- * atrás do título; o campo some no pé do hero, antes dos filtros e da grade.
+ * azuis que reage ao cursor (rodada 37: sem os símbolos das laterais, pontos a 24%); um brilho azul
+ * a 8% atrás do título; o campo some no pé do hero, antes dos filtros e da grade.
  * Hero centralizado com a pílula "Portfólio", o H1 (letras sobem com SplitText) e o
  * subtítulo. Big numbers calculados, menores (rodada 36: até 64px, numa linha de até 880px); contam
  * de 0 uma vez ao entrar (0,9s); o valor final está no HTML.
@@ -202,12 +202,9 @@ export default function Projetos() {
         data-tema="escuro"
         className="relative overflow-clip bg-fundo text-texto"
       >
-        {/* Hero (rodada 36): campo de pontos + símbolos num canvas, brilho atrás do título. */}
+        {/* Hero (rodada 36/37): campo de pontos num canvas, brilho atrás do título. */}
         <div className="relative">
-          <CampoPontos
-            titulo={titulo}
-            className="projetos-campo pointer-events-none absolute inset-0 block size-full"
-          />
+          <CampoPontos className="projetos-campo pointer-events-none absolute inset-0 block size-full" />
           <div aria-hidden className="projetos-brilho pointer-events-none absolute" />
           <div className="relative container-site pt-36 text-center md:pt-44">
             <SectionLabel rotulo={t.rotulo} />

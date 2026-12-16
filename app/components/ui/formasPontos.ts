@@ -5,8 +5,6 @@
  * navegador (barra com 3 pontos e blocos de conteúdo) e, desde a rodada 12, wireframe de tela com
  * seleção pontilhada, 4 alças e cursor de seta (UX/UI; antes era a caneta de vetor). O banner
  * azul do CTA final usa as mesmas 0 (`</>`) e 8 (tela com cursor) de "O que eu faço" (rodada 23).
- * 9 (rodada 36, hero da /projetos): celular em pé (x 31–69, y 8–92) com ilha e blocos de tela; o
- * hero usa também a 7 (navegador).
  * Separado do componente para o fast refresh (arquivo de componente só exporta componentes).
  */
 const LADO = 400 // canvas de rascunho das formas
@@ -173,18 +171,6 @@ function desenharForma(g: CanvasRenderingContext2D, i: number) {
     seta()
     g.fill()
     g.stroke()
-  } else if (i === 9) {
-    // Celular: moldura arredondada, ilha no topo, cabeçalho, 2 linhas, um cartão e a barra de baixo.
-    g.lineWidth = 4.5 * u
-    g.beginPath()
-    g.roundRect(31 * u, 8 * u, 38 * u, 84 * u, 8 * u)
-    g.stroke()
-    g.fillRect(44 * u, 13 * u, 12 * u, 3.5 * u)
-    g.fillRect(37 * u, 22 * u, 26 * u, 10 * u)
-    g.fillRect(37 * u, 39 * u, 26 * u, 3.5 * u)
-    g.fillRect(37 * u, 46.5 * u, 17 * u, 3.5 * u)
-    g.fillRect(37 * u, 56 * u, 26 * u, 16 * u)
-    g.fillRect(43 * u, 81 * u, 14 * u, 3.5 * u)
   } else if (i === 6) {
     // Balão de fala com duas linhas de texto.
     g.lineWidth = 7 * u
