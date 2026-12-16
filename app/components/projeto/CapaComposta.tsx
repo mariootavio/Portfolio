@@ -2,18 +2,16 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { cardProjeto } from '~/content/copy'
 import { capaMao, type CenaApp, type Projeto, type TelaCapa } from '~/content/projetos'
 import { CAPA_H, CAPA_W, CELULAS, caixaCelula } from './capaTamanho'
-import { CapaAppViva } from './CapaAppViva'
 import {
-  CARTAO_GAP,
   CARTAO_H,
   CARTAO_RAIO,
-  TIRA_H,
-  TIRA_PAD,
+  FILEIRAS,
+  GIRO_FILEIRAS,
   cartaoW,
+  inicioFileira,
   passo,
-  tiraW,
 } from './capaFileiras'
-import { CAIXA_MAO, PROPORCAO_TELA, comSobra, matrix3d } from './maoCapa'
+import { CAIXA_MAO, CENTRO_TELA, PROPORCAO_TELA, comSobra, matrix3d } from './maoCapa'
 
 /**
  * CapaComposta (rodada 32): a capa do card da /projetos, montada em HTML/CSS num quadro de
@@ -24,20 +22,12 @@ import { CAIXA_MAO, PROPORCAO_TELA, comSobra, matrix3d } from './maoCapa'
  *   do gap são o único desenho), 5 células com trechos reais (`bento` em `projetos.ts`, recortados
  *   pelo script em `assets/projetos/<slug>/bento/<A–E>.webp`). Sem moldura, blur ou sombra.
  *   Espelhado na horizontal nos cards de posição par.
- * - Apps (rodada 42; antes, os celulares 3D em "faixa"/"destaque", o celular único, os cartões
- *   ligados por linhas, a vitrine em leque e o mosaico 3D), dados em `cena` no `projetos.ts`:
- *   - fundo em gradiente linear a 135° na família da marca, luz radial do tom mais claro atrás
- *     do celular, linhas diagonais finas (1px, branco a 5%, a cada 14px, 30°) com máscara radial
- *     e grão a 3%;
- *   - o nome do app gigante atrás da mão, centrado na vertical, 110% da largura (cortado nas
- *     laterais), branco a 12% ou preto a 10%, na fonte da marca;
- *   - a mão segurando o celular (`capaMao`, uma foto só para os 2 apps), com o centro da tela no
- *     centro do quadro e o aparelho com ~82% da altura, saindo pela borda de baixo. A tela real
- *     fica POR BAIXO da foto, levada aos 4 cantos da tela verde por homografia (`matrix3d`) com
- *     2px de sobra; o verde da foto foi recortado por `npm run mao` (borda gradual e despill), e
- *     a ilha, a borda e os cantos arredondados continuam sendo os da foto. Reflexo de vidro branco
- *     a 6% na diagonal; sombra da mão no tom escuro, deslocada para baixo à direita.
- *   O quadro só fica pronto (`data-pronto`) depois que a tela carregou e foi posicionada.
+ * - Apps (rodada 44; fileiras paradas desde a 44, mão nítida e tela de abertura desde a 43, a mão
+ *   desde a 42; antes, os celulares 3D, os cartões ligados por linhas, a vitrine em leque e o
+ *   mosaico 3D), dados em `cena` no `projetos.ts`: ver `CapaApp` abaixo. A tela real fica POR
+ *   BAIXO da foto da mão (`capaMao`, verde recortado por `npm run mao`), levada aos 4 cantos da
+ *   tela verde por homografia (`matrix3d`) com 2px de sobra; a ilha, a borda e os cantos são os
+ *   da foto. O quadro só fica pronto (`data-pronto`) depois que a tela carregou e foi posicionada.
  */
 
 const RUIDO: CSSProperties = {
@@ -139,30 +129,67 @@ function Tela({ tela, aoPronto }: { tela: TelaCapa; aoPronto: () => void }) {
   )
 }
 
-/** Quadro de 1280×960 das camadas fotografadas (fundo e mão). */
-const QUADRO: CSSProperties = {
-  position: 'relative',
-  width: CAPA_W,
-  height: CAPA_H,
-  overflow: 'hidden',
+const CHEIO: CSSProperties = { position: 'absolute', inset: 0 }
+
+/** Uma fileira de telas reais, parada, no deslocamento dela (`capaFileiras.ts`). */
+function Fileira({ cena, i }: { cena: CenaApp; i: number }) {
+  const { centro, escala } = FILEIRAS[i]
+  const telas = cena.fileiras[i]
+  const x0 = inicioFileira(i, cena.proporcaoFileiras, telas.length)
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: centro - CARTAO_H / 2,
+        width: CAPA_W,
+        height: CARTAO_H,
+        scale: escala,
+        transformOrigin: '50% 50%',
+      }}
+    >
+      {telas.map((t, k) => (
+        <img
+          key={t}
+          src={`${t}.webp`}
+          alt=""
+          style={{
+            position: 'absolute',
+            left: x0 + k * passo(cena.proporcaoFileiras),
+            top: 0,
+            width: cartaoW(cena.proporcaoFileiras),
+            height: CARTAO_H,
+            maxWidth: 'none',
+            objectFit: 'cover',
+            objectPosition: 'top',
+            borderRadius: CARTAO_RAIO,
+            boxShadow: '0 10px 22px rgb(0 0 0 / 0.28)',
+          }}
+        />
+      ))}
+    </div>
+  )
 }
 
-/** Camada 1 da capa viva: gradiente da marca, linhas diagonais, grão e o nome gigante. */
-export function CamadaFundo({ cena }: { cena: CenaApp }) {
+/**
+ * Capa dos apps (rodadas 42 a 44). Camadas, de trás para a frente: gradiente da marca, linhas e
+ * grão → nome gigante → 3 fileiras paradas de telas reais (giradas −8°, a 88%) → vinheta radial
+ * atrás do celular → sombra da mão (só atrás dela), tela de abertura em perspectiva e a mão (100%
+ * nítida e opaca; o corte da manga fica abaixo do quadro).
+ */
+function CapaApp({ cena }: { cena: CenaApp }) {
+  const [pronto, setPronto] = useState(false)
+  const escuro = cena.gradiente[cena.gradiente.length - 1]
+  const [cx, cy] = CENTRO_TELA
   return (
-    <div style={QUADRO}>
+    <div data-aguarda="" data-pronto={pronto || undefined} style={CHEIO}>
       {cena.fonte === 'quicksand' && <style>{QUICKSAND}</style>}
       <span
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: `linear-gradient(135deg, ${cena.gradiente.join(', ')})`,
-        }}
+        style={{ ...CHEIO, background: `linear-gradient(135deg, ${cena.gradiente.join(', ')})` }}
       />
       <span
         style={{
-          position: 'absolute',
-          inset: 0,
+          ...CHEIO,
           backgroundImage:
             'repeating-linear-gradient(120deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 14px)',
           maskImage: 'radial-gradient(ellipse 60% 60% at 50% 50%, #000 0%, transparent 100%)',
@@ -170,7 +197,7 @@ export function CamadaFundo({ cena }: { cena: CenaApp }) {
       />
       <span style={{ ...RUIDO, opacity: 0.03 }} />
       {/* Nome gigante: 110% da largura, centrado na vertical. */}
-      <svg width={CAPA_W} height={CAPA_H} style={{ position: 'absolute', inset: 0 }} aria-hidden>
+      <svg width={CAPA_W} height={CAPA_H} style={CHEIO} aria-hidden>
         <text
           x={CAPA_W / 2}
           y={CAPA_H / 2}
@@ -184,54 +211,19 @@ export function CamadaFundo({ cena }: { cena: CenaApp }) {
           {cena.nome}
         </text>
       </svg>
-    </div>
-  )
-}
-
-/** Camada 2: a tira de uma fileira (as telas lado a lado, fundo transparente). */
-export function CamadaFileira({ cena, i }: { cena: CenaApp; i: number }) {
-  const telas = cena.fileiras[i]
-  const w = cartaoW(cena.proporcaoFileiras)
-  return (
-    <div
-      style={{
-        position: 'relative',
-        width: tiraW(cena.proporcaoFileiras, telas.length),
-        height: TIRA_H,
-      }}
-    >
-      {telas.map((t, k) => (
-        <img
-          key={t}
-          src={`${t}.webp`}
-          alt=""
-          style={{
-            position: 'absolute',
-            left: k * passo(cena.proporcaoFileiras) + CARTAO_GAP / 2,
-            top: TIRA_PAD,
-            width: w,
-            height: CARTAO_H,
-            objectFit: 'cover',
-            objectPosition: 'top',
-            borderRadius: CARTAO_RAIO,
-            boxShadow: '0 10px 22px rgb(0 0 0 / 0.28)',
-          }}
-        />
-      ))}
-    </div>
-  )
-}
-
-/**
- * Camada 4: a sombra da mão (só atrás dela), a tela de abertura em perspectiva, a mão (100%
- * nítida e opaca; o corte da manga fica abaixo do quadro) e o selo. Fundo transparente.
- */
-export function CamadaMao({ projeto: p }: { projeto: Projeto }) {
-  const cena = p.cena!
-  const [pronto, setPronto] = useState(false)
-  const escuro = cena.gradiente[cena.gradiente.length - 1]
-  return (
-    <div data-aguarda="" data-pronto={pronto || undefined} style={QUADRO}>
+      {/* Fileiras: o grupo gira −8° em torno do centro do quadro. */}
+      <div style={{ ...CHEIO, rotate: `${GIRO_FILEIRAS}deg`, opacity: 0.88 }}>
+        {FILEIRAS.map((_, i) => (
+          <Fileira key={i} cena={cena} i={i} />
+        ))}
+      </div>
+      {/* Vinheta: escurece só o miolo atrás do celular. */}
+      <span
+        style={{
+          ...CHEIO,
+          background: `radial-gradient(ellipse 30% 44% at ${cx}px ${cy}px, rgb(0 0 0 / 0.4), transparent)`,
+        }}
+      />
       {/* Sombra: a silhueta da foto no tom escuro, para baixo à direita (por trás da mão). */}
       <span
         style={{
@@ -244,8 +236,7 @@ export function CamadaMao({ projeto: p }: { projeto: Projeto }) {
       >
         <span
           style={{
-            position: 'absolute',
-            inset: 0,
+            ...CHEIO,
             background: tom(escuro, -0.35),
             maskImage: `url('${capaMao.original}')`,
             maskSize: '100% 100%',
@@ -258,7 +249,6 @@ export function CamadaMao({ projeto: p }: { projeto: Projeto }) {
         alt=""
         style={{ position: 'absolute', ...CAIXA_MAO, maxWidth: 'none' }}
       />
-      {p.status === 'em-desenvolvimento' && <Selo />}
     </div>
   )
 }
@@ -326,11 +316,11 @@ export function CapaComposta({
       }}
     >
       {p.tipo === 'App' ? (
-        p.cena && <CapaAppViva projeto={p} parado />
+        p.cena && <CapaApp cena={p.cena} />
       ) : (
         <CapaSite slug={p.slug} espelhar={espelhar} />
       )}
-      {p.tipo !== 'App' && p.status === 'em-desenvolvimento' && <Selo />}
+      {p.status === 'em-desenvolvimento' && <Selo />}
     </div>
   )
 }

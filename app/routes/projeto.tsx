@@ -5,7 +5,6 @@ import { AnchorTabs, type Aba } from '~/components/projeto/AnchorTabs'
 import { FlowGallery } from '~/components/projeto/FlowGallery'
 import { PhoneJourney } from '~/components/projeto/PhoneJourney'
 import { animarCards } from '~/components/projeto/animarCards'
-import { CapaAppViva } from '~/components/projeto/CapaAppViva'
 import { CardProjeto } from '~/components/projeto/CardProjeto'
 import { SiteViewer } from '~/components/projeto/SiteViewer'
 import { VideoPrototipo } from '~/components/projeto/VideoPrototipo'
@@ -268,14 +267,17 @@ export default function Projeto({ params }: Route.ComponentProps) {
           )}
         </div>
 
-        {p.cena && (
-          <div className="relative mt-14 aspect-4/3 w-full max-w-[960px] overflow-hidden rounded-media">
-            <CapaAppViva
-              projeto={p}
-              prioridade
-              rotulo={cardProjeto.altCapa(p.nome, ROTULO_TIPO[p.tipo], true)}
-            />
-          </div>
+        {p.tipo === 'App' && (
+          <img
+            src={`/projetos/${p.slug}/capa-card-640.webp`}
+            srcSet={`/projetos/${p.slug}/capa-card-640.webp 640w, /projetos/${p.slug}/capa-card.webp 1280w`}
+            sizes="(min-width: 1024px) 960px, 100vw"
+            width={1280}
+            height={960}
+            alt={cardProjeto.altCapa(p.nome, ROTULO_TIPO[p.tipo], true)}
+            decoding="async"
+            className="mt-14 block aspect-4/3 w-full max-w-[960px] rounded-media object-cover"
+          />
         )}
       </ThemeSection>
 

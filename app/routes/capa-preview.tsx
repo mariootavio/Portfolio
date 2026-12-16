@@ -1,10 +1,5 @@
 import { useParams, useSearchParams } from 'react-router'
-import {
-  CamadaFileira,
-  CamadaFundo,
-  CamadaMao,
-  CapaComposta,
-} from '~/components/projeto/CapaComposta'
+import { CapaComposta } from '~/components/projeto/CapaComposta'
 import { CAPA_H, CAPA_W } from '~/components/projeto/capaTamanho'
 import { CAIXA_MAO, CANTOS_QUADRO } from '~/components/projeto/maoCapa'
 import { paginaProjetos } from '~/content/copy'
@@ -18,8 +13,6 @@ import { seo } from '~/lib/seo'
  * `?og=1`: o quadro 1200×630 do og:image (nome e tipo à esquerda, a capa à direita). `projetos`
  * no lugar do slug: o og da /projetos (título e 3 capas). `mao`: conferência dos 4 cantos da tela
  * verde que o `npm run mao` achou (rodada 42): a foto original com os cantos e o quadrilátero.
- * `?camada=fundo|fileira&i=<n>|mao` (rodada 43, só apps): as camadas da capa viva, fileira e mão
- * com fundo transparente (o script fotografa com `omitBackground`).
  */
 export const meta = () => seo({ title: 'Capa (prévia)', noindex: true })
 
@@ -95,22 +88,6 @@ export default function CapaPreview() {
 
   const p = getProjeto(slug)
   if (!p) return <p>Projeto não encontrado</p>
-
-  const camada = params.get('camada')
-  if (camada && p.cena) {
-    const i = Number(params.get('i') ?? 0)
-    return (
-      <div
-        data-capa-pronta
-        className="fixed top-0 left-0 z-[2147483647]"
-        style={{ background: camada === 'fundo' ? undefined : 'transparent' }}
-      >
-        {camada === 'fundo' && <CamadaFundo cena={p.cena} />}
-        {camada === 'fileira' && <CamadaFileira cena={p.cena} i={i} />}
-        {camada === 'mao' && <CamadaMao projeto={p} />}
-      </div>
-    )
-  }
 
   if (og) {
     return (

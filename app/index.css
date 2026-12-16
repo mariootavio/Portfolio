@@ -1060,8 +1060,7 @@ html[data-boot] header [data-logo] {
   border: 1px solid rgb(255 255 255 / 0.06);
   background: #0e1014;
 }
-.card-capa > img,
-.card-capa > .capa-viva {
+.card-capa img {
   display: block;
   width: 100%;
   height: 100%;
@@ -1090,8 +1089,7 @@ html[data-boot] header [data-logo] {
   pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .card-link:hover .card-capa > img,
-  .card-link:hover .card-capa > .capa-viva {
+  .card-link:hover .card-capa img {
     transform: scale(1.04);
   }
   .card-link:hover .card-capa-pilula {
@@ -1104,13 +1102,11 @@ html[data-boot] header [data-logo] {
   transform: translate(-50%, -50%);
 }
 @media (prefers-reduced-motion: reduce) {
-  .card-capa > img,
-  .card-capa > .capa-viva,
+  .card-capa img,
   .card-capa-pilula {
     transition: none;
   }
-  .card-link .card-capa > img,
-  .card-link .card-capa > .capa-viva {
+  .card-link .card-capa img {
     transform: none !important;
   }
 }
