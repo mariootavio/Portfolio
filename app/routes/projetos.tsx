@@ -1,10 +1,10 @@
 import clsx from 'clsx'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useSearchParams } from 'react-router'
 import { abrirCard, animarCards, fecharCard } from '~/components/projeto/animarCards'
 import { CardProjeto } from '~/components/projeto/CardProjeto'
 import { SectionLabel } from '~/components/ui/SectionLabel'
-import { paginaProjetos as t, seoTextos } from '~/content/copy'
+import { paginaProjetos as t, seoTextos, sobre } from '~/content/copy'
 import { projetos } from '~/content/projetos'
 import { contarPorCategoria, ROTULO_CATEGORIA, type Categoria } from '~/content/stack'
 import { MSG, SITE_URL } from '~/lib/config'
@@ -56,22 +56,29 @@ const PARAM: Record<Categoria, string | null> = {
 const semInscricao = () => () => {}
 const daUrl = (v: string | null): Categoria =>
   (Object.keys(PARAM) as Categoria[]).find((c) => PARAM[c] === v) ?? 'Todos'
-/** Header fixo: 16px do topo + 64px de barra; a linha de filtros cola logo abaixo. */
-const TOPO_FILTROS = 84
+/** Anos em tecnologia: o mesmo número do Sobre (COPY.md). */
+const ANOS = sobre.numeros.find((n) => n.rotulo === 'anos em tecnologia')!.valor
+/** Big numbers (rodada 33): calculados de `projetos.ts`, menos os anos. */
+const NUMEROS = [
+  { valor: projetos.length, rotulo: t.numeros.total },
+  { valor: CONTAGEM.Institucional + CONTAGEM['Landing page'], rotulo: t.numeros.sites },
+  { valor: CONTAGEM.App, rotulo: t.numeros.apps },
+  { valor: ANOS, rotulo: t.numeros.anos },
+]
 
 /**
- * Página `/projetos` (rodada 28). Fundo preto liso: a única textura é o campo de pontos estático do
- * hero, que some até o fim dele. Hero com a pílula "Portfólio", o H1 com a contagem em sobrescrito
- * (letras sobem com SplitText; os números entram com ScrambleText) e o subtítulo. Filtros em
- * pílulas (`aria-pressed`), colados abaixo do header ao rolar, com o tipo na URL (`?tipo=apps`,
+ * Página `/projetos` (rodada 28; rodada 33: hero centralizado, big numbers, filtros no fluxo).
+ * Fundo preto liso: a única textura é o campo de pontos estático do hero, com a máscara centrada no
+ * título. Hero centralizado com a pílula "Portfólio", o H1 (letras sobem com SplitText) e o
+ * subtítulo. Big numbers calculados (contam de 0 uma vez ao entrar; o valor final está no HTML).
+ * Filtros em pílulas (`aria-pressed`) centralizados, com o tipo na URL (`?tipo=apps`,
  * `history.replaceState`); o HTML pré-renderizado é "Todos", com os 13 cards. Troca de filtro com
- * GSAP Flip. Mesma grade e card da home. Fim: o CTA azul com a mensagem da página.
+ * GSAP Flip. Fim: o CTA azul com a mensagem da página.
  */
 export default function Projetos() {
   const raiz = useRef<HTMLElement>(null)
   const titulo = useRef<HTMLHeadingElement>(null)
-  const sentinela = useRef<HTMLDivElement>(null)
-  const filtros = useRef<HTMLDivElement>(null)
+  const numeros = useRef<HTMLDListElement>(null)
   const [params] = useSearchParams()
   const hidratado = useSyncExternalStore(
     semInscricao,
@@ -134,43 +141,45 @@ export default function Projetos() {
     })
   }, [filtro])
 
-  // Linha de filtros: o fundo só aparece quando ela está colada abaixo do header.
-  useEffect(() => {
-    const s = sentinela.current
-    const f = filtros.current
-    if (!s || !f) return
-    const io = new IntersectionObserver(
-      ([e]) =>
-        f.toggleAttribute(
-          'data-colado',
-          !e.isIntersecting && e.boundingClientRect.top < TOPO_FILTROS,
-        ),
-      { rootMargin: `-${TOPO_FILTROS}px 0px 0px 0px` },
-    )
-    io.observe(s)
-    return () => io.disconnect()
-  }, [])
-
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const h1 = titulo.current!
         const palavra = h1.querySelector<HTMLElement>('[data-palavra]')!
-        const numero = h1.querySelector<HTMLElement>('[data-numero]')!
         const split = SplitText.create(palavra, { type: 'chars', mask: 'chars', aria: 'none' })
         const tl = gsap.timeline({ delay: 0.15 })
         tl.from(split.chars, { yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.03 })
-        tl.from(
-          numero,
-          {
-            duration: 0.9,
-            scrambleText: { text: numero.textContent ?? '', chars: '0123456789', speed: 0.6 },
-          },
-          0.25,
-        )
         tl.from('[data-hero-sub]', { opacity: 0, y: 16, duration: 0.8, ease: 'expo.out' }, 0.35)
-        return () => split.revert()
+
+        // Big numbers: uma vez ao entrar, cada um conta de 0 ao valor (inteiro) e o rótulo sobe
+        // 12px. O valor final já está no HTML; com movimento reduzido este bloco não roda.
+        const dl = numeros.current!
+        const valores = gsap.utils.toArray<HTMLElement>('[data-conta]', dl)
+        const rotulos = gsap.utils.toArray<HTMLElement>('[data-conta-rotulo]', dl)
+        valores.forEach((el) => (el.textContent = '0'))
+        const tn = gsap.timeline({ scrollTrigger: { trigger: dl, start: 'top 85%', once: true } })
+        valores.forEach((el, i) => {
+          const n = { v: 0 }
+          tn.to(
+            n,
+            {
+              v: Number(el.dataset.conta),
+              duration: 1.2,
+              ease: 'power2.out',
+              snap: { v: 1 },
+              onUpdate: () => {
+                el.textContent = String(n.v)
+              },
+            },
+            i * 0.12,
+          )
+        })
+        tn.from(rotulos, { y: 12, opacity: 0, duration: 0.8, ease: 'power2.out', stagger: 0.12 }, 0)
+        return () => {
+          split.revert()
+          valores.forEach((el) => (el.textContent = el.dataset.conta!))
+        }
       })
       const desfazer = animarCards(raiz.current!)
       return () => {
@@ -192,62 +201,69 @@ export default function Projetos() {
         {/* Hero: o campo de pontos (estático, 7%) fica só aqui e some até o fim dele. */}
         <div className="relative">
           <div aria-hidden className="projetos-campo pointer-events-none absolute inset-0" />
-          <div className="relative container-site pt-36 pb-14 md:pt-44 md:pb-20">
+          <div className="relative container-site pt-36 text-center md:pt-44">
             <SectionLabel rotulo={t.rotulo} />
             <h1 ref={titulo} className="mt-4 display-xl lg:mt-6">
               <span className="sr-only">{t.h1}</span>
               <span aria-hidden data-palavra>
                 {t.h1}
               </span>
-              <sup className="ml-[0.06em] align-super text-[0.32em] leading-none tracking-normal text-azul-claro">
-                (<span data-numero>{projetos.length}</span>)
-              </sup>
             </h1>
-            <p data-hero-sub className="mt-8 lead text-nevoa">
+            <p data-hero-sub className="mx-auto mt-8 lead max-w-160! text-balance text-nevoa">
               {t.intro}
             </p>
           </div>
         </div>
 
         <div className="container-site pb-[clamp(72px,8vw,128px)]">
-          <div ref={sentinela} aria-hidden className="h-px" />
-          <div
-            ref={filtros}
-            className="filtros-projetos sticky z-20 -mx-(--gutter) px-(--gutter) py-3"
-            style={{ top: TOPO_FILTROS, ['--topo-filtros' as string]: `${TOPO_FILTROS}px` }}
+          {/* Big numbers (rodada 33): sem linhas nem bordas; 2×2 abaixo de 768px. */}
+          <dl
+            ref={numeros}
+            className="grid grid-cols-2 gap-x-6 gap-y-12 py-16 text-center md:grid-cols-4 md:py-24"
           >
-            <div
-              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-              role="group"
-              aria-label={t.filtros}
-              className="sem-barra -mx-(--gutter) flex snap-x snap-mandatory scroll-px-(--gutter) gap-2 overflow-x-auto px-(--gutter) md:mx-0 md:overflow-visible md:px-0"
-            >
-              {CATEGORIAS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  aria-pressed={filtro === c}
-                  onClick={() => filtrar(c)}
+            {NUMEROS.map((n) => (
+              <div key={n.rotulo} className="flex flex-col-reverse items-center">
+                <dt data-conta-rotulo className="mt-3 text-base text-nevoa">
+                  {n.rotulo}
+                </dt>
+                <dd data-conta={n.valor} className="numero-projetos">
+                  {n.valor}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <div
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+            role="group"
+            aria-label={t.filtros}
+            className="flex flex-wrap justify-center gap-2"
+          >
+            {CATEGORIAS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={filtro === c}
+                onClick={() => filtrar(c)}
+                className={clsx(
+                  'relative inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-[0.9375rem] font-medium whitespace-nowrap transition-colors duration-300 after:absolute after:inset-x-0 after:-inset-y-0.5 after:content-[""]',
+                  filtro === c
+                    ? 'border-branco bg-branco text-preto'
+                    : 'border-branco/10 text-branco hover:border-branco/30',
+                )}
+              >
+                {ROTULO_CATEGORIA[c]}
+                <span
                   className={clsx(
-                    'relative inline-flex h-10 shrink-0 cursor-pointer snap-start items-center gap-2 rounded-full border px-4 text-[0.9375rem] font-medium whitespace-nowrap transition-colors duration-300 after:absolute after:inset-x-0 after:-inset-y-0.5 after:content-[""]',
-                    filtro === c
-                      ? 'border-branco bg-branco text-preto'
-                      : 'border-branco/10 text-branco hover:border-branco/30',
+                    'text-xs tabular-nums',
+                    filtro === c ? 'text-chumbo' : 'text-nevoa',
                   )}
+                  aria-label={`, ${CONTAGEM[c]}`}
                 >
-                  {ROTULO_CATEGORIA[c]}
-                  <span
-                    className={clsx(
-                      'text-xs tabular-nums',
-                      filtro === c ? 'text-chumbo' : 'text-nevoa',
-                    )}
-                    aria-label={`, ${CONTAGEM[c]}`}
-                  >
-                    {CONTAGEM[c]}
-                  </span>
-                </button>
-              ))}
-            </div>
+                  {CONTAGEM[c]}
+                </span>
+              </button>
+            ))}
           </div>
           <p className="sr-only" aria-live="polite">
             {anuncio}

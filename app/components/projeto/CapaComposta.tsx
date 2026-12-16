@@ -13,8 +13,42 @@ import { CAPA_H, CAPA_W, CELULAS, caixaCelula } from './capaTamanho'
  *   pelo script em `assets/projetos/<slug>/bento/<A–E>.webp`). Sem moldura, blur ou sombra.
  *   Espelhado na horizontal nos cards de posição par.
  * - Apps: mosaico de 12 celulares (4 colunas × 3, `capaMosaico`) deitado em perspectiva 3D e
- *   ampliado até sangrar pelos 4 lados; colunas pares 12% mais altas.
+ *   ampliado até sangrar pelos 4 lados; colunas pares 12% mais altas. Fundo com a cor do próprio
+ *   app (rodada 33): a tela principal (`capaTelas[0]`) cobrindo o quadro, blur 40px, preto a 45%
+ *   e grão a 4%.
  */
+
+const RUIDO: CSSProperties = {
+  position: 'absolute',
+  inset: 0,
+  opacity: 0.04,
+  backgroundImage: "url('/images/ruido.png')",
+  backgroundSize: '128px 128px',
+  pointerEvents: 'none',
+}
+
+/** Fundo desfocado: a tela cobre o quadro, com sobra para o blur não clarear as bordas. */
+function Fundo({ src }: { src: string }) {
+  return (
+    <>
+      <img
+        src={`${src}.webp`}
+        alt=""
+        style={{
+          position: 'absolute',
+          top: -120,
+          left: -120,
+          width: CAPA_W + 240,
+          height: CAPA_H + 240,
+          objectFit: 'cover',
+          filter: 'blur(40px)',
+        }}
+      />
+      <span style={{ position: 'absolute', inset: 0, background: 'rgb(0 0 0 / 0.45)' }} />
+      <span style={RUIDO} />
+    </>
+  )
+}
 
 /** Celular com moldura CSS (raio 32, borda 7px #0B0C0E, ilha) e sombra suave. */
 function Celular({ src }: { src: string }) {
@@ -164,7 +198,10 @@ export function CapaComposta({
       }}
     >
       {p.tipo === 'App' ? (
-        <CapaApp telas={p.capaMosaico ?? []} />
+        <>
+          {p.capaTelas && <Fundo src={p.capaTelas[0]} />}
+          <CapaApp telas={p.capaMosaico ?? []} />
+        </>
       ) : (
         <CapaSite slug={p.slug} espelhar={espelhar} />
       )}

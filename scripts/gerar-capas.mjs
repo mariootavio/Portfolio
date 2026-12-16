@@ -22,7 +22,13 @@ import { createServer } from 'vite'
 
 const RAIZ = path.resolve(import.meta.dirname, '..')
 const PORTA = 4392
-const so = process.argv.slice(2) // opcional: só estes slugs
+// Opcional: só estes slugs (`npm run capas -- amparo-app lava-jato-carlinhos`, ou
+// `-- --only amparo-app,lava-jato-carlinhos`); `projetos` refaz o og da /projetos.
+const so = process.argv
+  .slice(2)
+  .filter((a) => a !== '--only')
+  .flatMap((a) => a.split(','))
+  .filter(Boolean)
 
 execSync('node scripts/preparar-capas.mjs', { cwd: RAIZ, stdio: 'inherit' })
 
@@ -132,7 +138,7 @@ async function foto(url, w, h) {
 
 try {
   // Aquecimento: na 1ª visita o Vite otimiza as dependências e recarrega a página.
-  await foto(`${base}/capa-preview/${alvos[0].slug}`, 1280, 960).catch(() => {})
+  await foto(`${base}/capa-preview/${(alvos[0] ?? projetos[0]).slug}`, 1280, 960).catch(() => {})
   for (const p of alvos) {
     const pasta = path.join(RAIZ, `public/projetos/${p.slug}`)
     await mkdir(pasta, { recursive: true })
@@ -147,7 +153,7 @@ try {
     await writeFile(path.join(RAIZ, `public/og/${p.slug}.png`), og)
     console.log(`capas: ${p.slug}`)
   }
-  if (!so.length) {
+  if (!so.length || so.includes('projetos')) {
     await writeFile(
       path.join(RAIZ, 'public/og/projetos.png'),
       await foto(`${base}/capa-preview/projetos`, 1200, 630),

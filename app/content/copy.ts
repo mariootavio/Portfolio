@@ -397,6 +397,13 @@ export const paginaProjetos = {
   /** Rodada 28. */
   intro: 'Sites, landing pages e apps em que atuei no design, no código ou nos dois.',
   filtros: 'Filtrar projetos por tipo',
+  /** Rodada 33: rótulos dos big numbers (os valores são calculados de `projetos.ts`; os anos vêm de `sobre.numeros`). */
+  numeros: {
+    total: 'Projetos',
+    sites: 'Sites e landing pages',
+    apps: 'Apps',
+    anos: 'Anos em tecnologia',
+  },
   vazio: 'Nenhum projeto nessa categoria ainda.',
 } as const
 

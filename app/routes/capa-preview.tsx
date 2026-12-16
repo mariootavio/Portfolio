@@ -35,7 +35,6 @@ export default function CapaPreview() {
           </p>
           <p className="mt-5 font-display text-[150px] leading-[0.85] font-extrabold uppercase [font-stretch:62%]">
             {paginaProjetos.h1}
-            <sup className="ml-2 align-super text-[48px] text-azul-claro">({projetos.length})</sup>
           </p>
           <p className="mt-6 max-w-[16em] text-[26px] leading-snug text-nevoa">
             {paginaProjetos.intro}
