@@ -42,7 +42,7 @@ export function CardProjeto({
   const resto = p.stack.length - tags.length
   const descricao = useId()
   const grande = variante === 'grande'
-  const base = `/projetos/${p.slug}/capa-card`
+  const base = p.capaProjetos!
 
   return (
     <article data-card-projeto className={clsx('card-apresentacao', className)}>

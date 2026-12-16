@@ -93,6 +93,14 @@ export type Projeto = {
   bento?: Bento
   /** Capa dos apps (rodada 42): a mão segurando o celular com a tela real, no fundo do app. */
   cena?: CenaApp
+  /**
+   * Capa do card da home (rodada 46), sem extensão. Sites: a captura do hero (`hero-600/1200`,
+   * avif e webp, a mesma de antes da rodada 41); apps: a capa da /projetos (mão com o celular).
+   * Preenchida pelo `completar()`; não misturar com `capaProjetos`.
+   */
+  capaHome?: { tipo: 'hero' | 'app'; base: string }
+  /** Capa do card da /projetos, do topo dos cases dos apps e do og (bento nos sites, mão nos apps): `capa-card`. Preenchida pelo `completar()`. */
+  capaProjetos?: string
   /** 1 linha, também é a meta description do case e a descrição do card (rodada 28). */
   resumo: string
   visaoGeral?: string
@@ -502,6 +510,12 @@ const completar = (p: Projeto): Projeto & { cor: string } => {
               : undefined,
           }),
     capaTelas: p.capaTelas?.map((t) => `${pasta}/${t}`) as Projeto['capaTelas'],
+    capaProjetos: p.capaProjetos ?? `/projetos/${p.slug}/capa-card`,
+    capaHome:
+      p.capaHome ??
+      (p.tipo === 'App'
+        ? { tipo: 'app', base: `/projetos/${p.slug}/capa-card` }
+        : { tipo: 'hero', base: `${pasta}/hero` }),
     cena: p.cena && {
       ...p.cena,
       tela: comPasta(p.cena.tela),

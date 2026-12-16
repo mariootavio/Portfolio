@@ -269,8 +269,8 @@ export default function Projeto({ params }: Route.ComponentProps) {
 
         {p.tipo === 'App' && (
           <img
-            src={`/projetos/${p.slug}/capa-card-640.webp`}
-            srcSet={`/projetos/${p.slug}/capa-card-640.webp 640w, /projetos/${p.slug}/capa-card.webp 1280w`}
+            src={`${p.capaProjetos}-640.webp`}
+            srcSet={`${p.capaProjetos}-640.webp 640w, ${p.capaProjetos}.webp 1280w`}
             sizes="(min-width: 1024px) 960px, 100vw"
             width={1280}
             height={960}

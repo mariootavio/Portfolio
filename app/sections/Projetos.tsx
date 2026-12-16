@@ -19,10 +19,12 @@ const LINHAS = Array.from({ length: Math.ceil(destaques.length / POR_LINHA) }, (
  * estático no topo e cabeçalho centralizado no container. Os 6 destaques de `projetos.ts` numa
  * faixa de borda a borda da tela (fora do container), em linhas de 3, gap de 8px, raio 16.
  * Estrutura e movimento inspirados em valkeer.com (nada copiado):
- * - Card (rodada 41): a capa da /projetos (`capa-card.webp`, 4:3: bento nos sites, celulares 3D
- *   nos apps) ocupando o card inteiro, com o raio dele, em "cover" centrado; sem a moldura de
- *   navegador (que, em volta do bento, virava moldura dentro de moldura). srcset 640w/1280w, lazy
- *   menos no 1º card. Antes: a captura numa moldura de navegador e a TelaExplodida nos apps.
+ * - Card (rodada 46, `capaHome` no `projetos.ts`): fundo #14161A e a moldura de navegador simples
+ *   (3 pontos) igual para todos, ocupando o card inteiro. Sites: a captura do hero (`hero-600/1200`,
+ *   avif e webp, `object-top`), como antes da rodada 41; o bento fica só na /projetos e nos og.
+ *   Apps: a capa da /projetos (mão com o celular e telas reais no fundo), ancorada no pé para a
+ *   manga sair pela borda de baixo. Lazy menos no 1º card. (Rodadas 41–45: a `capa-card.webp` em
+ *   todos, sem moldura; antes da 41, a TelaExplodida nos apps.)
  *   Rodada 17: em repouso, só a captura. No ativo (hover/foco), nome, tipo e até 3 tags entram
  *   alinhados à esquerda sobre o pé da captura, com um fade curto (#14161A → transparente, ~30%):
  *   fade + subida de 12px, 0.4s. No mobile ficam sempre visíveis. Sem resumo nem botão. O card
@@ -183,7 +185,8 @@ export function Projetos({ virada }: { virada?: boolean }) {
 }
 
 function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
-  const capa = `/projetos/${p.slug}/capa-card`
+  const capa = p.capaHome!
+  const carregar = indice === 0 ? 'eager' : 'lazy'
   // Rodada 17: informações só no ativo (hover/foco; sempre no mobile). Nome, tipo e até 3 tags,
   // alinhados à esquerda sobre o pé da captura, com um fade curto (#14161A → transparente) que
   // entra junto. Sem resumo nem botão.
@@ -220,25 +223,53 @@ function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
       className="card-projeto flex w-full min-w-0 flex-col overflow-clip rounded-2xl bg-[#14161A] outline-offset-2 focus-visible:outline-2 focus-visible:outline-azul"
       style={{ '--i': indice } as CSSProperties}
     >
-      {/* Capa 4:3 empilhado; no desktop, a altura da linha (a capa em "cover" centrado). */}
-      <span className="capa-pontos relative block aspect-4/3 overflow-clip bg-preto lg:aspect-auto lg:min-h-0 lg:flex-1">
-        <img
-          src={`${capa}-640.webp`}
-          srcSet={`${capa}-640.webp 640w, ${capa}.webp 1280w`}
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          alt=""
-          width={1280}
-          height={960}
-          loading={indice === 0 ? 'eager' : 'lazy'}
-          decoding="async"
-          className={clsx(
-            'card-captura absolute inset-0 size-full object-cover',
-            // Apps (rodada 45): ancorada no pé, para a manga sair pela borda de baixo também no
-            // card expandido (bem mais largo que 4:3). Sites: o centro do bento.
-            p.tipo === 'App' ? 'object-bottom' : 'object-center',
-          )}
-        />
-        {legenda}
+      {/* Moldura igual para todos (rodada 17; de volta na 46): borda escura com padding, barra de
+          navegador com 3 pontos e a área da capa (4:3 empilhado; no desktop, a altura da linha). */}
+      <span className="block aspect-4/3 p-3 pb-0 lg:aspect-auto lg:min-h-0 lg:flex-1">
+        <span className="capa-pontos flex size-full flex-col overflow-clip rounded-t-[10px] bg-[#1B1E24]">
+          <span aria-hidden className="flex h-7 shrink-0 items-center gap-1.5 px-3">
+            <span className="size-2 rounded-full bg-branco/20" />
+            <span className="size-2 rounded-full bg-branco/20" />
+            <span className="size-2 rounded-full bg-branco/20" />
+          </span>
+          <span className="relative block min-h-0 flex-1 overflow-clip bg-preto">
+            {capa.tipo === 'hero' ? (
+              <picture>
+                <source
+                  type="image/avif"
+                  srcSet={`${capa.base}-600.avif 600w, ${capa.base}-1200.avif 1200w`}
+                  sizes="(min-width: 1024px) 55vw, 100vw"
+                />
+                <img
+                  src={`${capa.base}-600.webp`}
+                  srcSet={`${capa.base}-600.webp 600w, ${capa.base}-1200.webp 1200w`}
+                  sizes="(min-width: 1024px) 55vw, 100vw"
+                  alt=""
+                  width={600}
+                  height={375}
+                  loading={carregar}
+                  decoding="async"
+                  className="card-captura absolute inset-0 size-full object-cover object-top"
+                />
+              </picture>
+            ) : (
+              // App (rodada 45): a capa da /projetos ancorada no pé (a manga sai pela borda de
+              // baixo também no card expandido, bem mais largo que 4:3).
+              <img
+                src={`${capa.base}-640.webp`}
+                srcSet={`${capa.base}-640.webp 640w, ${capa.base}.webp 1280w`}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                alt=""
+                width={1280}
+                height={960}
+                loading={carregar}
+                decoding="async"
+                className="card-captura absolute inset-0 size-full object-cover object-bottom"
+              />
+            )}
+            {legenda}
+          </span>
+        </span>
       </span>
     </Link>
   )
