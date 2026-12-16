@@ -26,28 +26,7 @@ export type TrechoBento = { pagina: string; y: number; h: number; x?: number }
 /** As 5 células do bento 12×12 (DESIGN §6.7.1): A hero, B impacto, C faixa alta, D e E seções. */
 export type Bento = Record<'A' | 'B' | 'C' | 'D' | 'E', TrechoBento>
 
-/**
- * Elemento real recortado de uma tela (cartões da capa dos apps): `x`, `y`, `w`, `h` em frações da
- * LARGURA da tela (também no eixo y); `raio` em CSS.
- */
-export type Recorte = { tela: string; x: number; y: number; w: number; h: number; raio: string }
-/** Cartão de vidro flutuante da capa dos apps (rodada 39). */
-export type CartaoFlutuante = {
-  recorte: Recorte
-  /** Canto superior esquerdo e largura, em frações do quadro de 1280×960. */
-  x: number
-  y: number
-  largura: number
-  /** Rotação (−3° a 3°). */
-  giro: number
-  /** Na frente do celular (senão, sai de trás dele). */
-  frente: boolean
-  /** Borda de onde sai a linha. */
-  saida: 'direita' | 'esquerda' | 'baixo' | 'cima'
-  /** Ponto da tela principal ligado ao cartão, em frações da largura da tela (y também). */
-  alvo: [number, number]
-}
-/** Capa dos apps na /projetos (rodada 39): fundo da marca, nome gigante, celular 3D e cartões. */
+/** Capa dos apps na /projetos (rodada 40): fundo da marca, nome gigante e celular 3D (three.js). */
 export type CenaApp = {
   /** Nome gigante ao fundo, como a marca escreve. */
   nome: string
@@ -61,12 +40,17 @@ export type CenaApp = {
   /** Luz atrás do celular e vinheta (padrão: o fundo 15% mais claro e 25% mais escuro). */
   luz?: string
   vinheta?: string
-  /** Moldura do celular (cor escura da marca). */
+  /** Metal das laterais do celular (cor escura da marca). */
   moldura: string
-  /** Tela principal e a proporção dela (largura ÷ altura). */
+  /** Luz de contorno pela direita, que acende a quina metálica (cor clara da marca). */
+  brilho: string
+  /** Tela real, sem extensão. */
   tela: string
-  proporcao: number
-  cartoes: CartaoFlutuante[]
+  /**
+   * Até onde a tela aparece, em fração da altura da imagem (padrão: inteira, em "cover" do topo).
+   * Serve para a tela não cortar um elemento ao meio.
+   */
+  ateY?: number
 }
 
 export type Projeto = {
@@ -89,7 +73,7 @@ export type Projeto = {
   capaTelas?: [string, string, string]
   /** Capa dos sites na /projetos (rodada 32): os 5 trechos reais do bento (`scripts/gerar-capas.mjs`). */
   bento?: Bento
-  /** Capa dos apps na /projetos (rodada 39): celular 3D com cartões reais ligados por linhas. */
+  /** Capa dos apps na /projetos (rodada 40): celular 3D em three.js sobre a cor do app. */
   cena?: CenaApp
   /** 1 linha, também é a meta description do case e a descrição do card (rodada 28). */
   resumo: string
@@ -156,9 +140,8 @@ const lista: Projeto[] = [
   },
   {
     slug: 'amparo-app',
-    // Rodada 39: capa nos tokens do app (vinho #954B6E, moldura ameixa #4B2A3F, Quicksand). Cada
-    // linha liga o cartão ao ponto do Início que leva a ele: SOS e "Quem foi avisada" → borda do
-    // botão SOS; guardiãs → Rede de apoio no menu; tipo da ocorrência → Ocorrências no menu.
+    // Rodada 40: capa nos tokens do app (vinho #954B6E, metal ameixa #4B2A3F, Quicksand); tela:
+    // o Início com o SOS.
     cena: {
       nome: 'amparo',
       fonte: 'quicksand',
@@ -168,64 +151,8 @@ const lista: Projeto[] = [
       luz: '#B36A8C',
       vinheta: '#4B2A3F',
       moldura: '#4B2A3F',
+      brilho: '#E7B3CB',
       tela: 'telas/inicio-07-900',
-      proporcao: 900 / 1951,
-      cartoes: [
-        {
-          recorte: { tela: 'telas/sos-02-900', x: 0.07, y: 0.55, w: 0.86, h: 0.3, raio: '12px' },
-          x: 0.12,
-          y: 0.1,
-          largura: 0.27,
-          giro: -3,
-          frente: false,
-          saida: 'baixo',
-          alvo: [0.37, 0.8],
-        },
-        {
-          recorte: {
-            tela: 'telas/inicio-07-900',
-            x: 0.28,
-            y: 0.705,
-            w: 0.44,
-            h: 0.44,
-            raio: '50%',
-          },
-          x: 0.63,
-          y: 0.17,
-          largura: 0.21,
-          giro: 3,
-          frente: true,
-          saida: 'esquerda',
-          alvo: [0.65, 0.9],
-        },
-        {
-          recorte: {
-            tela: 'telas/ocorrencias-02-900',
-            x: 0.07,
-            y: 0.56,
-            w: 0.86,
-            h: 0.74,
-            raio: '12px',
-          },
-          x: 0.05,
-          y: 0.42,
-          largura: 0.25,
-          giro: 2,
-          frente: true,
-          saida: 'direita',
-          alvo: [0.4, 2.03],
-        },
-        {
-          recorte: { tela: 'telas/rede-01-900', x: 0.07, y: 0.54, w: 0.86, h: 0.28, raio: '12px' },
-          x: 0.64,
-          y: 0.68,
-          largura: 0.27,
-          giro: -2,
-          frente: true,
-          saida: 'esquerda',
-          alvo: [0.59, 2.03],
-        },
-      ],
     },
     destaque: 1,
     nome: 'Amparo (app)',
@@ -493,9 +420,8 @@ const lista: Projeto[] = [
   },
   {
     slug: 'lava-jato-carlinhos',
-    // Rodada 39: capa nas cores do frame "Cores" do Figma (amarelo #EEB61B, moldura preto fosco).
-    // Linhas: serviço → o mesmo cartão na Home; resumo → o agendamento em Meus Agendamentos;
-    // histórico → o Histórico no menu.
+    // Rodada 40: capa nas cores do frame "Cores" do Figma (amarelo #EEB61B, metal preto). A Home
+    // aparece até antes do menu de baixo (que, inteiro, não cabe na proporção do celular).
     cena: {
       nome: 'LAVA JATO',
       fonte: 'display',
@@ -503,47 +429,9 @@ const lista: Projeto[] = [
       corNome: 'rgb(0 0 0 / 0.1)',
       fundo: '#EEB61B',
       moldura: '#141414',
+      brilho: '#FFE38A',
       tela: 'telas/home-02',
-      proporcao: 780 / 1864,
-      cartoes: [
-        {
-          recorte: { tela: 'telas/home-02', x: 0.08, y: 1.04, w: 0.84, h: 0.53, raio: '6%' },
-          x: 0.08,
-          y: 0.12,
-          largura: 0.28,
-          giro: -3,
-          frente: false,
-          saida: 'baixo',
-          alvo: [0.22, 1.15],
-        },
-        {
-          recorte: {
-            tela: 'telas/agendamento-03',
-            x: 0.035,
-            y: 1.39,
-            w: 0.93,
-            h: 0.49,
-            raio: '4%',
-          },
-          x: 0.62,
-          y: 0.2,
-          largura: 0.26,
-          giro: 3,
-          frente: true,
-          saida: 'esquerda',
-          alvo: [0.85, 0.75],
-        },
-        {
-          recorte: { tela: 'telas/historico-03', x: 0.06, y: 1.12, w: 0.88, h: 0.23, raio: '20px' },
-          x: 0.06,
-          y: 0.52,
-          largura: 0.27,
-          giro: 2,
-          frente: true,
-          saida: 'direita',
-          alvo: [0.58, 2.26],
-        },
-      ],
+      ateY: 1680 / 1864,
     },
     nome: 'Lava Jato Carlinhos',
     tipo: 'App',
@@ -576,14 +464,7 @@ const completar = (p: Projeto): Projeto & { cor: string } => {
               : undefined,
           }),
     capaTelas: p.capaTelas?.map((t) => `${pasta}/${t}`) as Projeto['capaTelas'],
-    cena: p.cena && {
-      ...p.cena,
-      tela: `${pasta}/${p.cena.tela}`,
-      cartoes: p.cena.cartoes.map((c) => ({
-        ...c,
-        recorte: { ...c.recorte, tela: `${pasta}/${c.recorte.tela}` },
-      })),
-    },
+    cena: p.cena && { ...p.cena, tela: `${pasta}/${p.cena.tela}` },
   }
 }
 

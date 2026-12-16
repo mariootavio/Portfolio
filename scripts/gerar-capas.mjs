@@ -6,7 +6,8 @@
  *    (`assets/projetos/<slug>/original/<pagina>.png`), em "cover" na proporção da célula e em 2x
  *    do tamanho dela: `assets/projetos/<slug>/bento/<A–E>.webp`.
  * 3. Abre o servidor de desenvolvimento com a rota interna `/capa-preview/:slug` (`CAPA_PREVIEW=1`)
- *    e fotografa cada capa (1280×960) com o Chrome instalado (playwright-core):
+ *    e fotografa cada capa (1280×960) com o Chrome instalado (playwright-core); nas dos apps, espera
+ *    o celular 3D (three.js, `Celular3D`) avisar que desenhou a tela (`data-3d-pronto`):
  *    `public/projetos/<slug>/capa-card.webp` (qualidade 82) e `capa-card-640.webp`.
  * 4. Do mesmo jeito, o og:image de cada case (`public/og/<slug>.png`) e o da /projetos.
  * O servidor de desenvolvimento é usado no lugar do `vite preview` porque a rota de prévia não
@@ -121,6 +122,14 @@ async function foto(url, w, h) {
   })
   await aba.goto(url, { waitUntil: 'networkidle' })
   await aba.waitForSelector('[data-capa-pronta]', { timeout: 60000 })
+  // Capas dos apps (rodada 40): espera o celular 3D desenhar a tela.
+  await aba.waitForFunction(
+    () => !document.querySelector('[data-3d]:not([data-3d-pronto])'),
+    null,
+    {
+      timeout: 60000,
+    },
+  )
   await aba.evaluate(async () => {
     const imgs = [...document.querySelectorAll('[data-capa-pronta] img')]
     await Promise.all(
