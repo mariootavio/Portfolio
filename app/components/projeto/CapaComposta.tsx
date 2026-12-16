@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { cardProjeto } from '~/content/copy'
-import type { CenaApp, Projeto } from '~/content/projetos'
-import { Celular3D } from './Celular3D'
+import type { CenaApp, Projeto, TelaCapa } from '~/content/projetos'
+import { CelularesDestaque, CelularesFaixa, type JanelaTela } from './Celular3D'
 import { CAPA_H, CAPA_W, CELULAS, caixaCelula } from './capaTamanho'
 
 /**
@@ -13,24 +13,16 @@ import { CAPA_H, CAPA_W, CELULAS, caixaCelula } from './capaTamanho'
  *   do gap são o único desenho), 5 células com trechos reais (`bento` em `projetos.ts`, recortados
  *   pelo script em `assets/projetos/<slug>/bento/<A–E>.webp`). Sem moldura, blur ou sombra.
  *   Espelhado na horizontal nos cards de posição par.
- * - Apps (rodada 40; antes, os cartões ligados por linhas, a vitrine em leque e o mosaico 3D),
- *   dados em `cena` no `projetos.ts`. Só fundo, nome e celular, nada por cima:
- *   - fundo na cor de destaque do app, com luz radial 15% mais clara atrás do celular, vinheta
- *     25% mais escura, linhas diagonais finas (1px, branco a 5%, a cada 14px, 30°) com máscara
- *     radial e grão a 3%. Uma cor só;
- *   - o nome do app gigante atrás do celular, centrado na vertical, 110% da largura (cortado nas
+ * - Apps (rodada 41; antes, o celular único da rodada 40, os cartões ligados por linhas, a vitrine
+ *   em leque e o mosaico 3D), dados em `cena` e formato em `capaApp` no `projetos.ts`:
+ *   - fundo em gradiente linear a 135° na família da marca (`gradiente`, com uma luz radial
+ *     opcional), linhas diagonais finas (1px, branco a 5%, a cada 14px, 30°) com máscara radial e
+ *     grão a 3%;
+ *   - o nome do app gigante atrás de tudo, centrado na vertical, 110% da largura (cortado nas
  *     laterais), branco a 12% ou preto a 10%, na fonte da marca;
- *   - o celular em three.js (`Celular3D`), num canvas transparente por cima do fundo.
- *   O quadro só fica pronto (`data-3d-pronto`) depois que o celular desenhou a tela.
+ *   - os celulares em three.js (`Celular3D`): "faixa" ou "destaque", em canvas transparentes.
+ *   O quadro só fica pronto (`data-3d-pronto`) depois que todos os canvas desenharam as telas.
  */
-
-/** Mistura um hex com branco (`t` > 0) ou preto (`t` < 0). */
-function tom(hex: string, t: number, alfa = 1) {
-  const n = parseInt(hex.slice(1), 16)
-  const alvo = t > 0 ? 255 : 0
-  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (alvo - v) * Math.abs(t)))
-  return `rgb(${c.join(' ')} / ${alfa})`
-}
 
 const RUIDO: CSSProperties = {
   position: 'absolute',
@@ -47,27 +39,49 @@ const FONTE_NOME: Record<CenaApp['fonte'], CSSProperties> = {
 }
 const QUICKSAND = `@font-face{font-family:'Quicksand Capa';font-weight:700;font-display:block;src:url('/assets/projetos/amparo-app/quicksand-700.woff2') format('woff2')}`
 
-function CapaApp({ cena }: { cena: CenaApp }) {
-  const [pronto, setPronto] = useState(false)
+const janela = (t: TelaCapa): JanelaTela =>
+  typeof t === 'string'
+    ? { url: `${t}.webp`, de: 0, ate: 1 }
+    : { url: `${t.tela}.webp`, de: t.de ?? 0, ate: t.ate ?? 1 }
+
+/** Canvas por formato: o quadro fica pronto quando todos avisarem (o "destaque" tem o fundo à parte). */
+const CANVAS_POR_FORMATO = { faixa: 1, destaque: 2 } as const
+
+/** Na "faixa", a principal entra na 2ª coluna da linha do meio. */
+const POSICAO_PRINCIPAL_FAIXA = 5
+
+function CapaApp({ cena, formato }: { cena: CenaApp; formato: 'faixa' | 'destaque' }) {
+  const [prontos, setProntos] = useState(0)
+  const aoPronto = () => setProntos((n) => n + 1)
+  const pronto = prontos >= CANVAS_POR_FORMATO[formato]
+  const comum = {
+    moldura: cena.moldura,
+    brilho: cena.brilho,
+    sombra: cena.gradiente[cena.gradiente.length - 1],
+    aoPronto,
+  }
+  const faixa = [...cena.telas]
+  faixa.splice(POSICAO_PRINCIPAL_FAIXA, 0, cena.principal)
   return (
     <div data-3d="" data-3d-pronto={pronto || undefined} style={{ position: 'absolute', inset: 0 }}>
       {cena.fonte === 'quicksand' && <style>{QUICKSAND}</style>}
-      <span style={{ position: 'absolute', inset: 0, background: cena.fundo }} />
-      {/* Luz do mesmo tom atrás do celular e vinheta mais escura nas bordas. */}
       <span
         style={{
           position: 'absolute',
           inset: 0,
-          background: `radial-gradient(ellipse 45% 55% at 50% 45%, ${cena.luz ?? tom(cena.fundo, 0.15)} 0%, transparent 100%)`,
+          background: `linear-gradient(135deg, ${cena.gradiente.join(', ')})`,
         }}
       />
-      <span
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: `radial-gradient(ellipse 75% 75% at 50% 50%, transparent 45%, ${cena.vinheta ?? tom(cena.fundo, -0.25)} 100%)`,
-        }}
-      />
+      {cena.luz && (
+        <span
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: `radial-gradient(ellipse 45% 55% at 50% 45%, ${cena.luz}, transparent)`,
+            opacity: 0.35,
+          }}
+        />
+      )}
       <span
         style={{
           position: 'absolute',
@@ -92,14 +106,15 @@ function CapaApp({ cena }: { cena: CenaApp }) {
           {cena.nome}
         </text>
       </svg>
-      <Celular3D
-        moldura={cena.moldura}
-        brilho={cena.brilho}
-        sombra={cena.fundo}
-        tela={`${cena.tela}.webp`}
-        ateY={cena.ateY}
-        aoCarregar={() => setPronto(true)}
-      />
+      {formato === 'faixa' ? (
+        <CelularesFaixa {...comum} telas={faixa.slice(0, 12).map(janela)} />
+      ) : (
+        <CelularesDestaque
+          {...comum}
+          principal={janela(cena.principal)}
+          telas={cena.telas.map(janela)}
+        />
+      )}
       <span style={{ ...RUIDO, opacity: 0.03, zIndex: 35 }} />
     </div>
   )
@@ -168,7 +183,7 @@ export function CapaComposta({
       }}
     >
       {p.tipo === 'App' ? (
-        p.cena && <CapaApp cena={p.cena} />
+        p.cena && <CapaApp cena={p.cena} formato={p.capaApp ?? 'destaque'} />
       ) : (
         <CapaSite slug={p.slug} espelhar={espelhar} />
       )}

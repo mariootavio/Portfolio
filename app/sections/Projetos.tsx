@@ -1,7 +1,6 @@
 import clsx from 'clsx'
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { TelaExplodida } from '~/components/projeto/TelaExplodida'
 import { Button } from '~/components/ui/Button'
 import { SectionLabel } from '~/components/ui/SectionLabel'
 import { projetosHome as t } from '~/content/copy'
@@ -20,8 +19,10 @@ const LINHAS = Array.from({ length: Math.ceil(destaques.length / POR_LINHA) }, (
  * estático no topo e cabeçalho centralizado no container. Os 6 destaques de `projetos.ts` numa
  * faixa de borda a borda da tela (fora do container), em linhas de 3, gap de 8px, raio 16.
  * Estrutura e movimento inspirados em valkeer.com (nada copiado):
- * - Card: fundo #14161A e a captura numa moldura de navegador simples (3 pontos) que ocupa o card
- *   inteiro; desde a rodada 17 os apps também (a TelaExplodida na cor do app, na área da captura).
+ * - Card (rodada 41): a capa da /projetos (`capa-card.webp`, 4:3: bento nos sites, celulares 3D
+ *   nos apps) ocupando o card inteiro, com o raio dele, em "cover" centrado; sem a moldura de
+ *   navegador (que, em volta do bento, virava moldura dentro de moldura). srcset 640w/1280w, lazy
+ *   menos no 1º card. Antes: a captura numa moldura de navegador e a TelaExplodida nos apps.
  *   Rodada 17: em repouso, só a captura. No ativo (hover/foco), nome, tipo e até 3 tags entram
  *   alinhados à esquerda sobre o pé da captura, com um fade curto (#14161A → transparente, ~30%):
  *   fade + subida de 12px, 0.4s. No mobile ficam sempre visíveis. Sem resumo nem botão. O card
@@ -30,7 +31,7 @@ const LINHAS = Array.from({ length: Math.ceil(destaques.length / POR_LINHA) }, (
  *   (380 em 1280, 425 em 1440, 515 em 1920); empilhados no mobile, a área do card é 4:3.
  * - Desktop (≥ 1024px): em repouso os 3 cards da linha têm a mesma largura (flex 1). No hover
  *   (mouse) ou no foco (teclado), o card ativo estica (flex-grow 2.2) e os vizinhos encolhem, 0.6s
- *   power3.out (GSAP); a captura do ativo vai a 1.03 (CSS). `object-fit: cover` + `top`.
+ *   power3.out (GSAP); a capa do ativo vai a 1.03 (CSS).
  * - Entrada em pontos (rodada 5): cada captura acende a partir de uma grade de pontos (máscara
  *   radial, só CSS); o IntersectionObserver põe `data-visto` e depois `data-revelado`.
  * - Mobile/tablet (< 1024px): cards empilhados em largura total, sem expansão, texto sempre visível.
@@ -182,8 +183,7 @@ export function Projetos({ virada }: { virada?: boolean }) {
 }
 
 function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
-  const base = `/images/projetos/${p.slug}/hero`
-  const app = p.tipo === 'App'
+  const capa = `/projetos/${p.slug}/capa-card`
   // Rodada 17: informações só no ativo (hover/foco; sempre no mobile). Nome, tipo e até 3 tags,
   // alinhados à esquerda sobre o pé da captura, com um fade curto (#14161A → transparente) que
   // entra junto. Sem resumo nem botão.
@@ -220,55 +220,25 @@ function Card({ projeto: p, indice }: { projeto: Projeto; indice: number }) {
       className="card-projeto flex w-full min-w-0 flex-col overflow-clip rounded-2xl bg-[#14161A] outline-offset-2 focus-visible:outline-2 focus-visible:outline-azul"
       style={{ '--i': indice } as CSSProperties}
     >
-      {/* Moldura igual para todos (rodada 17, apps incluídos): borda escura com padding, barra de
-          navegador com 3 pontos e a área da captura (4:3 empilhado; no desktop, a altura da
-          linha). */}
-      <span className="block aspect-4/3 p-3 pb-0 lg:aspect-auto lg:min-h-0 lg:flex-1">
-        <span className="capa-pontos flex size-full flex-col overflow-clip rounded-t-[10px] bg-[#1B1E24]">
-          <span aria-hidden className="flex h-7 shrink-0 items-center gap-1.5 px-3">
-            <span className="size-2 rounded-full bg-branco/20" />
-            <span className="size-2 rounded-full bg-branco/20" />
-            <span className="size-2 rounded-full bg-branco/20" />
-          </span>
-          {app ? (
-            // App: a mesma arte de antes (TelaExplodida sobre a cor do app), na área da captura.
-            <span
-              className="fundo-pontos relative grid min-h-0 flex-1 place-items-center overflow-clip"
-              data-theme="escuro"
-              style={{
-                backgroundColor: p.cor ?? '#121419',
-                ['--ponto' as string]: 'rgb(0 0 0 / 0.16)',
-              }}
-            >
-              <span className="card-captura block">
-                <TelaExplodida projeto={p} className="w-24 lg:w-28" />
-              </span>
-              {legenda}
-            </span>
-          ) : (
-            <span className="relative block min-h-0 flex-1 overflow-clip bg-preto">
-              <picture>
-                <source
-                  type="image/avif"
-                  srcSet={`${base}-600.avif 600w, ${base}-1200.avif 1200w`}
-                  sizes="(min-width: 1024px) 55vw, 100vw"
-                />
-                <img
-                  src={`${base}-600.webp`}
-                  srcSet={`${base}-600.webp 600w, ${base}-1200.webp 1200w`}
-                  sizes="(min-width: 1024px) 55vw, 100vw"
-                  alt=""
-                  width={600}
-                  height={375}
-                  loading="lazy"
-                  decoding="async"
-                  className="card-captura absolute inset-0 size-full object-cover object-top"
-                />
-              </picture>
-              {legenda}
-            </span>
+      {/* Capa 4:3 empilhado; no desktop, a altura da linha (a capa em "cover" centrado). */}
+      <span className="capa-pontos relative block aspect-4/3 overflow-clip bg-preto lg:aspect-auto lg:min-h-0 lg:flex-1">
+        <img
+          src={`${capa}-640.webp`}
+          srcSet={`${capa}-640.webp 640w, ${capa}.webp 1280w`}
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          alt=""
+          width={1280}
+          height={960}
+          loading={indice === 0 ? 'eager' : 'lazy'}
+          decoding="async"
+          className={clsx(
+            'card-captura absolute inset-0 size-full object-cover',
+            // Apps: o card expandido é bem mais largo que 4:3; a 35% da altura o alto do celular
+            // (ilha, saudação) fica à vista. Sites: o centro do bento.
+            p.tipo === 'App' ? 'object-[50%_35%]' : 'object-center',
           )}
-        </span>
+        />
+        {legenda}
       </span>
     </Link>
   )
