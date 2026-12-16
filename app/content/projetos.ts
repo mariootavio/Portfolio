@@ -256,10 +256,11 @@ const lista: Projeto[] = [
     slug: 'originare',
     bento: {
       A: { pagina: 'home', y: 0, h: 1045 },
-      B: { pagina: 'home', y: 2950, h: 760, x: 0.42 },
+      // Rodada 35: B, D e E das páginas internas (Galeria, Sobre Nós e Serviços).
+      B: { pagina: 'galeria', y: 4400, h: 950 },
       C: { pagina: 'home', y: 5860, h: 2900 },
-      D: { pagina: 'home', y: 1430, h: 1300 },
-      E: { pagina: 'home', y: 4470, h: 1000, x: 0.45 },
+      D: { pagina: 'sobre-nos', y: 3110, h: 760, x: 0.7 },
+      E: { pagina: 'servicos', y: 2150, h: 1200 },
     },
     destaque: 6,
     nome: 'Originare',
@@ -275,10 +276,11 @@ const lista: Projeto[] = [
     slug: 'polimetal',
     bento: {
       A: { pagina: 'home', y: 0, h: 1257 },
-      B: { pagina: 'home', y: 5440, h: 760, x: 0.55 },
+      // Rodada 35: B, D e E das páginas internas (Serviços, Sobre Nós e Exportação).
+      B: { pagina: 'servicos', y: 660, h: 600, x: 0.7 },
       C: { pagina: 'home', y: 1500, h: 2900 },
-      D: { pagina: 'home', y: 4640, h: 1000, x: 0.43 },
-      E: { pagina: 'home', y: 6180, h: 1000, x: 0.42 },
+      D: { pagina: 'sobre-nos', y: 3230, h: 1150, x: 0.45 },
+      E: { pagina: 'exportacao', y: 600, h: 1200, x: 0.47 },
     },
     destaque: 5,
     nome: 'Polimetal',

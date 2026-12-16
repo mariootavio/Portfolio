@@ -35,6 +35,86 @@
       "variantes": [
         "desktop/home-03-1920"
       ]
+    },
+    {
+      "arquivo": "desktop/sobre-nos-01",
+      "largura": 1440,
+      "altura": 2000,
+      "variantes": [
+        "desktop/sobre-nos-01-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/sobre-nos-02",
+      "largura": 1440,
+      "altura": 2000,
+      "variantes": [
+        "desktop/sobre-nos-02-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/sobre-nos-03",
+      "largura": 1440,
+      "altura": 600,
+      "variantes": [
+        "desktop/sobre-nos-03-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/servicos-01",
+      "largura": 1440,
+      "altura": 2000,
+      "variantes": [
+        "desktop/servicos-01-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/servicos-02",
+      "largura": 1440,
+      "altura": 2000,
+      "variantes": [
+        "desktop/servicos-02-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/servicos-03",
+      "largura": 1440,
+      "altura": 19,
+      "variantes": [
+        "desktop/servicos-03-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/exportacao-01",
+      "largura": 1440,
+      "altura": 2000,
+      "variantes": [
+        "desktop/exportacao-01-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/exportacao-02",
+      "largura": 1440,
+      "altura": 1512,
+      "variantes": [
+        "desktop/exportacao-02-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/contato-01",
+      "largura": 1440,
+      "altura": 2000,
+      "variantes": [
+        "desktop/contato-01-1920"
+      ]
+    },
+    {
+      "arquivo": "desktop/contato-02",
+      "largura": 1440,
+      "altura": 380,
+      "variantes": [
+        "desktop/contato-02-1920"
+      ]
     }
   ],
   "capa": {
